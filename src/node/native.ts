@@ -17,6 +17,7 @@ import {
   createRdkClient,
   createRdkRegistry,
   EMPTY_INBOX_ACC,
+  
   fetchQledgerEntries,
   planQledgerBatch,
   postedDataHash,
@@ -100,10 +101,10 @@ export async function mirrorDue(seq: UnifiedAccount, opts: { lie?: boolean } = {
   return { batchIndex: input.batchIndex.toString(), tx, inboxStart: start.toString(), inboxEnd: input.inboxEnd.toString(), stateRoot: bytesToHex(input.stateRoot), ...(opts.lie ? { lie: true } : {}) };
 }
 
-/** The inbox accumulator before post `sequence` (the empty accumulator before the first). */
-async function accBefore(sequence: number): Promise<Uint8Array | string> {
-  if (sequence <= 1) return EMPTY_INBOX_ACC;
-  return (await rdk.rest.getPostedData(ROLLUP, sequence - 1)).inboxAcc;
+/** The inbox accumulator after post `sequence` (the empty accumulator at 0). */
+export async function accAt(sequence: number): Promise<Uint8Array | string> {
+  if (sequence <= 0) return EMPTY_INBOX_ACC;
+  return (await rdk.rest.getPostedData(ROLLUP, sequence)).inboxAcc;
 }
 
 /**
@@ -111,8 +112,9 @@ async function accBefore(sequence: number): Promise<Uint8Array | string> {
  * (empty: the commitments are not ledger transactions) and compare with what the batch published.
  */
 export async function checkNativeBatch(b: BatchView): Promise<{ fraud: boolean; proof: Uint8Array; honestRoot: string }> {
-  const accFrom = await accBefore(b.inboxStart);
-  const entries = await fetchQledgerEntries(rdk.rest, { chainId: NET.chainId, rollupId: ROLLUP, from: b.inboxStart - 1, to: b.inboxEnd, accFrom });
+  // A batch's inboxStart is the sequence already consumed before it: it takes the posts after it, up to inboxEnd.
+  const accFrom = await accAt(b.inboxStart);
+  const entries = await fetchQledgerEntries(rdk.rest, { chainId: NET.chainId, rollupId: ROLLUP, from: b.inboxStart, to: b.inboxEnd, accFrom });
   const { proof, honest } = buildQledgerFraudProof(ENV, new QledgerLedger(), accFrom, entries);
   const fraud = checkQledgerFraud(
     ENV,
@@ -131,7 +133,7 @@ export async function challengeNative(tower: UnifiedAccount, batchIndex: number,
 /** The portable settlement receipt of a native batch (anchored under ML-DSA-87), and its verification. */
 export async function nativeReceipt(batchIndex: number) {
   const receipt = await buildSettlementReceipt(rdk, ROLLUP, batchIndex);
-  const verification = await verifySettlementReceipt(receipt);
+  const verification = await verifySettlementReceipt(receipt, { client: rdk });
   return { receipt, verification };
 }
 

@@ -90,8 +90,8 @@ for (let i = 0n; i < count; i++) {
 // ---- the native layer: rollup arus-1 on x/rdk
 if (only === null) {
   try {
-    const { rdk, ROLLUP, checkNativeBatch, nativeReceipt } = await import("../src/node/native.js");
-    const { fetchQledgerEntries, EMPTY_INBOX_ACC } = await import("@qorechain/rdk");
+    const { rdk, ROLLUP, checkNativeBatch, nativeReceipt, accAt } = await import("../src/node/native.js");
+    const { fetchQledgerEntries } = await import("@qorechain/rdk");
     const rollup = await rdk.rest.getRollup(ROLLUP);
     console.log(`native rollup ${ROLLUP}: ${rollup.status}, ${rollup.settlementMode}, ${rollup.executionVm}, ${rollup.sequencing} sequencing, escrow ${Number(rollup.escrowBalance) / 1e6} QOR`);
     const batches = await rdk.rest.listBatches(ROLLUP).catch(() => []);
@@ -105,7 +105,7 @@ if (only === null) {
       if (nb.status === "rejected") {
         check(fraud, `re-executing its inbox gives ${honestRoot.slice(0, 12)}…, not the published ${nb.stateRoot.slice(0, 12)}…: rejected for fraud`);
       } else {
-        check(!fraud, `re-executing inbox ${nb.inboxStart}..${nb.inboxEnd} gives the published state root`);
+        check(!fraud, `re-executing inbox posts ${nb.inboxStart + 1}..${nb.inboxEnd} gives the published state root`);
         try {
           const { verification } = await nativeReceipt(nb.batchIndex);
           const v = verification as unknown as { valid?: boolean; ok?: boolean };
@@ -114,8 +114,8 @@ if (only === null) {
           check(false, `settlement receipt: ${(e as Error).message.slice(0, 100)}`);
         }
         // Each consumed post commits to an Arus batch: its receipt must verify in the settlement contract.
-        const accFrom = nb.inboxStart <= 1 ? EMPTY_INBOX_ACC : (await rdk.rest.getPostedData(ROLLUP, nb.inboxStart - 1)).inboxAcc;
-        const entries = await fetchQledgerEntries(rdk.rest, { chainId: NET.chainId, rollupId: ROLLUP, from: nb.inboxStart - 1, to: nb.inboxEnd, accFrom });
+        const accFrom = await accAt(nb.inboxStart);
+        const entries = await fetchQledgerEntries(rdk.rest, { chainId: NET.chainId, rollupId: ROLLUP, from: nb.inboxStart, to: nb.inboxEnd, accFrom });
         for (const e of entries) {
           try {
             const c = JSON.parse(new TextDecoder().decode(e.payload));
@@ -128,7 +128,7 @@ if (only === null) {
           }
         }
       }
-      console.log(`native batch ${nb.batchIndex} ${nb.status} (inbox ${nb.inboxStart}..${nb.inboxEnd})`);
+      console.log(`native batch ${nb.batchIndex} ${nb.status} (inbox posts ${nb.inboxStart + 1}..${nb.inboxEnd})`);
       for (const l of lines) console.log(l);
     }
   } catch (e) {
