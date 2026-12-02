@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:737e2459-257a-523c-bb0c-a0f643a2149e",
+  "serialNumber": "urn:uuid:22a92450-c536-5414-962d-2bc558e3e4cf",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-02T15:29:47Z",
+    "timestamp": "2026-12-02T17:18:50Z",
     "tools": {
       "components": [
         {
@@ -184,7 +184,7 @@
       },
       {
         "name": "qorescan:chain:protocol-features",
-        "value": "353 enabled at height 11153915 (33 PQC-related listed)"
+        "value": "353 enabled at height 11158377 (33 PQC-related listed)"
       },
       {
         "name": "qorescan:chain:pqc:hybrid-signature-mode",
@@ -588,7 +588,7 @@
           {
             "location": "https://api-testnet.qore.host/cosmos/base/tendermint/v1beta1/validatorsets/latest?pagination.limit=1000",
             "symbol": "validators[].pub_key",
-            "additionalContext": "4 active validators with /cosmos.crypto.ed25519.PubKey consensus keys at height 11153916"
+            "additionalContext": "4 active validators with /cosmos.crypto.ed25519.PubKey consensus keys at height 11158378"
           }
         ]
       },
@@ -683,55 +683,67 @@
         "occurrences": [
           {
             "location": "ArusSettlement.sol",
-            "line": 318,
+            "line": 305,
             "symbol": "keccak256",
             "additionalContext": "Keccak-256 hash"
           },
           {
             "location": "ArusSettlement.sol",
-            "line": 376,
+            "line": 339,
             "symbol": "keccak256",
             "additionalContext": "Keccak-256 hash"
           },
           {
             "location": "ArusSettlement.sol",
-            "line": 420,
+            "line": 399,
             "symbol": "keccak256",
             "additionalContext": "Keccak-256 hash"
           },
           {
             "location": "ArusSettlement.sol",
-            "line": 528,
+            "line": 401,
             "symbol": "keccak256",
             "additionalContext": "Keccak-256 hash"
           },
           {
             "location": "ArusSettlement.sol",
-            "line": 530,
+            "line": 446,
             "symbol": "keccak256",
             "additionalContext": "Keccak-256 hash"
           },
           {
             "location": "ArusSettlement.sol",
-            "line": 548,
+            "line": 565,
             "symbol": "keccak256",
             "additionalContext": "Keccak-256 hash"
           },
           {
             "location": "ArusSettlement.sol",
-            "line": 558,
+            "line": 567,
             "symbol": "keccak256",
             "additionalContext": "Keccak-256 hash"
           },
           {
             "location": "ArusSettlement.sol",
-            "line": 640,
+            "line": 585,
             "symbol": "keccak256",
             "additionalContext": "Keccak-256 hash"
           },
           {
             "location": "ArusSettlement.sol",
-            "line": 708,
+            "line": 595,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "ArusSettlement.sol",
+            "line": 677,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "ArusSettlement.sol",
+            "line": 754,
             "symbol": "keccak256",
             "additionalContext": "Keccak-256 hash"
           },
@@ -788,13 +800,13 @@
         "occurrences": [
           {
             "location": "ArusSettlement.sol",
-            "line": 46,
+            "line": 53,
             "symbol": "pqcVerify",
             "additionalContext": "QoreChain pqcVerify precompile (0x0A01): ML-DSA-87 signature verification"
           },
           {
             "location": "ArusSettlement.sol",
-            "line": 47,
+            "line": 54,
             "symbol": "pqcKeyStatus",
             "additionalContext": "QoreChain pqcKeyStatus precompile (0x0A02): reads an account's registered ML-DSA-87 key"
           },
@@ -2032,7 +2044,7 @@
           {
             "location": "https://api-testnet.qore.host/cosmos/base/tendermint/v1beta1/validatorsets/latest?pagination.limit=1000",
             "symbol": "validators[].pub_key",
-            "additionalContext": "4 active validators with /cosmos.crypto.ed25519.PubKey consensus keys at height 11153916"
+            "additionalContext": "4 active validators with /cosmos.crypto.ed25519.PubKey consensus keys at height 11158378"
           }
         ]
       },
