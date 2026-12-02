@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2, 2 December 2026 (UTC)
+
+- `scripts/hostile-backup.sh`: a host cron starts the hourly hostile-call workflow when GitHub's schedule has not run it
+  for 65 minutes (GitHub's first scheduled slot never ran), so the hourly claim holds until 16 December.
+
 ## 0.6.1, 2 December 2026 (UTC)
 
 - The hostile-call script reads the contract's state at the same block it calls, so a batch the live page submits during

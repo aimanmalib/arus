@@ -1,6 +1,6 @@
 {
   "name": "arus",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "private": true,
   "license": "Apache-2.0",
   "description": "Arus: a post-quantum rollup for smart-meter data on the QoreChain testnet.",

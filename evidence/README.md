@@ -21,7 +21,10 @@ Everything here was written by a script run against the QoreChain testnet (`qore
   refused and the balance did not move; and the drill pressed during a demo run, answered 429 busy.
 - `adversarial-2026-12-02.json`: 898 hostile calls against the live contract v3 (`scripts/adversarial.ts`), each an
   `eth_call` simulation at block 11162428 from a caller with no key: the counts per class, the reasons the contract gave,
-  the commit and the seed. Every one was refused with the expected reason. CI runs a random 60 every hour.
+  the commit and the seed. Every one was refused with the expected reason. CI runs a random 60 every hour: GitHub's
+  schedule (`.github/workflows/adversarial.yml`), and a host cron (`scripts/hostile-backup.sh`) that starts the same
+  workflow when no run has started for 65 minutes, since GitHub can delay or drop scheduled runs (its first slot, 19:23
+  UTC on 2 December, never ran).
 - `native/chain.json`: every transaction of the native rollup `arus-1` (creation, submitter bonds, inbox posts, batches,
   upheld challenges, inbox roll-backs), read from the chain's events by `scripts/native-evidence.ts`.
 - `native/create-*.json`: the output of `scripts/rdk-create.ts` (the rollup and the submitter bond, read back).
