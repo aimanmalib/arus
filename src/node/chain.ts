@@ -77,6 +77,21 @@ export async function ensureWindow(acc: UnifiedAccount, txs: number, gasPerTx: b
   return openWindow(acc, { blocks: WINDOW_BLOCKS, maxTxs: Math.max(open, txs), targets: [SETTLEMENT], gasPerTx, valueWei }, WINDOW_FEE);
 }
 
+/**
+ * Contract v3 credits fraud rewards, returned challenge bonds and answered bonds, and pays them on `claim`. Take what
+ * `acc` is owed, if anything. A failure here is retried on the next pass; nothing else waits on it.
+ */
+export async function claimOwed(acc: UnifiedAccount): Promise<string | null> {
+  try {
+    const owed = await read<bigint>("owed", [getAddress(acc.evm)]);
+    if (owed === 0n) return null;
+    await ensureWindow(acc, 1, 200_000n);
+    return (await call(acc, "claim", [], 200_000n)).hash;
+  } catch {
+    return null;
+  }
+}
+
 export async function call(acc: UnifiedAccount, functionName: string, args: unknown[], gas: bigint, value?: bigint) {
   return send(acc, { address: SETTLEMENT, abi: ABI, functionName, args, gas, value });
 }

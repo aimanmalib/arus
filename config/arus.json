@@ -6,7 +6,7 @@
     "tariffWeiPerWh": "1000000000000",
     "slashWei": "200000000000000000",
     "bondWei": "1000000000000000000",
-    "poolWei": "1000000000000000000",
+    "poolWei": "1500000000000000000",
     "challengeBondWei": "50000000000000000",
     "responseSeconds": 60
   },

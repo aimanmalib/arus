@@ -11,7 +11,7 @@ import { decodeFunctionData, parseAbiItem } from "viem";
 import { checkBatch, checkRevealed, type FraudProof, type Verdict } from "../core/check.js";
 import { attestMessage, type Leaf } from "../core/messages.js";
 import { publicClient } from "../../scripts/lib-evm.js";
-import { ABI, batchOf, call, ctx, ensureWindow, meterKey, PERIOD_SECONDS, read, SETTLEMENT } from "./chain.js";
+import { ABI, batchOf, call, claimOwed, ctx, ensureWindow, meterKey, PERIOD_SECONDS, read, SETTLEMENT } from "./chain.js";
 import { allBatches, challengeNative, checkNativeBatch, rdk, ROLLUP } from "./native.js";
 import { NET } from "../../scripts/lib-chain.js";
 
@@ -85,6 +85,7 @@ export async function watchOnce(tower: UnifiedAccount, keys: SealKeyPair): Promi
         // No answer in time: the batch dies, and the bond plus the reward come back to the watchtower.
         await ensureWindow(tower, 1, 600_000n);
         const tx = (await call(tower, "rejectUnanswered", [i], 600_000n)).hash;
+        await claimOwed(tower);
         add({ index: i.toString(), checkedAt: new Date().toISOString(), verdict: "unanswered", detail: `no answer for leaf ${leafIndex} in time`, code: "unanswered", vars: { house: leafIndex + 1 }, leafIndex, tx, ms: Date.now() - t0 });
       } else if (!open) {
         // Answered: judge the leaf from what the sequencer revealed on chain, then prove or attest.
@@ -225,11 +226,14 @@ async function attest(tower: UnifiedAccount, i: bigint, headerHash: Hex): Promis
 }
 
 async function prove(tower: UnifiedAccount, i: bigint, p: FraudProof, t0: number): Promise<TowerEntry> {
+  // Contract v3 checks a signature against the meter key pinned at enrolment: send that key with the proof.
+  const meterPub = p.kind === "BadSignature" ? await meterKey(p.leaf.meter) : null;
   await ensureWindow(tower, 1, 3_000_000n);
   const tx =
     p.kind === "BadTotal"
       ? (await call(tower, "proveBadTotal", [i, p.leaf, p.path, p.readings], 3_000_000n)).hash
-      : (await call(tower, "proveBadSignature", [i, p.leaf, p.path, p.readings, BigInt(p.k!), p.signature!], 3_000_000n)).hash;
+      : (await call(tower, "proveBadSignature", [i, p.leaf, p.path, p.readings, BigInt(p.k!), p.signature!, meterPub ? bytesToHex(meterPub) : "0x"], 3_000_000n)).hash;
+  await claimOwed(tower);
   return { index: i.toString(), checkedAt: new Date().toISOString(), verdict: "fraud", detail: p.why, code: p.code, vars: p.vars, proof: p.kind, leafIndex: p.leaf.leafIndex, tx, ms: Date.now() - t0 };
 }
 

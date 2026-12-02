@@ -10,6 +10,8 @@ contract ArusHandler is ArusBase {
     uint256 public ghostPoolFunded;
     uint256 public ghostBonded;
     uint256 public ghostRewards;
+    /// The half of each slash that v3 sends to the withdrawal pool.
+    uint256 public ghostSlashToPool;
     mapping(uint64 => uint256) public paidFrom; // withdrawals per batch
     mapping(uint64 => bool) public lied; // the batch carried an inflated leaf
     mapping(uint64 => bytes) internal built;
@@ -79,7 +81,9 @@ contract ArusHandler is ArusBase {
         uint64 index = uint64(i % n);
         uint256 before = arus.bond();
         arus.rejectUnanswered(index);
-        ghostRewards += before - arus.bond();
+        uint256 slash = before - arus.bond();
+        ghostRewards += slash;
+        ghostSlashToPool += slash - slash / 2;
         ghostChallengeOut += CBOND;
     }
 
@@ -93,7 +97,9 @@ contract ArusHandler is ArusBase {
         uint256 before = arus.bond();
         bool open = arus.isChallengeOpen(index);
         arus.proveBadTotal(index, b.leaves[v], pathOf(b.tree, v), b.readings[v]);
-        ghostRewards += before - arus.bond();
+        uint256 slash = before - arus.bond();
+        ghostRewards += slash;
+        ghostSlashToPool += slash - slash / 2;
         if (open) ghostChallengeOut += CBOND;
     }
 
@@ -158,12 +164,13 @@ contract ArusInvariantTest is ArusBase {
 
     /// The contract holds exactly the bond, the pool and the open challenge bonds: nothing is stuck, nothing paid twice.
     function invariant_balanceIsBondPlusPoolPlusChallenges() public view {
-        assertEq(address(arus).balance, arus.bond() + arus.pool() + arus.challengeBonds());
+        // QOR credited to provers, challengers and the sequencer stays in the contract until it is claimed.
+        assertEq(address(arus).balance, arus.bond() + arus.pool() + arus.challengeBonds() + arus.totalOwed());
         assertEq(arus.challengeBonds(), handler.ghostChallengeIn() - handler.ghostChallengeOut());
     }
 
     function invariant_poolAccounting() public view {
-        assertEq(arus.pool() + arus.totalPaid(), handler.ghostPoolFunded());
+        assertEq(arus.pool() + arus.totalPaid(), handler.ghostPoolFunded() + handler.ghostSlashToPool());
         assertEq(arus.bond() + handler.ghostRewards(), handler.ghostBonded());
     }
 

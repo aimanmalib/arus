@@ -1,5 +1,5 @@
-// The native mirror: every Arus batch that settles in the ArusSettlement contract is also carried by a native QoreChain
-// rollup, `arus-1` on x/rdk (qledger-v1 execution, inbox-based sequencing: the only optimistic mode a new rollup may use
+// The native mirror: the commitment of every Arus batch that settles in the ArusSettlement contract is also posted to a
+// native QoreChain rollup, `arus-1` on x/rdk (qledger-v1 execution, inbox-based sequencing: the only optimistic mode a new rollup may use
 // on diana). The sequencer posts the settled batch's commitment (receipt id, header hash, roots) to the rollup's inbox
 // with MsgPostRollupData; once the chain admits it, it submits an x/rdk batch that consumes those posts, anchored with
 // its ML-DSA-87 signature so the chain records it in x/multilayer. The watchtower re-executes every native batch from

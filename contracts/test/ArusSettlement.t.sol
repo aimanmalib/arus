@@ -280,7 +280,9 @@ contract ArusSettlementTest is ArusBase {
             vm.expectRevert(ArusSettlement.NoFraud.selector);
             arus.proveBadTotal(0, b.leaves[h], pathOf(b.tree, h), b.readings[h]);
             vm.expectRevert(ArusSettlement.NoFraud.selector);
-            arus.proveBadSignature(0, b.leaves[h], pathOf(b.tree, h), b.readings[h], 2, b.sigs[h][2]);
+            arus.proveBadSignature(
+                0, b.leaves[h], pathOf(b.tree, h), b.readings[h], 2, b.sigs[h][2], pubkeyOf[meters[h]]
+            );
         }
     }
 
@@ -290,14 +292,18 @@ contract ArusSettlementTest is ArusBase {
         submit(b);
         address prover = makeAddr("prover");
         vm.expectEmit(true, true, true, true);
-        emit BatchRejected(0, ArusSettlement.Fraud.BadTotal, 2, prover, SLASH);
+        emit BatchRejected(0, ArusSettlement.Fraud.BadTotal, 2, prover, SLASH / 2);
         vm.prank(prover);
         arus.proveBadTotal(0, b.leaves[2], pathOf(b.tree, 2), b.readings[2]);
         ArusSettlement.Batch memory s = arus.batchOf(0);
         assertEq(uint8(s.status), uint8(ArusSettlement.Status.Rejected));
         assertEq(s.prover, prover);
-        assertEq(prover.balance, SLASH);
+        assertEq(arus.owed(prover), SLASH / 2);
+        vm.prank(prover);
+        arus.claim();
+        assertEq(prover.balance, SLASH / 2);
         assertEq(arus.bond(), 2 ether - SLASH);
+        assertEq(arus.pool(), 10 ether + SLASH / 2);
         assertEq(arus.periodHolder(p), 0);
         // the rejected batch can never pay out
         vm.warp(START + WINDOW + 1);
@@ -327,9 +333,54 @@ contract ArusSettlementTest is ArusBase {
         vm.expectRevert(ArusSettlement.NoFraud.selector);
         arus.proveBadTotal(0, b.leaves[0], pathOf(b.tree, 0), b.readings[0]);
         vm.expectRevert(ArusSettlement.BadReadingIndex.selector);
-        arus.proveBadSignature(0, b.leaves[0], pathOf(b.tree, 0), b.readings[0], 2, fake);
-        arus.proveBadSignature(0, b.leaves[0], pathOf(b.tree, 0), b.readings[0], 3, fake);
+        arus.proveBadSignature(0, b.leaves[0], pathOf(b.tree, 0), b.readings[0], 2, fake, pubkeyOf[meters[0]]);
+        arus.proveBadSignature(0, b.leaves[0], pathOf(b.tree, 0), b.readings[0], 3, fake, pubkeyOf[meters[0]]);
         assertEq(uint8(arus.batchOf(0).fraud), uint8(ArusSettlement.Fraud.BadSignature));
+    }
+
+    // ---------------------------------------------------------------- v3: fixes from the independent review
+
+    /// A leaf that leaves out some of the hour's readings (totals consistent, just low) is now provable.
+    function test_leafMissingAReadingIsProvable() public {
+        uint64 p = lastPeriod();
+        uint32[][] memory whs = standardWhs(100);
+        whs[1] = new uint32[](3); // house 2 shows three readings of the hour's four
+        whs[1][0] = 100;
+        whs[1][1] = 101;
+        whs[1][2] = 102;
+        Built memory b = build(p, whs);
+        submit(b);
+        arus.proveBadTotal(0, b.leaves[1], pathOf(b.tree, 1), b.readings[1]);
+        assertEq(uint8(arus.batchOf(0).status), uint8(ArusSettlement.Status.Rejected));
+    }
+
+    /// Fraud proofs check the meter key pinned at enrolment: rotating the key later cannot make honest readings look
+    /// forged, and a proof must bring that exact key.
+    function test_meterKeyIsPinnedAtEnrolment() public {
+        Built memory b = submitHonest();
+        bytes memory enrolled = pubkeyOf[meters[0]];
+        register(meters[0], 999); // the meter's key rotates on chain
+        vm.expectRevert(ArusSettlement.NoFraud.selector);
+        arus.proveBadSignature(0, b.leaves[0], pathOf(b.tree, 0), b.readings[0], 1, b.sigs[0][1], enrolled);
+        vm.expectRevert(abi.encodeWithSelector(ArusSettlement.BadMeterKey.selector, meters[0]));
+        arus.proveBadSignature(0, b.leaves[0], pathOf(b.tree, 0), b.readings[0], 1, b.sigs[0][1], pubkeyOf[meters[0]]);
+    }
+
+    /// A challenger that cannot receive QOR no longer blocks the rejection: payouts are credited, then claimed.
+    function test_challengerThatRefusesQorCannotBlockARejection() public {
+        uint64 p = lastPeriod();
+        Built memory b = build(p, standardWhs(100));
+        b.leaves[1].readingsHash = keccak256("nothing");
+        b.tree = padded(0, b.leaves);
+        b.header.stateRoot = rootOf(b.tree);
+        submit(b);
+        NoReceive refuser = new NoReceive();
+        vm.deal(address(refuser), 1 ether);
+        refuser.challenge{value: 0}(arus, 0, 1, CBOND);
+        vm.warp(START + RESPONSE + 1);
+        arus.rejectUnanswered(0);
+        assertEq(uint8(arus.batchOf(0).status), uint8(ArusSettlement.Status.Rejected));
+        assertEq(arus.owed(address(refuser)), CBOND + SLASH / 2);
     }
 
     function test_readingFromAnotherMeterIsCaught() public {
@@ -397,9 +448,15 @@ contract ArusSettlementTest is ArusBase {
         address prover = makeAddr("prover2");
         vm.prank(prover);
         fresh.proveBadTotal(0, b.leaves[0], pathOf(b.tree, 0), b.readings[0]);
-        assertEq(prover.balance, 3 ether);
+        // v3: the slash is split, half credited to the prover and half to the withdrawal pool
+        assertEq(fresh.owed(prover), 1.5 ether);
+        assertEq(fresh.pool(), 1.5 ether);
         assertEq(fresh.bond(), 0);
-        assertEq(address(fresh).balance, fresh.bond() + fresh.pool());
+        assertEq(address(fresh).balance, fresh.bond() + fresh.pool() + fresh.totalOwed());
+        vm.prank(prover);
+        fresh.claim();
+        assertEq(prover.balance, 1.5 ether);
+        assertEq(fresh.totalOwed(), 0);
         arus = saved;
     }
 
@@ -433,17 +490,28 @@ contract ArusSettlementTest is ArusBase {
         arus.finalize(0);
     }
 
-    function test_answeredChallengeRevealsTheReadingsAndPaysTheAnswerer() public {
+    function test_answeredChallengeRevealsTheReadingsAndCreditsTheSequencer() public {
         Built memory b = submitHonest();
         _challenge(0, 2);
         vm.warp(START + 30);
-        uint256 before = sequencer.balance;
+        // anyone may answer; the bond goes to the sequencer, which paid for publishing
         vm.expectEmit(true, true, true, true);
-        emit ChallengeAnswered(0, 2, sequencer, START + 30 + WINDOW);
-        vm.prank(sequencer);
+        emit ChallengeAnswered(0, 2, relayer, START + 30 + WINDOW);
+        vm.prank(relayer);
         arus.answerChallenge(0, b.leaves[2], pathOf(b.tree, 2), b.readings[2], b.sigs[2]);
-        assertEq(sequencer.balance - before, CBOND);
+        assertEq(arus.owed(sequencer), CBOND);
+        assertEq(arus.owed(relayer), 0);
         assertEq(arus.challengeBonds(), 0);
+        // a revealed leaf cannot be challenged again: no endless delay by challenging and answering oneself
+        address again = makeAddr("again");
+        vm.deal(again, 1 ether);
+        vm.prank(again);
+        vm.expectRevert(abi.encodeWithSelector(ArusSettlement.AlreadyRevealed.selector, 0, 2));
+        arus.challengeLeaf{value: CBOND}(0, 2);
+        uint256 before = sequencer.balance;
+        vm.prank(sequencer);
+        arus.claim();
+        assertEq(sequencer.balance - before, CBOND);
         assertEq(arus.batchOf(0).windowEnd, START + 30 + WINDOW);
         // the window reopened: not final at the old end, final at the new one
         vm.warp(START + WINDOW);
@@ -489,9 +557,16 @@ contract ArusSettlementTest is ArusBase {
         assertEq(uint8(s.status), uint8(ArusSettlement.Status.Rejected));
         assertEq(uint8(s.fraud), uint8(ArusSettlement.Fraud.Unanswered));
         assertEq(s.prover, who);
-        assertEq(who.balance - before, CBOND + SLASH);
+        assertEq(who.balance, before);
+        assertEq(arus.owed(who), CBOND + SLASH / 2);
         assertEq(arus.periodHolder(p), 0);
-        assertEq(address(arus).balance, arus.bond() + arus.pool() + arus.challengeBonds());
+        assertEq(address(arus).balance, arus.bond() + arus.pool() + arus.challengeBonds() + arus.totalOwed());
+        vm.prank(who);
+        arus.claim();
+        assertEq(who.balance - before, CBOND + SLASH / 2);
+        vm.prank(who);
+        vm.expectRevert(ArusSettlement.NothingOwed.selector);
+        arus.claim();
     }
 
     function test_fraudProvenWhileAChallengeIsOpenReturnsTheChallengeBond() public {
@@ -502,8 +577,9 @@ contract ArusSettlementTest is ArusBase {
         address prover = makeAddr("prover3");
         vm.prank(prover);
         arus.proveBadTotal(0, b.leaves[0], pathOf(b.tree, 0), b.readings[0]);
-        assertEq(who.balance - before, CBOND);
-        assertEq(prover.balance, SLASH);
+        assertEq(who.balance, before);
+        assertEq(arus.owed(who), CBOND);
+        assertEq(arus.owed(prover), SLASH / 2);
         assertEq(arus.challengeBonds(), 0);
         assertFalse(arus.isChallengeOpen(0));
     }
@@ -584,5 +660,12 @@ contract ArusSettlementTest is ArusBase {
         b.leaves[h].readingsHash = readingsHashOf(meters[h], b.readings[h]);
         b.tree = padded(arus.batchCount(), b.leaves);
         b.header.stateRoot = rootOf(b.tree);
+    }
+}
+
+/// A challenger contract with no way to take QOR.
+contract NoReceive {
+    function challenge(ArusSettlement a, uint64 index, uint32 leafIndex, uint256 bond) external payable {
+        a.challengeLeaf{value: bond}(index, leafIndex);
     }
 }

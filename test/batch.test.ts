@@ -107,11 +107,16 @@ describe("batch", () => {
     expect((await check(honest, altered)).kind).toBe("alarm");
   });
 
-  it("withholds its attestation, with the reason, for the two lies contract v2 cannot prove", async () => {
+  it("proves a leaf that leaves out a reading (v3), and withholds its attestation for a wrong header total", async () => {
     expect(await check(honest, honest.blob, { totalWh: honest.header.totalWh + 1n })).toEqual({ kind: "alarm", why: `the header claims ${honest.header.totalWh + 1n} Wh but its leaves add up to ${honest.header.totalWh} Wh` });
     const short = build(undefined, 3);
     expect(short.header.readingCount).toBe(11);
-    expect(await check(short)).toEqual({ kind: "alarm", why: "house 1: fewer readings than the hour's 4" });
+    const v = await check(short);
+    expect(v.kind).toBe("fraud");
+    if (v.kind !== "fraud") return;
+    expect(v.proof.kind).toBe("BadTotal");
+    expect(v.proof.code).toBe("missing");
+    expect(v.proof.leaf.leafIndex).toBe(0);
   });
 
   it("challenges a leaf whose readings do not match it (hide), and one nobody can open (withhold)", async () => {

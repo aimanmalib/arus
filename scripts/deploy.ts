@@ -61,7 +61,7 @@ writeFileSync(
   JSON.stringify(
     {
       network: { chainId: NET.chainId, evmChainId: NET.evmChainId },
-      settlement: { address, deployTx: hash, deployBlock: Number(rc.blockNumber), args: args.map(String), version: 2 },
+      settlement: { address, deployTx: hash, deployBlock: Number(rc.blockNumber), args: args.map(String), version: 3 },
       setup: log,
       previous,
     },

@@ -11,7 +11,7 @@ import { headerMessage, readingHash, readingMessage, readingsHash } from "../cor
 import { pathOf } from "../core/merkle.js";
 import { exportedWh, replayPeriod, slotsOf } from "../core/solar.js";
 import { sealKeysOf, unifiedAccount } from "../../scripts/lib-accounts.js";
-import { ARUS, batchOf, call, ctx, ensureWindow, NET, PERIOD_SECONDS, read } from "./chain.js";
+import { ARUS, batchOf, call, claimOwed, ctx, ensureWindow, NET, PERIOD_SECONDS, read } from "./chain.js";
 import { commitmentOf, mirrorDue, nativeReceipt, postCommitment, rdk, ROLLUP, type NativeBatch } from "./native.js";
 
 export const DATA_DIR = process.env.ARUS_DATA ?? new URL("../../state/data", import.meta.url).pathname;
@@ -196,6 +196,9 @@ export async function settleDue(a: Actors): Promise<string[]> {
       done.push(`native batch stopped: ${(err as Error).message.slice(0, 160)}`);
     }
   }
+  // Contract v3 credits the bond of an answered challenge to the sequencer: take it.
+  const claimed = await claimOwed(a.sequencer);
+  if (claimed) done.push(`claimed what the contract owed the sequencer: ${claimed}`);
   return done;
 }
 

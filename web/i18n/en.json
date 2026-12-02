@@ -155,5 +155,6 @@
   "native.bond": "Submitter bond: {bond} QOR.",
   "native.bondShort": "Submitter bond: {bond} QOR, below the {min} QOR a batch needs, so new posts wait in the inbox until the sequencer bonds again.",
   "drill.5": "Pay into ArusSettlement, the one contract the sequencer's windows allow",
-  "da.demoKeys": "In this demo the server holds the three households' ML-KEM keys and opens the envelope for you, to show what that household sees. A real household keeps its own key. A data challenge that the sequencer answers puts that leaf's readings on chain in the clear."
+  "da.demoKeys": "In this demo the server holds the three households' ML-KEM keys and opens the envelope for you, to show what that household sees. A real household keeps its own key. A data challenge that the sequencer answers puts that leaf's readings on chain in the clear.",
+  "why.missing": "House {house}'s leaf shows {n} readings of the hour's {of}"
 }

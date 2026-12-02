@@ -29,7 +29,7 @@ export interface FraudProof {
   signature?: Hex;
   why: string;
   /** The reason as a code and numbers, so the page can say it in either language. */
-  code: "meter" | "count" | "slot" | "repeat" | "sum" | "sig";
+  code: "meter" | "count" | "missing" | "slot" | "repeat" | "sum" | "sig";
   vars: Record<string, string | number>;
 }
 
@@ -62,7 +62,6 @@ export async function checkBatch(o: {
   let signaturesChecked = 0;
   let readings = 0;
   let leavesWh = 0n;
-  const short: number[] = [];
   const perHour = o.periodSeconds / SLOT_SECONDS;
   for (const [i, l] of data.leaves.entries()) {
     if (l.leafIndex !== i || keccak256(l.envelope) !== l.envelopeHash) {
@@ -94,6 +93,8 @@ export async function checkBatch(o: {
     const house = i + 1;
     if (enrolled.toLowerCase() !== leaf.meter.toLowerCase()) bad = { why: "the leaf's meter is not the household's enrolled meter", code: "meter", vars: { house } };
     if (!bad && r.slots.length !== leaf.readingCount) bad = { why: "reading count differs", code: "count", vars: { house } };
+    // Contract v3: meters sign every slot of the period (0 Wh included), so a leaf with fewer readings left some out.
+    if (!bad && r.slots.length !== perHour) bad = { why: `the leaf shows ${r.slots.length} readings of the hour's ${perHour}`, code: "missing", vars: { house, n: r.slots.length, of: perHour } };
     r.slots.forEach((slot, j) => {
       if (bad) return;
       if (slot < start || slot >= end || slot % BigInt(SLOT_SECONDS) !== 0n) bad = { why: `reading ${j} is outside the period`, code: "slot", vars: { house, j } };
@@ -130,14 +131,11 @@ export async function checkBatch(o: {
     }
     readings += s.readings.length;
     leavesWh += leaf.wh;
-    if (s.readings.length < perHour) short.push(i + 1);
   }
   if (readings !== batch.readingCount) return { kind: "alarm", why: "reading count differs from the header" };
-  // Two lies contract v2 cannot prove (docs/threat-model.md): a header total that is not the sum of its leaves (nothing
-  // is paid from it), and a leaf that leaves out some of its hour's readings. The watchtower withholds its attestation
-  // and says why.
+  // A lie the contract does not judge (docs/threat-model.md): a header total that is not the sum of its leaves. Nothing
+  // is paid from it; the watchtower withholds its attestation and says why.
   if (leavesWh !== batch.totalWh) return { kind: "alarm", why: `the header claims ${batch.totalWh} Wh but its leaves add up to ${leavesWh} Wh` };
-  if (short.length) return { kind: "alarm", why: `house ${short.join(", ")}: fewer readings than the hour's ${perHour}` };
   return { kind: "sound", leaves: data.leaves.length, readings, signaturesChecked };
 }
 
@@ -164,6 +162,10 @@ export async function checkRevealed(o: {
   const base = { leaf, path: o.path, readings: r };
   if (enrolled.toLowerCase() !== leaf.meter.toLowerCase()) return { kind: "BadTotal", ...base, why: "the leaf's meter is not the household's enrolled meter", code: "meter", vars: { house } };
   if (r.slots.length !== leaf.readingCount) return { kind: "BadTotal", ...base, why: "reading count differs", code: "count", vars: { house } };
+  const perHour = o.periodSeconds / SLOT_SECONDS;
+  if (r.slots.length !== perHour) {
+    return { kind: "BadTotal", ...base, why: `the leaf shows ${r.slots.length} readings of the hour's ${perHour}`, code: "missing", vars: { house, n: r.slots.length, of: perHour } };
+  }
   let sum = 0n;
   for (const [j, slot] of r.slots.entries()) {
     if (slot < start || slot >= end || slot % BigInt(SLOT_SECONDS) !== 0n) return { kind: "BadTotal", ...base, why: `reading ${j} is outside the period`, code: "slot", vars: { house, j } };

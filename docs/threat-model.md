@@ -18,7 +18,7 @@ protects, from whom, how, and where it stops. Every mechanism named here is in `
 | Party | Trusted for | Not trusted for |
 |---|---|---|
 | Meter | Measuring and signing honestly (sealed hardware in real life) | Nothing else |
-| Sequencer | Liveness, and seeing plaintext readings while it batches them | Integrity: every lie it can tell about a leaf is provable |
+| Sequencer | Liveness, and seeing plaintext readings while it batches them | Integrity: the lies listed below are provable on chain, and the two that v2 cannot prove stop the watchtower's attestation |
 | Watchtower | Being online and checking within the window; it reads every envelope | Integrity: the contract re-checks every proof it sends |
 | Household | Its own data | Nothing about other households (it cannot open their envelopes) |
 | Chain | Running the contract, the precompiles and the key registries correctly | |
