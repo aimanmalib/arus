@@ -267,6 +267,20 @@ function renderNative() {
     ${rows ? `<ol class="native-list">${rows}</ol>` : `<p class="empty">${esc(t("native.none"))}</p>`}`;
 }
 
+let drillLast = null;
+function renderDrill() {
+  const el = $("#drill-list");
+  if (!el) return;
+  if (!drillLast) {
+    el.innerHTML = "";
+    return;
+  }
+  el.innerHTML =
+    drillLast.tries
+      .map((x, i) => `<li class="${x.refused ? "bad-row" : ""}"><b>${esc(t(`drill.${i + 1}`))}</b><div class="${x.refused ? "ok-t" : "bad-t"}">${esc(t(x.refused ? "drill.refused" : "drill.accepted"))}</div><div class="hex sub">${esc(x.chainSaid)}</div></li>`)
+      .join("") + `<li class="drill-sum">${esc(t("drill.balance", { before: drillLast.balanceBefore, after: drillLast.balanceAfter }))}</li>`;
+}
+
 function renderChain() {
   if (!state) return;
   const c = state.contract;
@@ -302,6 +316,7 @@ function render() {
   renderDay();
   renderBatches();
   renderNative();
+  renderDrill();
   renderChain();
   renderRun();
 }
@@ -340,6 +355,16 @@ document.addEventListener("click", async (e) => {
     openHouse(view);
   }
   if (e.target.id === "lang") loadLang(lang === "en" ? "ms" : "en");
+  if (e.target.id === "drill-run") {
+    e.target.disabled = true;
+    $("#drill-list").innerHTML = `<li class="sub">${esc(t("drill.running"))}</li>`;
+    const r = await fetch("/api/drill", { method: "POST" });
+    const body = await r.json().catch(() => ({}));
+    drillLast = body.last ?? drillLast;
+    renderDrill();
+    setTimeout(() => (e.target.disabled = false), 60_000);
+    return;
+  }
   if (e.target.id === "more") {
     showAll = true;
     renderBatches();
@@ -361,4 +386,8 @@ if (new URLSearchParams(location.search).get("lang") === "ms") start = "ms";
 if (new URLSearchParams(location.search).get("lang") === "en") start = "en";
 await loadLang(start);
 await poll();
+try {
+  drillLast = (await (await fetch("/api/drill")).json()).last;
+  renderDrill();
+} catch {}
 renderDa();

@@ -139,5 +139,16 @@
   "step.native.posted": "Dihantar ke inbox rollup asli (hantaran {seq}); menunggu batch x/rdk seterusnya",
   "step.native.waiting": "Menunggu untuk dihantar ke rollup asli",
   "da.verifiedHere": "tandatangan disemak dalam pelayar ini",
-  "da.browserNote": "Tandatangan ML-DSA-87 setiap bacaan disemak semula dalam pelayar ini dengan @qorechain/pqc, terhadap kunci meter seperti yang dipegang rantai."
+  "da.browserNote": "Tandatangan ML-DSA-87 setiap bacaan disemak semula dalam pelayar ini dengan @qorechain/pqc, terhadap kunci meter seperti yang dipegang rantai.",
+  "drill.title": "Curi kunci klasik sequencer",
+  "drill.lede": "Komputer kuantum akan memulihkan kunci secp256k1 sequencer dahulu. Butang ini memberi kunci itu kepada penyerang dan mencuba empat perkara dengannya, secara langsung di testnet. Rantai dan kontrak menjawab dengan kata-kata mereka sendiri. Tiada apa dibelanjakan: setiap cubaan ditolak sebelum dimasukkan.",
+  "drill.run": "Cuba dengan kunci yang dicuri",
+  "drill.running": "Mencuba, dengan kunci secp256k1 sahaja…",
+  "drill.1": "Pindah QOR di lapisan asli, ditandatangani dengan secp256k1 sahaja",
+  "drill.2": "Buka tetingkap EVM tanpa skop, ditandatangani dengan secp256k1 sahaja",
+  "drill.3": "Hantar QOR di lapisan EVM ke alamat penyerang",
+  "drill.4": "Selesaikan batch palsu dalam ArusSettlement",
+  "drill.refused": "Ditolak",
+  "drill.accepted": "Diterima",
+  "drill.balance": "Baki sequencer sebelum: {before}; selepas: {after}."
 }

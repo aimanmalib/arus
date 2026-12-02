@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-02T15:33:35.664Z",
+  "sequencer": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+  "attacker": "0xAe72A48c1a36bd18Af168541c53037965d26e4A8",
+  "balanceBefore": "620.888657 QOR",
+  "balanceAfter": "620.888657 QOR",
+  "tries": [
+    {
+      "attempt": "native-lane transfer signed with secp256k1 only",
+      "refused": true,
+      "chainSaid": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "attempt": "open an unscoped EVM window signed with secp256k1 only",
+      "refused": true,
+      "chainSaid": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "attempt": "EVM transfer to another address",
+      "refused": true,
+      "chainSaid": "failed to broadcast transaction: the EVM authorisation window for qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x does not admit this transaction: the window does not list 0xAe72A48c1a36bd18Af168541c53037965d26e4A8 as an allowed recipient: EVM authorisation window exhausted: EVM authorisation window exha"
+    },
+    {
+      "attempt": "settle a forged batch in ArusSettlement",
+      "refused": true,
+      "chainSaid": "BadSignature"
+    }
+  ],
+  "allRefused": true
+}

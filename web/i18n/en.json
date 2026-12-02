@@ -139,5 +139,16 @@
   "step.native.posted": "Posted to the native rollup's inbox (post {seq}); waiting for the next x/rdk batch",
   "step.native.waiting": "Waiting to be posted to the native rollup",
   "da.verifiedHere": "signature checked in this browser",
-  "da.browserNote": "Each reading's ML-DSA-87 signature was checked again in this browser with @qorechain/pqc, against the meter's key as the chain holds it."
+  "da.browserNote": "Each reading's ML-DSA-87 signature was checked again in this browser with @qorechain/pqc, against the meter's key as the chain holds it.",
+  "drill.title": "Steal the sequencer's classical key",
+  "drill.lede": "A quantum computer would recover the sequencer's secp256k1 key first. This button gives that key to an attacker and tries four things with it, live on the testnet. The chain and the contract answer in their own words. Nothing is spent: every attempt is refused before it is included.",
+  "drill.run": "Try it with the stolen key",
+  "drill.running": "Trying, with the secp256k1 key only…",
+  "drill.1": "Move QOR on the native lane, signed with secp256k1 only",
+  "drill.2": "Open an unscoped EVM window, signed with secp256k1 only",
+  "drill.3": "Send QOR on the EVM lane to the attacker's address",
+  "drill.4": "Settle a forged batch in ArusSettlement",
+  "drill.refused": "Refused",
+  "drill.accepted": "Accepted",
+  "drill.balance": "Sequencer balance before: {before}; after: {after}."
 }

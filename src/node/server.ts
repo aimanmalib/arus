@@ -15,6 +15,7 @@ import { publicClient } from "../../scripts/lib-evm.js";
 import { ARUS, ctx, meterKey } from "./chain.js";
 import { DATA_DIR, journal, loadActors, nativeReceipts, runHour, settleDue, NATIVE_ON, type Actors } from "./sequencer.js";
 import { invalidate, pageState, PUBLIC, type RunState } from "./state.js";
+import { classicalDrill, type DrillResult } from "./drill.js";
 
 const PORT = Number(process.env.PORT ?? 8080);
 const WEB = process.env.ARUS_WEB ?? new URL("../../web", import.meta.url).pathname;
@@ -159,6 +160,19 @@ const server = createServer(async (req, res) => {
       const r = await startRun(kind);
       return json(res, r.ok ? 202 : 429, r);
     }
+    if (p === "/api/drill" && req.method === "POST") {
+      // Free to run: every attempt is refused before inclusion. One at a time, at most once a minute.
+      if (drill.busy || Date.now() - drill.at < 60_000) return json(res, 429, { ok: false, last: drill.last });
+      drill.busy = true;
+      try {
+        drill.last = await classicalDrill(actors.sequencer);
+        drill.at = Date.now();
+      } finally {
+        drill.busy = false;
+      }
+      return json(res, 200, { ok: true, last: drill.last });
+    }
+    if (p === "/api/drill" && req.method === "GET") return json(res, 200, { ok: true, last: drill.last });
     if (p === "/api/open" && req.method === "GET") {
       const v = await householdView(Number(url.searchParams.get("index")), Number(url.searchParams.get("house")), url.searchParams.get("full") === "1");
       return v ? json(res, 200, v) : json(res, 404, { ok: false });
@@ -189,6 +203,7 @@ server.listen(PORT, process.env.HOST ?? "127.0.0.1", () => console.log(`arus on 
 
 // Settlement loop: finalize after the window, then relay withdrawals.
 let settling = false;
+const drill: { busy: boolean; at: number; last: DrillResult | null } = { busy: false, at: 0, last: null };
 let settlePass = 0;
 setInterval(async () => {
   if (settling || run.busy) return;
