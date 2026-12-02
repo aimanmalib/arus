@@ -150,5 +150,6 @@
   "drill.4": "Selesaikan batch palsu dalam ArusSettlement",
   "drill.refused": "Ditolak",
   "drill.accepted": "Diterima",
-  "drill.balance": "Baki sequencer sebelum: {before}; selepas: {after}."
+  "drill.balance": "Baki sequencer sebelum: {before}; selepas: {after}.",
+  "native.check.upheldOther": "Watchtower melaksanakannya semula dan menemui akar keadaan yang salah; akaun lain di rangkaian ({by}) mencabar dahulu, dan rantai melaksanakan semula lalu menegakkan penipuan itu"
 }

@@ -8,14 +8,13 @@ const tower = await unifiedAccount(words);
 const keys = sealKeysOf(words);
 console.log(`watchtower ${tower.cosmos} watching`);
 let busy = false;
-let pass = 0;
 setInterval(async () => {
   if (busy) return;
   busy = true;
   try {
     for (const e of await watchOnce(tower, keys)) console.log(`batch ${e.index}: ${e.verdict} ${e.detail} ${e.tx ?? ""}`);
-    if (process.env.ARUS_NATIVE !== "0" && ++pass % 3 === 0) {
-      for (const n of await watchNativeOnce(tower)) console.log(`native batch ${n.batchIndex}: ${n.verdict} ${n.tx ?? ""} ${n.upheld === undefined ? "" : n.upheld ? "upheld" : "not upheld"}`);
+    if (process.env.ARUS_NATIVE !== "0") {
+      for (const n of await watchNativeOnce(tower)) console.log(`native batch ${n.batchIndex}: ${n.verdict} ${n.tx ?? ""} ${n.upheld === undefined ? "" : n.upheld ? `upheld${n.by ? ` (challenged by ${n.by})` : ""}` : "not upheld"}`);
     }
     heartbeat();
   } catch (e) {

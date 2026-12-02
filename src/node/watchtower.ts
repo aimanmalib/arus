@@ -13,6 +13,7 @@ import { attestMessage, type Leaf } from "../core/messages.js";
 import { publicClient } from "../../scripts/lib-evm.js";
 import { ABI, batchOf, call, ctx, ensureWindow, meterKey, PERIOD_SECONDS, read, SETTLEMENT } from "./chain.js";
 import { challengeNative, checkNativeBatch, rdk, ROLLUP } from "./native.js";
+import { NET } from "../../scripts/lib-chain.js";
 
 const DATA_DIR = process.env.ARUS_TOWER_DATA ?? new URL("../../state/tower", import.meta.url).pathname;
 mkdirSync(DATA_DIR, { recursive: true });
@@ -146,6 +147,23 @@ export interface NativeCheck {
   honestRoot: string;
   tx?: string;
   upheld?: boolean;
+  /** Who filed the upheld challenge, when it was not this watchtower (any account may). */
+  by?: string;
+}
+
+/** The transaction and the challenger of the upheld fraud on native batch `i`, read from the chain's events. */
+async function upheldBy(i: number): Promise<{ tx: string; challenger: string } | null> {
+  const q = encodeURIComponent(`rdk_fraud_upheld.rollup_id='${ROLLUP}' AND rdk_fraud_upheld.batch_index='${i}'`);
+  try {
+    const r = await fetch(`${NET.rest}/cosmos/tx/v1beta1/txs?query=${q}&pagination.limit=1`, { signal: AbortSignal.timeout(15_000) });
+    const d = (await r.json()) as { tx_responses?: { txhash: string; events: { type: string; attributes: { key: string; value: string }[] }[] }[] };
+    const t = d.tx_responses?.[0];
+    if (!t) return null;
+    const ev = t.events.find((e) => e.type === "rdk_fraud_upheld");
+    return { tx: t.txhash, challenger: ev?.attributes.find((a) => a.key === "challenger")?.value ?? "" };
+  } catch {
+    return null;
+  }
 }
 
 export function nativeWatchJournal(): NativeCheck[] {
@@ -162,10 +180,18 @@ export async function watchNativeOnce(tower: UnifiedAccount): Promise<NativeChec
   const fresh: NativeCheck[] = [];
   const batches = await rdk.rest.listBatches(ROLLUP).catch(() => []);
   for (const b of batches) {
-    if (seen.has(b.batchIndex) || b.status !== "submitted") continue;
+    if (seen.has(b.batchIndex) || !["submitted", "challenged", "rejected"].includes(b.status)) continue;
     const { fraud, proof, honestRoot } = await checkNativeBatch(b);
     const entry: NativeCheck = { batchIndex: b.batchIndex, checkedAt: new Date().toISOString(), verdict: fraud ? "fraud" : "sound", publishedRoot: b.stateRoot, honestRoot };
-    if (fraud) {
+    if (b.status === "rejected") {
+      // Another account challenged first; record the chain's decision and who filed it.
+      const u = await upheldBy(b.batchIndex);
+      entry.upheld = true;
+      if (u) {
+        entry.tx = u.tx;
+        entry.by = u.challenger;
+      }
+    } else if (fraud) {
       entry.tx = await challengeNative(tower, b.batchIndex, proof);
       await new Promise((r) => setTimeout(r, 7000));
       const after = await rdk.rest.getBatch(ROLLUP, b.batchIndex).catch(() => null);

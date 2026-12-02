@@ -254,7 +254,7 @@ function renderNative() {
     .map((b) => {
       const check = b.check
         ? b.check.verdict === "fraud"
-          ? `<span class="bad-t">${esc(t(b.check.upheld ? "native.check.upheld" : "native.check.fraud"))}</span>${txLink(b.check.tx)}`
+          ? `<span class="bad-t">${esc(t(b.check.by && b.check.by !== state.accounts.watchtower.qor ? "native.check.upheldOther" : b.check.upheld ? "native.check.upheld" : "native.check.fraud", { by: b.check.by ? `${b.check.by.slice(0, 10)}…` : "" }))}</span>${txLink(b.check.tx)}`
           : `<span class="ok-t">${esc(t("native.check.sound"))}</span>`
         : `<span class="sub">${esc(t("native.check.waiting"))}</span>`;
       return `<li><b>${esc(t("native.batch", { i: b.batchIndex }))}</b> <span class="chip ${b.status === "rejected" ? "Rejected" : b.status === "finalized" ? "Finalized" : "Pending"}">${esc(t(`native.status.${b.status}`))}</span>${b.lie ? ` <span class="b-lie">${esc(t("native.drill"))}</span>` : ""}

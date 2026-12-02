@@ -197,7 +197,7 @@ export function invalidate() {
 /** The native rollup's state, and for each Arus batch the inbox post and x/rdk batch that carry it. */
 async function nativeSummary(j: ReturnType<typeof journal>) {
   const mirrored = nativeJournal();
-  const checks = readJson<{ batchIndex: number; verdict: string; tx?: string; upheld?: boolean; publishedRoot: string; honestRoot: string }[]>(TOWER_NATIVE, []);
+  const checks = readJson<{ batchIndex: number; verdict: string; tx?: string; upheld?: boolean; by?: string; publishedRoot: string; honestRoot: string }[]>(TOWER_NATIVE, []);
   const byArus: Record<number, unknown> = {};
   try {
     const { rollup, inbox, batches } = await nativeState();
@@ -244,7 +244,7 @@ async function nativeSummary(j: ReturnType<typeof journal>) {
               tx: m?.tx ?? null,
               lie: m?.lie ?? false,
               receiptVerified: m?.receipt?.verified ?? false,
-              check: c ? { verdict: c.verdict, tx: c.tx ?? null, upheld: c.upheld ?? null } : null,
+              check: c ? { verdict: c.verdict, tx: c.tx ?? null, upheld: c.upheld ?? null, by: c.by ?? null } : null,
             };
           }),
       },

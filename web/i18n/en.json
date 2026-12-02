@@ -150,5 +150,6 @@
   "drill.4": "Settle a forged batch in ArusSettlement",
   "drill.refused": "Refused",
   "drill.accepted": "Accepted",
-  "drill.balance": "Sequencer balance before: {before}; after: {after}."
+  "drill.balance": "Sequencer balance before: {before}; after: {after}.",
+  "native.check.upheldOther": "Watchtower re-executed it and found the wrong state root; another account on the network ({by}) challenged first, and the chain re-executed and upheld the fraud"
 }
