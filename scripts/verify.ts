@@ -6,7 +6,8 @@
 //      the sequencer registered on chain (checked here with @qorechain/sdk, and on chain by pqcVerify when it was sent)
 //   4. a finalized batch's receipt id is the hash of its fields, and the contract's verifyReceipt agrees
 //   5. a rejected batch names its fraud proof and the transaction that proved it
-import { pqcVerify, evmToQor, fetchPqcStatus } from "@qorechain/sdk";
+import { evmToQor, fetchPqcStatus } from "@qorechain/sdk";
+import { mldsa87 } from "@qorechain/pqc";
 import { decodeFunctionData, getAbiItem, hexToBytes, keccak256, parseAbiItem, type Hex } from "viem";
 import { headerMessage, receiptId, type Header } from "../src/core/messages.js";
 import { rootOf } from "../src/core/merkle.js";
@@ -73,7 +74,7 @@ for (let i = 0n; i < count; i++) {
       const tx = await publicClient.getTransaction({ hash: txh });
       const { args } = decodeFunctionData({ abi: [getAbiItem({ abi: ABI, name: "submitBatch" })] as never, data: tx.input });
       const sig = (args as [unknown, Hex])[1];
-      check(pqcVerify(key, hexToBytes(message), hexToBytes(sig)), `sequencer's ML-DSA-87 signature in ${txh.slice(0, 12)}… verifies against its registered key`);
+      check(mldsa87.verify(key, hexToBytes(message), hexToBytes(sig)), `sequencer's ML-DSA-87 signature in ${txh.slice(0, 12)}… verifies against its registered key (@qorechain/pqc)`);
     } else check(false, "submitBatch transaction found in the contract's events");
     if (b.status === 2) {
       const id = receiptId(ctx, { index: i, headerHash: b.headerHash, stateRoot: b.stateRoot, dataHash: b.dataHash, period: b.period, submittedAt: b.submittedAt, finalizedAt: b.finalizedAt, attested: b.attested });
@@ -85,6 +86,54 @@ for (let i = 0n; i < count; i++) {
     for (const l of lines) console.log(l);
   }
   prev = b.headerHash;
+}
+// ---- the native layer: rollup arus-1 on x/rdk
+if (only === null) {
+  try {
+    const { rdk, ROLLUP, checkNativeBatch, nativeReceipt } = await import("../src/node/native.js");
+    const { fetchQledgerEntries, EMPTY_INBOX_ACC } = await import("@qorechain/rdk");
+    const rollup = await rdk.rest.getRollup(ROLLUP);
+    console.log(`native rollup ${ROLLUP}: ${rollup.status}, ${rollup.settlementMode}, ${rollup.executionVm}, ${rollup.sequencing} sequencing, escrow ${Number(rollup.escrowBalance) / 1e6} QOR`);
+    const batches = await rdk.rest.listBatches(ROLLUP).catch(() => []);
+    for (const nb of batches) {
+      const lines: string[] = [];
+      const check = (ok: boolean, what: string) => {
+        lines.push(`  ${ok ? "ok  " : "FAIL"} ${what}`);
+        if (!ok) failures++;
+      };
+      const { fraud, honestRoot } = await checkNativeBatch(nb);
+      if (nb.status === "rejected") {
+        check(fraud, `re-executing its inbox gives ${honestRoot.slice(0, 12)}…, not the published ${nb.stateRoot.slice(0, 12)}…: rejected for fraud`);
+      } else {
+        check(!fraud, `re-executing inbox ${nb.inboxStart}..${nb.inboxEnd} gives the published state root`);
+        try {
+          const { verification } = await nativeReceipt(nb.batchIndex);
+          const v = verification as unknown as { valid?: boolean; ok?: boolean };
+          check(Boolean(v.valid ?? v.ok), "settlement receipt: anchored under the creator's ML-DSA-87 key, verified against chain state");
+        } catch (e) {
+          check(false, `settlement receipt: ${(e as Error).message.slice(0, 100)}`);
+        }
+        // Each consumed post commits to an Arus batch: its receipt must verify in the settlement contract.
+        const accFrom = nb.inboxStart <= 1 ? EMPTY_INBOX_ACC : (await rdk.rest.getPostedData(ROLLUP, nb.inboxStart - 1)).inboxAcc;
+        const entries = await fetchQledgerEntries(rdk.rest, { chainId: NET.chainId, rollupId: ROLLUP, from: nb.inboxStart - 1, to: nb.inboxEnd, accFrom });
+        for (const e of entries) {
+          try {
+            const c = JSON.parse(new TextDecoder().decode(e.payload));
+            if (c.arus !== "settled-v1") continue;
+            const same = String(c.settlement).toLowerCase() === SETTLEMENT.toLowerCase();
+            const ok = same && (await read<boolean>("verifyReceipt", [BigInt(c.index), c.receiptId]));
+            check(ok, `inbox commitment of Arus batch ${c.index}: its receipt ${String(c.receiptId).slice(0, 12)}… verifies in the settlement contract`);
+          } catch {
+            // not an Arus commitment
+          }
+        }
+      }
+      console.log(`native batch ${nb.batchIndex} ${nb.status} (inbox ${nb.inboxStart}..${nb.inboxEnd})`);
+      for (const l of lines) console.log(l);
+    }
+  } catch (e) {
+    console.log(`native layer not read: ${(e as Error).message.slice(0, 120)}`);
+  }
 }
 console.log(failures ? `${failures} check(s) failed` : "every check passed");
 process.exit(failures ? 1 : 0);

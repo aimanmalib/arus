@@ -137,5 +137,7 @@
   "step.native": "Dibawa oleh rollup asli arus-1: hantaran inbox {seq}, batch x/rdk {batch} ({status}), disauh dengan ML-DSA-87",
   "step.native.receipt": "resit penyelesaian asli disahkan",
   "step.native.posted": "Dihantar ke inbox rollup asli (hantaran {seq}); menunggu batch x/rdk seterusnya",
-  "step.native.waiting": "Menunggu untuk dihantar ke rollup asli"
+  "step.native.waiting": "Menunggu untuk dihantar ke rollup asli",
+  "da.verifiedHere": "tandatangan disemak dalam pelayar ini",
+  "da.browserNote": "Tandatangan ML-DSA-87 setiap bacaan disemak semula dalam pelayar ini dengan @qorechain/pqc, terhadap kunci meter seperti yang dipegang rantai."
 }

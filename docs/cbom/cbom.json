@@ -1,0 +1,2420 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:737e2459-257a-523c-bb0c-a0f643a2149e",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-02T15:29:47Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "supplier": {
+            "name": "QoreChain Association"
+          },
+          "name": "qorescan",
+          "version": "0.1.0",
+          "externalReferences": [
+            {
+              "type": "vcs",
+              "url": "https://github.com/qorechain/qorescan"
+            }
+          ]
+        }
+      ]
+    },
+    "component": {
+      "type": "platform",
+      "bom-ref": "target",
+      "name": "arus"
+    },
+    "properties": [
+      {
+        "name": "qorescan:disclaimer",
+        "value": "QoreScan output is an inventory aid. It is not a certification, an audit or a legal opinion, and it does not establish conformity with any regulation or standard."
+      },
+      {
+        "name": "qorescan:chain:network",
+        "value": "testnet"
+      },
+      {
+        "name": "qorescan:chain:rest",
+        "value": "https://api-testnet.qore.host"
+      },
+      {
+        "name": "qorescan:chain:id",
+        "value": "qorechain-diana"
+      },
+      {
+        "name": "qorescan:chain:consensus-engine-version",
+        "value": "0.38.26"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-sign-bytes-v2"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "evm-pqc-authorisation-window"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-ecdsa-pubkey-validation"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-keyed-account-maintenance-hybrid"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-registration-integrity"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-rotation-replay-guard"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-algorithm-governance-guards"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-hybrid-single-extension"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-keyless-extension-closed"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "evm-pqc-window-targets"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-possession-flag"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-kem-registry"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-rotate-key-size-check"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-verify-once-per-signer"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-multisig"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-verify-gas-calibrated"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-consent-authz-limiter"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-consent-outer-signer"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-rotation-ends-evm-consent"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-degenerate-key-refused"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "svm-pqc-key-lane-gated"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-registration-ends-evm-consent"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-consent-own-message"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "svm-pqc-key-for-wallets"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "svm-pqc-authorisation-window"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "qcb-pqc-submitter"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-key-change-clears-evm-delegation"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-svm-window-key-proof"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-registration-ends-svm-window"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-hybrid-embedded-key-degenerate"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "qcb-pqc-submitter-own-message"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-key-registration-own-message"
+      },
+      {
+        "name": "qorescan:chain:protocol-feature",
+        "value": "pqc-verify-empty-message"
+      },
+      {
+        "name": "qorescan:chain:protocol-features",
+        "value": "353 enabled at height 11153915 (33 PQC-related listed)"
+      },
+      {
+        "name": "qorescan:chain:pqc:hybrid-signature-mode",
+        "value": "required"
+      },
+      {
+        "name": "qorescan:chain:pqc:pqc-primary",
+        "value": "true"
+      },
+      {
+        "name": "qorescan:chain:pqc:allow-classical-fallback",
+        "value": "false"
+      },
+      {
+        "name": "qorescan:chain:pqc:min-security-level",
+        "value": "5"
+      },
+      {
+        "name": "qorescan:chain:pqc:default-migration-blocks",
+        "value": "1000000"
+      },
+      {
+        "name": "qorescan:chain:evm:active-precompile",
+        "value": "crossVmBridge (0x0000000000000000000000000000000000000901)"
+      },
+      {
+        "name": "qorescan:chain:evm:active-precompile",
+        "value": "rlConsensusParams (0x0000000000000000000000000000000000000C01)"
+      },
+      {
+        "name": "qorescan:chain:evm:active-precompile",
+        "value": "pqcVerify (0x0000000000000000000000000000000000000a01)"
+      },
+      {
+        "name": "qorescan:chain:evm:active-precompile",
+        "value": "pqcKeyStatus (0x0000000000000000000000000000000000000a02)"
+      },
+      {
+        "name": "qorescan:chain:account-pqc-status",
+        "value": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x: hybrid key, dilithium5"
+      },
+      {
+        "name": "qorescan:chain:account-pqc-status",
+        "value": "qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p: hybrid key, dilithium5"
+      },
+      {
+        "name": "qorescan:chain:account-pqc-status",
+        "value": "qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7: hybrid key, dilithium5"
+      },
+      {
+        "name": "qorescan:chain:account-pqc-status",
+        "value": "qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc: hybrid key, dilithium5"
+      },
+      {
+        "name": "qorescan:chain:account-pqc-status",
+        "value": "qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp: hybrid key, dilithium5"
+      },
+      {
+        "name": "qorescan:chain:account-pqc-status",
+        "value": "qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s: hybrid key, dilithium5"
+      },
+      {
+        "name": "qorescan:chain:account-pqc-status",
+        "value": "qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh: hybrid key, dilithium5"
+      },
+      {
+        "name": "qorescan:chain:account-pqc-status",
+        "value": "qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898: hybrid key, dilithium5"
+      },
+      {
+        "name": "qorescan:solidity:files",
+        "value": "1"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/aes-128-gcm",
+      "name": "AES-128-GCM",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "cipher-suite",
+            "additionalContext": "TLS_AES_128_GCM_SHA256"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "parameterSetIdentifier": "128",
+          "mode": "gcm",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        },
+        "oid": "2.16.840.1.101.3.4.1.6"
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "symmetric"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Not scheduled for deprecation by NIST IR 8547"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "FIPS 197, SP 800-38D"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "AES"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-p256",
+      "name": "ECDSA P-256",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "certificate[0]",
+            "additionalContext": "presented by the server"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "secp256r1",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Deprecated after 2030, disallowed after 2035 (NIST IR 8547)"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "FIPS 186-5"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-p384",
+      "name": "ECDSA P-384",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "certificate[1]",
+            "additionalContext": "presented by the server"
+          },
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "certificate[2]",
+            "additionalContext": "presented by the server"
+          },
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "certificate[3]",
+            "additionalContext": "presented by the server"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "secp384r1",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Deprecated after 2030, disallowed after 2035 (NIST IR 8547)"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "FIPS 186-5"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-secp256k1",
+      "name": "ECDSA secp256k1",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/cosmos/evm/vm/v1/params",
+            "symbol": "evm",
+            "additionalContext": "EVM lane: transactions signed with ECDSA secp256k1 over Keccak-256; ecrecover (0x01), sha256 (0x02) and ripemd160 (0x03) precompiles"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+            "symbol": "account.ecdsa_pubkey",
+            "additionalContext": "classical key of qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh",
+            "symbol": "account.ecdsa_pubkey",
+            "additionalContext": "classical key of qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+            "symbol": "account.ecdsa_pubkey",
+            "additionalContext": "classical key of qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898",
+            "symbol": "account.ecdsa_pubkey",
+            "additionalContext": "classical key of qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+            "symbol": "account.ecdsa_pubkey",
+            "additionalContext": "classical key of qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s",
+            "symbol": "account.ecdsa_pubkey",
+            "additionalContext": "classical key of qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+            "symbol": "account.ecdsa_pubkey",
+            "additionalContext": "classical key of qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+            "symbol": "account.ecdsa_pubkey",
+            "additionalContext": "classical key of qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/params",
+            "symbol": "params.hybrid_signature_mode",
+            "additionalContext": "classical half of the native-lane hybrid signature"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "secp256k1",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Deprecated after 2030, disallowed after 2035 (NIST IR 8547)"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "SEC 2 curve, ECDSA per FIPS 186-5"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qorescan:algorithm-note",
+          "value": "IR 8547 schedules the ECDSA family; QoreScan applies that schedule to every curve in the family."
+        },
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecdsa-sha384",
+      "name": "ECDSA with SHA-384",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "certificate[0]",
+            "additionalContext": "presented by the server"
+          },
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "certificate[1]",
+            "additionalContext": "presented by the server"
+          },
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "certificate[2]",
+            "additionalContext": "presented by the server"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Deprecated after 2030, disallowed after 2035 (NIST IR 8547)"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "FIPS 186-5"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "ECDSA"
+        },
+        {
+          "name": "qorescan:algorithm-note",
+          "value": "Signature scheme of a certificate; the issuer key size or curve is recorded with the issuer, not here."
+        },
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ed25519",
+      "name": "Ed25519",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/cosmos/base/tendermint/v1beta1/validatorsets/latest?pagination.limit=1000",
+            "symbol": "validators[].pub_key",
+            "additionalContext": "4 active validators with /cosmos.crypto.ed25519.PubKey consensus keys at height 11153916"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "Ed25519",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 0
+        },
+        "oid": "1.3.101.112"
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Deprecated after 2030, disallowed after 2035 (NIST IR 8547)"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "FIPS 186-5"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "EdDSA"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/hkdf-sha256",
+      "name": "HKDF-SHA256",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "cipher-suite",
+            "additionalContext": "TLS_AES_128_GCM_SHA256"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "keyderive"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "symmetric"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Not scheduled for deprecation by NIST IR 8547"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "RFC 5869, SP 800-56C"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "HKDF"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/keccak-256",
+      "name": "Keccak-256",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ArusSettlement.sol",
+            "line": 318,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "ArusSettlement.sol",
+            "line": 376,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "ArusSettlement.sol",
+            "line": 420,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "ArusSettlement.sol",
+            "line": 528,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "ArusSettlement.sol",
+            "line": 530,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "ArusSettlement.sol",
+            "line": 548,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "ArusSettlement.sol",
+            "line": 558,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "ArusSettlement.sol",
+            "line": 640,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "ArusSettlement.sol",
+            "line": 708,
+            "symbol": "keccak256",
+            "additionalContext": "Keccak-256 hash"
+          },
+          {
+            "location": "https://api-testnet.qore.host/cosmos/evm/vm/v1/params",
+            "symbol": "evm",
+            "additionalContext": "EVM lane: transactions signed with ECDSA secp256k1 over Keccak-256; ecrecover (0x01), sha256 (0x02) and ripemd160 (0x03) precompiles"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "symmetric"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Not a NIST-standardised algorithm; not scheduled by NIST IR 8547"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "Keccak submission padding (as used by Ethereum), not FIPS 202"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "Keccak"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "solidity"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-dsa-87",
+      "name": "ML-DSA-87",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ArusSettlement.sol",
+            "line": 46,
+            "symbol": "pqcVerify",
+            "additionalContext": "QoreChain pqcVerify precompile (0x0A01): ML-DSA-87 signature verification"
+          },
+          {
+            "location": "ArusSettlement.sol",
+            "line": 47,
+            "symbol": "pqcKeyStatus",
+            "additionalContext": "QoreChain pqcKeyStatus precompile (0x0A02): reads an account's registered ML-DSA-87 key"
+          },
+          {
+            "location": "https://api-testnet.qore.host/cosmos/evm/vm/v1/params",
+            "symbol": "params.active_static_precompiles",
+            "additionalContext": "EVM precompile pqcVerify (0x0000000000000000000000000000000000000a01) is active: signature verification from contracts"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+            "symbol": "account",
+            "additionalContext": "PQC key of qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp: dilithium5, key type hybrid, registered at height 11147828"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh",
+            "symbol": "account",
+            "additionalContext": "PQC key of qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh: dilithium5, key type hybrid, registered at height 11147816"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+            "symbol": "account",
+            "additionalContext": "PQC key of qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p: dilithium5, key type hybrid, registered at height 11147809"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898",
+            "symbol": "account",
+            "additionalContext": "PQC key of qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898: dilithium5, key type hybrid, registered at height 11147819"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+            "symbol": "account",
+            "additionalContext": "PQC key of qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x: dilithium5, key type hybrid, registered at height 11147790"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s",
+            "symbol": "account",
+            "additionalContext": "PQC key of qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s: dilithium5, key type hybrid, registered at height 11147812"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+            "symbol": "account",
+            "additionalContext": "PQC key of qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7: dilithium5, key type hybrid, registered at height 11147822"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+            "symbol": "account",
+            "additionalContext": "PQC key of qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc: dilithium5, key type hybrid, registered at height 11147825"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/params",
+            "symbol": "params.default_signature_algo_name",
+            "additionalContext": "default signature algorithm for new keys: id 1, \"dilithium5\"; hybrid signature mode required"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "87",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        },
+        "oid": "2.16.840.1.101.3.4.3.19"
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "post-quantum"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Not scheduled for deprecation by NIST IR 8547"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "FIPS 204"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "ML-DSA"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "solidity"
+        },
+        {
+          "name": "qorescan:pqc:default-signature-algorithm",
+          "value": "true"
+        },
+        {
+          "name": "qorescan:pqc:hybrid-signature-mode",
+          "value": "required"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-kem-1024",
+      "name": "ML-KEM-1024",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+            "symbol": "key",
+            "additionalContext": "KEM public key published by qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+            "symbol": "key",
+            "additionalContext": "KEM public key published by qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+            "symbol": "key",
+            "additionalContext": "KEM public key published by qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7"
+          },
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+            "symbol": "key",
+            "additionalContext": "KEM public key published by qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "1024",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        },
+        "oid": "2.16.840.1.101.3.4.4.3"
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "post-quantum"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Not scheduled for deprecation by NIST IR 8547"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "FIPS 203"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "ML-KEM"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa-pkcs1v15-sha256",
+      "name": "RSA PKCS#1 v1.5 with SHA-256",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "certificate[3]",
+            "additionalContext": "presented by the server"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Deprecated after 2030, disallowed after 2035 (NIST IR 8547)"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "FIPS 186-5"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "RSA"
+        },
+        {
+          "name": "qorescan:algorithm-note",
+          "value": "Signature scheme of a certificate; the issuer key size or curve is recorded with the issuer, not here."
+        },
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/sha-256",
+      "name": "SHA-256",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "cipher-suite",
+            "additionalContext": "TLS_AES_128_GCM_SHA256"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 2
+        },
+        "oid": "2.16.840.1.101.3.4.2.1"
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "symmetric"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Not scheduled for deprecation by NIST IR 8547"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "FIPS 180-4"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "SHA-2"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/x25519mlkem768",
+      "name": "X25519MLKEM768",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "key-exchange",
+            "additionalContext": "hybrid key exchange X25519MLKEM768"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "768",
+          "cryptoFunctions": [
+            "encapsulate",
+            "decapsulate"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:classification",
+          "value": "hybrid"
+        },
+        {
+          "name": "qorescan:transition",
+          "value": "Hybrid: post-quantum component approved; classical component deprecated after 2030, disallowed after 2035 (NIST IR 8547)"
+        },
+        {
+          "name": "qorescan:standard",
+          "value": "FIPS 203 (ML-KEM-768) combined with X25519"
+        },
+        {
+          "name": "qorescan:family",
+          "value": "Hybrid KEM"
+        },
+        {
+          "name": "qorescan:algorithm-note",
+          "value": "Post-quantum security comes from the ML-KEM-768 component."
+        },
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol/tls/arus.sasateguh.com:443",
+      "name": "TLS 1.3 at arus.sasateguh.com:443",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "tls-handshake",
+            "additionalContext": "negotiated by QoreScan's client with default key exchange preferences (hybrid ML-KEM groups offered first)"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_128_GCM_SHA256",
+              "algorithms": [
+                "crypto/algorithm/x25519mlkem768",
+                "crypto/algorithm/aes-128-gcm",
+                "crypto/algorithm/hkdf-sha256",
+                "crypto/algorithm/sha-256"
+              ],
+              "identifiers": [
+                "0x1301"
+              ]
+            }
+          ],
+          "cryptoRefArray": [
+            "crypto/algorithm/x25519mlkem768",
+            "crypto/certificate/d17152feb2255e87",
+            "crypto/certificate/97658de8c68dfa98",
+            "crypto/certificate/0fc0901cca2bae9e",
+            "crypto/certificate/ee5f7abd6981bb02",
+            "crypto/algorithm/aes-128-gcm",
+            "crypto/algorithm/hkdf-sha256",
+            "crypto/algorithm/sha-256",
+            "crypto/algorithm/ecdsa-p256"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        },
+        {
+          "name": "qorescan:tls:key-exchange-group",
+          "value": "X25519MLKEM768"
+        },
+        {
+          "name": "qorescan:tls:server-name",
+          "value": "arus.sasateguh.com"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/0fc0901cca2bae9e",
+      "name": "Certificate Root YE",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "certificate[2]",
+            "additionalContext": "presented by the server"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=Root YE,O=ISRG,C=US",
+          "issuerName": "CN=ISRG Root X2,O=Internet Security Research Group,C=US",
+          "notValidBefore": "2026-05-13T00:00:00Z",
+          "notValidAfter": "2032-09-02T23:59:59Z",
+          "signatureAlgorithmRef": "crypto/algorithm/ecdsa-sha384",
+          "subjectPublicKeyRef": "crypto/key/certificate/b0292ae545978e0f",
+          "certificateFormat": "X.509"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:certificate:sha256",
+          "value": "0fc0901cca2bae9e9fdbb02d50d02f1094f7b36672086991b9e897626dc485f0"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/97658de8c68dfa98",
+      "name": "Certificate YE2",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "certificate[1]",
+            "additionalContext": "presented by the server"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=YE2,O=Let's Encrypt,C=US",
+          "issuerName": "CN=Root YE,O=ISRG,C=US",
+          "notValidBefore": "2025-09-03T00:00:00Z",
+          "notValidAfter": "2028-09-02T23:59:59Z",
+          "signatureAlgorithmRef": "crypto/algorithm/ecdsa-sha384",
+          "subjectPublicKeyRef": "crypto/key/certificate/b3fb5d00e994cddf",
+          "certificateFormat": "X.509"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:certificate:sha256",
+          "value": "97658de8c68dfa98ace1e5028a63d54a1aae911b3e21471076c6850cd08cbab4"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/d17152feb2255e87",
+      "name": "Certificate sasateguh.com",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "certificate[0]",
+            "additionalContext": "presented by the server"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=sasateguh.com",
+          "issuerName": "CN=YE2,O=Let's Encrypt,C=US",
+          "notValidBefore": "2026-10-06T08:42:04Z",
+          "notValidAfter": "2027-01-04T08:42:03Z",
+          "signatureAlgorithmRef": "crypto/algorithm/ecdsa-sha384",
+          "subjectPublicKeyRef": "crypto/key/certificate/e9bf56b859fe6557",
+          "certificateFormat": "X.509"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:certificate:sha256",
+          "value": "d17152feb2255e87251a6580bd66030f8fa50c2f1d53c8f458a6267eda52a4f8"
+        },
+        {
+          "name": "qorescan:certificate:chain",
+          "value": "verified against the system roots"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/certificate/ee5f7abd6981bb02",
+      "name": "Certificate ISRG Root X2",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "certificate[3]",
+            "additionalContext": "presented by the server"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=ISRG Root X2,O=Internet Security Research Group,C=US",
+          "issuerName": "CN=ISRG Root X1,O=Internet Security Research Group,C=US",
+          "notValidBefore": "2026-05-13T00:00:00Z",
+          "notValidAfter": "2032-09-02T23:59:59Z",
+          "signatureAlgorithmRef": "crypto/algorithm/rsa-pkcs1v15-sha256",
+          "subjectPublicKeyRef": "crypto/key/certificate/762195c225586ee6",
+          "certificateFormat": "X.509"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:certificate:sha256",
+          "value": "ee5f7abd6981bb0255632cd8f49283451b4b18844d12040b44ee00f07b8fe2c6"
+        },
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-classical/qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+      "name": "Account classical public key qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+            "symbol": "account.ecdsa_pubkey",
+            "additionalContext": "source: auth_account"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1",
+          "size": 264,
+          "format": "SEC 1"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-classical/qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh",
+      "name": "Account classical public key qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh",
+            "symbol": "account.ecdsa_pubkey",
+            "additionalContext": "source: auth_account"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1",
+          "size": 264,
+          "format": "SEC 1"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-classical/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+      "name": "Account classical public key qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+            "symbol": "account.ecdsa_pubkey",
+            "additionalContext": "source: auth_account"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1",
+          "size": 264,
+          "format": "SEC 1"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-classical/qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898",
+      "name": "Account classical public key qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898",
+            "symbol": "account.ecdsa_pubkey",
+            "additionalContext": "source: auth_account"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1",
+          "size": 264,
+          "format": "SEC 1"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-classical/qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+      "name": "Account classical public key qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+            "symbol": "account.ecdsa_pubkey",
+            "additionalContext": "source: auth_account"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1",
+          "size": 264,
+          "format": "SEC 1"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-classical/qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s",
+      "name": "Account classical public key qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s",
+            "symbol": "account.ecdsa_pubkey",
+            "additionalContext": "source: auth_account"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1",
+          "size": 264,
+          "format": "SEC 1"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-classical/qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+      "name": "Account classical public key qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+            "symbol": "account.ecdsa_pubkey",
+            "additionalContext": "source: auth_account"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1",
+          "size": 264,
+          "format": "SEC 1"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-classical/qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+      "name": "Account classical public key qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+            "symbol": "account.ecdsa_pubkey",
+            "additionalContext": "source: auth_account"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+          "algorithmRef": "crypto/algorithm/ecdsa-secp256k1",
+          "size": 264,
+          "format": "SEC 1"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-kem/qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+      "name": "Account KEM public key qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+            "symbol": "key",
+            "additionalContext": "KEM public key published by qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+          "algorithmRef": "crypto/algorithm/ml-kem-1024",
+          "size": 12544,
+          "format": "raw"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-kem/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+      "name": "Account KEM public key qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+            "symbol": "key",
+            "additionalContext": "KEM public key published by qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+          "algorithmRef": "crypto/algorithm/ml-kem-1024",
+          "size": 12544,
+          "format": "raw"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-kem/qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+      "name": "Account KEM public key qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+            "symbol": "key",
+            "additionalContext": "KEM public key published by qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+          "algorithmRef": "crypto/algorithm/ml-kem-1024",
+          "size": 12544,
+          "format": "raw"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-kem/qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+      "name": "Account KEM public key qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+            "symbol": "key",
+            "additionalContext": "KEM public key published by qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+          "algorithmRef": "crypto/algorithm/ml-kem-1024",
+          "size": 12544,
+          "format": "raw"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-pqc/qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+      "name": "Account PQC public key qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+            "symbol": "account",
+            "additionalContext": "PQC key of qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp: dilithium5, key type hybrid, registered at height 11147828"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+          "algorithmRef": "crypto/algorithm/ml-dsa-87",
+          "size": 20736,
+          "format": "raw"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        },
+        {
+          "name": "qorescan:pqc:key-type",
+          "value": "hybrid"
+        },
+        {
+          "name": "qorescan:pqc:registry-id",
+          "value": "1"
+        },
+        {
+          "name": "qorescan:pqc:classical-key-source",
+          "value": "auth_account"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-pqc/qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh",
+      "name": "Account PQC public key qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh",
+            "symbol": "account",
+            "additionalContext": "PQC key of qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh: dilithium5, key type hybrid, registered at height 11147816"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh",
+          "algorithmRef": "crypto/algorithm/ml-dsa-87",
+          "size": 20736,
+          "format": "raw"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        },
+        {
+          "name": "qorescan:pqc:key-type",
+          "value": "hybrid"
+        },
+        {
+          "name": "qorescan:pqc:registry-id",
+          "value": "1"
+        },
+        {
+          "name": "qorescan:pqc:classical-key-source",
+          "value": "auth_account"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-pqc/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+      "name": "Account PQC public key qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+            "symbol": "account",
+            "additionalContext": "PQC key of qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p: dilithium5, key type hybrid, registered at height 11147809"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+          "algorithmRef": "crypto/algorithm/ml-dsa-87",
+          "size": 20736,
+          "format": "raw"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        },
+        {
+          "name": "qorescan:pqc:key-type",
+          "value": "hybrid"
+        },
+        {
+          "name": "qorescan:pqc:registry-id",
+          "value": "1"
+        },
+        {
+          "name": "qorescan:pqc:classical-key-source",
+          "value": "auth_account"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-pqc/qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898",
+      "name": "Account PQC public key qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898",
+            "symbol": "account",
+            "additionalContext": "PQC key of qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898: dilithium5, key type hybrid, registered at height 11147819"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898",
+          "algorithmRef": "crypto/algorithm/ml-dsa-87",
+          "size": 20736,
+          "format": "raw"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        },
+        {
+          "name": "qorescan:pqc:key-type",
+          "value": "hybrid"
+        },
+        {
+          "name": "qorescan:pqc:registry-id",
+          "value": "1"
+        },
+        {
+          "name": "qorescan:pqc:classical-key-source",
+          "value": "auth_account"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-pqc/qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+      "name": "Account PQC public key qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+            "symbol": "account",
+            "additionalContext": "PQC key of qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x: dilithium5, key type hybrid, registered at height 11147790"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+          "algorithmRef": "crypto/algorithm/ml-dsa-87",
+          "size": 20736,
+          "format": "raw"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        },
+        {
+          "name": "qorescan:pqc:key-type",
+          "value": "hybrid"
+        },
+        {
+          "name": "qorescan:pqc:registry-id",
+          "value": "1"
+        },
+        {
+          "name": "qorescan:pqc:classical-key-source",
+          "value": "auth_account"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-pqc/qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s",
+      "name": "Account PQC public key qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s",
+            "symbol": "account",
+            "additionalContext": "PQC key of qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s: dilithium5, key type hybrid, registered at height 11147812"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s",
+          "algorithmRef": "crypto/algorithm/ml-dsa-87",
+          "size": 20736,
+          "format": "raw"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        },
+        {
+          "name": "qorescan:pqc:key-type",
+          "value": "hybrid"
+        },
+        {
+          "name": "qorescan:pqc:registry-id",
+          "value": "1"
+        },
+        {
+          "name": "qorescan:pqc:classical-key-source",
+          "value": "auth_account"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-pqc/qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+      "name": "Account PQC public key qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+            "symbol": "account",
+            "additionalContext": "PQC key of qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7: dilithium5, key type hybrid, registered at height 11147822"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+          "algorithmRef": "crypto/algorithm/ml-dsa-87",
+          "size": 20736,
+          "format": "raw"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        },
+        {
+          "name": "qorescan:pqc:key-type",
+          "value": "hybrid"
+        },
+        {
+          "name": "qorescan:pqc:registry-id",
+          "value": "1"
+        },
+        {
+          "name": "qorescan:pqc:classical-key-source",
+          "value": "auth_account"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/account-pqc/qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+      "name": "Account PQC public key qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+            "symbol": "account",
+            "additionalContext": "PQC key of qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc: dilithium5, key type hybrid, registered at height 11147825"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+          "algorithmRef": "crypto/algorithm/ml-dsa-87",
+          "size": 20736,
+          "format": "raw"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        },
+        {
+          "name": "qorescan:pqc:key-type",
+          "value": "hybrid"
+        },
+        {
+          "name": "qorescan:pqc:registry-id",
+          "value": "1"
+        },
+        {
+          "name": "qorescan:pqc:classical-key-source",
+          "value": "auth_account"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/active-validators/ed25519",
+      "name": "Active validator consensus public keys (Ed25519)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "https://api-testnet.qore.host/cosmos/base/tendermint/v1beta1/validatorsets/latest?pagination.limit=1000",
+            "symbol": "validators[].pub_key",
+            "additionalContext": "4 active validators with /cosmos.crypto.ed25519.PubKey consensus keys at height 11153916"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/ed25519"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "chain"
+        },
+        {
+          "name": "qorescan:count",
+          "value": "4"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/certificate/762195c225586ee6",
+      "name": "Certificate public key (ECDSA P-384)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "certificate[3]",
+            "additionalContext": "presented by the server"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "spki-sha256:762195c225586ee6c0237456e2107dc54f1efc21f61a792ebd515913cce68332",
+          "algorithmRef": "crypto/algorithm/ecdsa-p384",
+          "size": 384,
+          "format": "X.509 SubjectPublicKeyInfo"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/certificate/b0292ae545978e0f",
+      "name": "Certificate public key (ECDSA P-384)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "certificate[2]",
+            "additionalContext": "presented by the server"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "spki-sha256:b0292ae545978e0fbb98abbd94c861605e5b18bb32ed523f50d5b7b5c71d47bc",
+          "algorithmRef": "crypto/algorithm/ecdsa-p384",
+          "size": 384,
+          "format": "X.509 SubjectPublicKeyInfo"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/certificate/b3fb5d00e994cddf",
+      "name": "Certificate public key (ECDSA P-384)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "certificate[1]",
+            "additionalContext": "presented by the server"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "spki-sha256:b3fb5d00e994cddf2cc9a4eea9f806bc5727e83cc0e4299bf956f2d524fe5376",
+          "algorithmRef": "crypto/algorithm/ecdsa-p384",
+          "size": 384,
+          "format": "X.509 SubjectPublicKeyInfo"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/key/certificate/e9bf56b859fe6557",
+      "name": "Certificate public key (ECDSA P-256)",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "arus.sasateguh.com:443",
+            "symbol": "certificate[0]",
+            "additionalContext": "presented by the server"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "spki-sha256:e9bf56b859fe6557a3ab00d85c1f607b5735cffd094c4ef90a78b1eeb14d6d49",
+          "algorithmRef": "crypto/algorithm/ecdsa-p256",
+          "size": 256,
+          "format": "X.509 SubjectPublicKeyInfo"
+        }
+      },
+      "properties": [
+        {
+          "name": "qorescan:source",
+          "value": "tls"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "target",
+      "dependsOn": [
+        "crypto/algorithm/aes-128-gcm",
+        "crypto/algorithm/ecdsa-p256",
+        "crypto/algorithm/ecdsa-p384",
+        "crypto/algorithm/ecdsa-secp256k1",
+        "crypto/algorithm/ecdsa-sha384",
+        "crypto/algorithm/ed25519",
+        "crypto/algorithm/hkdf-sha256",
+        "crypto/algorithm/keccak-256",
+        "crypto/algorithm/ml-dsa-87",
+        "crypto/algorithm/ml-kem-1024",
+        "crypto/algorithm/rsa-pkcs1v15-sha256",
+        "crypto/algorithm/sha-256",
+        "crypto/algorithm/x25519mlkem768",
+        "crypto/protocol/tls/arus.sasateguh.com:443",
+        "crypto/certificate/0fc0901cca2bae9e",
+        "crypto/certificate/97658de8c68dfa98",
+        "crypto/certificate/d17152feb2255e87",
+        "crypto/certificate/ee5f7abd6981bb02",
+        "crypto/key/account-classical/qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+        "crypto/key/account-classical/qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh",
+        "crypto/key/account-classical/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+        "crypto/key/account-classical/qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898",
+        "crypto/key/account-classical/qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+        "crypto/key/account-classical/qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s",
+        "crypto/key/account-classical/qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+        "crypto/key/account-classical/qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+        "crypto/key/account-kem/qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+        "crypto/key/account-kem/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+        "crypto/key/account-kem/qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+        "crypto/key/account-kem/qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+        "crypto/key/account-pqc/qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+        "crypto/key/account-pqc/qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh",
+        "crypto/key/account-pqc/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+        "crypto/key/account-pqc/qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898",
+        "crypto/key/account-pqc/qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+        "crypto/key/account-pqc/qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s",
+        "crypto/key/account-pqc/qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+        "crypto/key/account-pqc/qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+        "crypto/key/active-validators/ed25519",
+        "crypto/key/certificate/762195c225586ee6",
+        "crypto/key/certificate/b0292ae545978e0f",
+        "crypto/key/certificate/b3fb5d00e994cddf",
+        "crypto/key/certificate/e9bf56b859fe6557"
+      ]
+    },
+    {
+      "ref": "crypto/protocol/tls/arus.sasateguh.com:443",
+      "dependsOn": [
+        "crypto/algorithm/x25519mlkem768",
+        "crypto/certificate/d17152feb2255e87",
+        "crypto/certificate/97658de8c68dfa98",
+        "crypto/certificate/0fc0901cca2bae9e",
+        "crypto/certificate/ee5f7abd6981bb02",
+        "crypto/algorithm/aes-128-gcm",
+        "crypto/algorithm/hkdf-sha256",
+        "crypto/algorithm/sha-256",
+        "crypto/algorithm/ecdsa-p256"
+      ]
+    },
+    {
+      "ref": "crypto/certificate/0fc0901cca2bae9e",
+      "dependsOn": [
+        "crypto/algorithm/ecdsa-sha384",
+        "crypto/key/certificate/b0292ae545978e0f"
+      ]
+    },
+    {
+      "ref": "crypto/certificate/97658de8c68dfa98",
+      "dependsOn": [
+        "crypto/algorithm/ecdsa-sha384",
+        "crypto/key/certificate/b3fb5d00e994cddf"
+      ]
+    },
+    {
+      "ref": "crypto/certificate/d17152feb2255e87",
+      "dependsOn": [
+        "crypto/algorithm/ecdsa-sha384",
+        "crypto/key/certificate/e9bf56b859fe6557"
+      ]
+    },
+    {
+      "ref": "crypto/certificate/ee5f7abd6981bb02",
+      "dependsOn": [
+        "crypto/algorithm/rsa-pkcs1v15-sha256",
+        "crypto/key/certificate/762195c225586ee6"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-classical/qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+      "dependsOn": [
+        "crypto/algorithm/ecdsa-secp256k1"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-classical/qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh",
+      "dependsOn": [
+        "crypto/algorithm/ecdsa-secp256k1"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-classical/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+      "dependsOn": [
+        "crypto/algorithm/ecdsa-secp256k1"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-classical/qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898",
+      "dependsOn": [
+        "crypto/algorithm/ecdsa-secp256k1"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-classical/qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+      "dependsOn": [
+        "crypto/algorithm/ecdsa-secp256k1"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-classical/qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s",
+      "dependsOn": [
+        "crypto/algorithm/ecdsa-secp256k1"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-classical/qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+      "dependsOn": [
+        "crypto/algorithm/ecdsa-secp256k1"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-classical/qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+      "dependsOn": [
+        "crypto/algorithm/ecdsa-secp256k1"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-kem/qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+      "dependsOn": [
+        "crypto/algorithm/ml-kem-1024"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-kem/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+      "dependsOn": [
+        "crypto/algorithm/ml-kem-1024"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-kem/qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+      "dependsOn": [
+        "crypto/algorithm/ml-kem-1024"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-kem/qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+      "dependsOn": [
+        "crypto/algorithm/ml-kem-1024"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-pqc/qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+      "dependsOn": [
+        "crypto/algorithm/ml-dsa-87"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-pqc/qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh",
+      "dependsOn": [
+        "crypto/algorithm/ml-dsa-87"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-pqc/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+      "dependsOn": [
+        "crypto/algorithm/ml-dsa-87"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-pqc/qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898",
+      "dependsOn": [
+        "crypto/algorithm/ml-dsa-87"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-pqc/qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+      "dependsOn": [
+        "crypto/algorithm/ml-dsa-87"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-pqc/qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s",
+      "dependsOn": [
+        "crypto/algorithm/ml-dsa-87"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-pqc/qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+      "dependsOn": [
+        "crypto/algorithm/ml-dsa-87"
+      ]
+    },
+    {
+      "ref": "crypto/key/account-pqc/qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+      "dependsOn": [
+        "crypto/algorithm/ml-dsa-87"
+      ]
+    },
+    {
+      "ref": "crypto/key/active-validators/ed25519",
+      "dependsOn": [
+        "crypto/algorithm/ed25519"
+      ]
+    },
+    {
+      "ref": "crypto/key/certificate/762195c225586ee6",
+      "dependsOn": [
+        "crypto/algorithm/ecdsa-p384"
+      ]
+    },
+    {
+      "ref": "crypto/key/certificate/b0292ae545978e0f",
+      "dependsOn": [
+        "crypto/algorithm/ecdsa-p384"
+      ]
+    },
+    {
+      "ref": "crypto/key/certificate/b3fb5d00e994cddf",
+      "dependsOn": [
+        "crypto/algorithm/ecdsa-p384"
+      ]
+    },
+    {
+      "ref": "crypto/key/certificate/e9bf56b859fe6557",
+      "dependsOn": [
+        "crypto/algorithm/ecdsa-p256"
+      ]
+    }
+  ]
+}

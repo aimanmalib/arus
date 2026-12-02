@@ -1,6 +1,8 @@
 // Arus page: reads /api/state every few seconds, draws the replay day, the batches and the published data, and sends
 // the run buttons. Text comes from /i18n/<lang>.json; nothing here is in English or Malay.
 const EXPLORER = "https://explore.qore.network";
+// QoreChain's post-quantum library (ML-DSA-87), loaded as a pinned ES module to check signatures in the browser.
+const PQC_URL = "https://cdn.jsdelivr.net/npm/@qorechain/pqc@0.2.3/+esm";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const short = (h) => (h ? `${h.slice(0, 10)}…${h.slice(-6)}` : "");
@@ -195,12 +197,24 @@ async function renderDa() {
     return;
   }
   const k = view >= 0 ? view : 1;
-  const key = `${b.index}:${k}`;
+  const key = `${b.index}:${k}:full`;
   if (!opened.has(key)) {
-    const r = await fetch(`/api/open?index=${b.index}&house=${k}`);
+    const r = await fetch(`/api/open?index=${b.index}&house=${k}&full=1`);
     if (r.ok) opened.set(key, await r.json());
   }
   const v = opened.get(key);
+  // Check every meter signature again here, in this browser, with QoreChain's own ML-DSA library.
+  if (v && v.meterKey && !v.browserChecked) {
+    try {
+      const { mldsa87 } = await import(PQC_URL);
+      const hex = (h) => Uint8Array.from(h.replace(/^0x/, "").match(/../g).map((x) => parseInt(x, 16)));
+      const pub = hex(v.meterKey);
+      for (const r of v.readings) r.browser = mldsa87.verify(pub, hex(r.message), hex(r.sig));
+      v.browserChecked = true;
+    } catch {
+      v.browserChecked = false;
+    }
+  }
   let sample = "";
   try {
     const r = await fetch(`/da/${b.dataHash}.json`);
@@ -219,8 +233,12 @@ async function renderDa() {
       <h3>${esc(t("da.house", { n: k + 1 }))}</h3>
       ${v && v.unreadable ? `<p>${esc(t("da.unreadable", { n: k + 1 }))}</p>` : ""}
       ${v && !v.unreadable ? `<ul class="readings">${v.readings
-        .map((r) => `<li><span>${esc(t("da.reading", { time: localTime(r.slot), wh: fmt(r.wh) }))}</span><span class="${r.verified ? "ok" : "no"}">${esc(r.verified ? t("da.verified") : t("da.unverified"))}</span></li>`)
-        .join("")}</ul>` : ""}
+        .map((r) => {
+          const ok = r.browser ?? r.verified;
+          const label = r.browser === undefined ? (r.verified ? t("da.verified") : t("da.unverified")) : r.browser ? t("da.verifiedHere") : t("da.unverified");
+          return `<li><span>${esc(t("da.reading", { time: localTime(r.slot), wh: fmt(r.wh) }))}</span><span class="${ok ? "ok" : "no"}">${esc(label)}</span></li>`;
+        })
+        .join("")}</ul>${v.browserChecked ? `<p class="sub">${esc(t("da.browserNote"))}</p>` : ""}` : ""}
     </div>`;
 }
 

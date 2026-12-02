@@ -137,5 +137,7 @@
   "step.native": "Carried by the native rollup arus-1: inbox post {seq}, x/rdk batch {batch} ({status}), anchored with ML-DSA-87",
   "step.native.receipt": "native settlement receipt verified",
   "step.native.posted": "Posted to the native rollup's inbox (post {seq}); waiting for the next x/rdk batch",
-  "step.native.waiting": "Waiting to be posted to the native rollup"
+  "step.native.waiting": "Waiting to be posted to the native rollup",
+  "da.verifiedHere": "signature checked in this browser",
+  "da.browserNote": "Each reading's ML-DSA-87 signature was checked again in this browser with @qorechain/pqc, against the meter's key as the chain holds it."
 }

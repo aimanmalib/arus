@@ -5,7 +5,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
-import { formatEther, getAddress, keccak256, type Hex } from "viem";
+import { bytesToHex, formatEther, getAddress, keccak256, type Hex } from "viem";
 import { openLeaf, parseBlob, type Tamper } from "../core/batch.js";
 import { pqcVerify } from "@qorechain/sdk";
 import { hexToBytes } from "viem";
@@ -104,8 +104,8 @@ async function startRun(kind: Tamper["kind"]): Promise<{ ok: boolean; why?: stri
 
 /** What one household sees when it opens its envelope (the demo server plays the households). */
 const openCache = new Map<string, unknown>();
-async function householdView(index: number, house: number) {
-  const key = `${index}:${house}`;
+async function householdView(index: number, house: number, full = false) {
+  const key = `${index}:${house}:${full ? 1 : 0}`;
   if (openCache.has(key)) return openCache.get(key);
   const e = journal().find((x) => x.index === String(index));
   const h = PUBLIC.households[house];
@@ -131,12 +131,16 @@ async function householdView(index: number, house: number) {
     envelopeHash: leaf.envelopeHash,
     meter: s.meter,
     wh: Number(s.wh),
+    // With `full`, everything a browser needs to check each meter signature itself: the meter's ML-DSA-87 key as the
+    // chain holds it, the exact signed bytes and the full signature.
+    ...(full && pub ? { meterKey: bytesToHex(pub) } : {}),
     readings: s.readings.map((r) => ({
       slot: Number(r.slot),
       wh: r.wh,
       sigBytes: (r.sig.length - 2) / 2,
       sigStart: r.sig.slice(0, 18),
       verified: pub !== null && pqcVerify(pub, hexToBytes(readingMessage(ctx, getAddress(s.meter), BigInt(r.slot), r.wh)), hexToBytes(r.sig as Hex)),
+      ...(full ? { message: readingMessage(ctx, getAddress(s.meter), BigInt(r.slot), r.wh), sig: r.sig } : {}),
     })),
   };
   openCache.set(key, view);
@@ -156,7 +160,7 @@ const server = createServer(async (req, res) => {
       return json(res, r.ok ? 202 : 429, r);
     }
     if (p === "/api/open" && req.method === "GET") {
-      const v = await householdView(Number(url.searchParams.get("index")), Number(url.searchParams.get("house")));
+      const v = await householdView(Number(url.searchParams.get("index")), Number(url.searchParams.get("house")), url.searchParams.get("full") === "1");
       return v ? json(res, 200, v) : json(res, 404, { ok: false });
     }
     const da = /^\/da\/(0x[0-9a-f]{64})\.json$/.exec(p);

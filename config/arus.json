@@ -52,7 +52,7 @@
     "$comment": "Visitor runs: one at a time, a pause after each, a daily cap, and floors on the sequencer and watchtower balances. autoRunMinutes = an honest hour when nobody ran one for that long, until autoRunUntil.",
     "cooldownSeconds": 45,
     "autoRunMinutes": 45,
-    "autoRunUntil": "2026-12-05T23:59:00Z",
+    "autoRunUntil": "2026-12-16T23:59:00Z",
     "minSequencerQor": 3,
     "maxRunsPerDay": 80,
     "minWatchtowerQor": 0.5
