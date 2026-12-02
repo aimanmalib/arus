@@ -2,11 +2,11 @@
 // would recover first. Five attempts, each answered by the chain or the contract in its own words. The sequencer opens
 // an EVM window only for the transactions it is about to send (src/node/chain.ts ensureWindow), so between its actions
 // the EVM lane is closed to that key too. Used by scripts/classical-drill.ts and the page's drill button.
-import { msg, openEvmWindowMsg, type UnifiedAccount } from "@qorechain/sdk";
+import { closeEvmWindowMsg, msg, openEvmWindowMsg, type UnifiedAccount } from "@qorechain/sdk";
 import { formatEther, getAddress, parseEther, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { balanceUqor, broadcastUnified } from "../../scripts/lib-chain.js";
-import { publicClient, revertName, walletOf } from "../../scripts/lib-evm.js";
+import { publicClient, revertName, walletOf, windowStatus } from "../../scripts/lib-evm.js";
 import { ABI, read, SETTLEMENT } from "./chain.js";
 import type { Header } from "../core/messages.js";
 
@@ -18,10 +18,20 @@ export interface DrillResult {
   balanceAfter: string;
   tries: { attempt: string; refused: boolean; chainSaid: string }[];
   allRefused: boolean;
+  /** A window the sequencer's own last action left open, closed (hybrid-signed) before the drill measured or tried anything. */
+  closedWindow?: string;
 }
 
 export async function classicalDrill(seq: UnifiedAccount): Promise<DrillResult> {
   const attacker = privateKeyToAccount(`0x${"7".repeat(64)}` as Hex).address; // somewhere the thief controls
+  // The drill holds the server's gate, so no run or settlement is sending. A window an earlier action left open (unused
+  // slots of a withdrawal loop, say) would still admit the secp256k1 key until it expires: close it first, with the
+  // post-quantum signature, and only then measure and try.
+  let closedWindow: string | undefined;
+  if ((await windowStatus(seq)).live) {
+    closedWindow = await broadcastUnified(seq, "hybrid", [closeEvmWindowMsg(seq.cosmos)], { amount: [{ denom: "uqor", amount: "37500" }], gas: "300000" });
+    for (let k = 0; k < 20 && (await windowStatus(seq)).live; k++) await new Promise((r) => setTimeout(r, 1500));
+  }
   const before = await balanceUqor(seq.cosmos);
   const tries: { attempt: string; refused: boolean; chainSaid: string }[] = [];
   const said = (e: unknown) => {
@@ -94,6 +104,7 @@ export async function classicalDrill(seq: UnifiedAccount): Promise<DrillResult> 
     balanceAfter: `${formatEther(after * 1_000_000_000_000n)} QOR`,
     tries,
     allRefused: tries.every((t) => t.refused),
+    ...(closedWindow ? { closedWindow } : {}),
   };
   return out;
 }

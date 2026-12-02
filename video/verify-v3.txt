@@ -1,0 +1,60 @@
+$ tsx scripts/verify.ts
+batch 0 Finalized, attested by the watchtower
+  ok   published data hashes to the data hash 0xc8ec18c2be…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0xdae76ee9c5… verifies against its registered key (@qorechain/pqc)
+  ok   receipt id 0xf1f237cc62… recomputed from its fields
+  ok   verifyReceipt on chain
+batch 1 Rejected
+  ok   published data hashes to the data hash 0x58c04cd337…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x9f812b79d4… verifies against its registered key (@qorechain/pqc)
+  note rejected (BadTotal) in 0x9a114d835d7776d4529a73b8ebbc3a040684c61e52a91f8b0b87fa9d75591c2a
+batch 2 Rejected
+  ok   published data hashes to the data hash 0xf45d37fa61…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x76a49b9399… verifies against its registered key (@qorechain/pqc)
+  note rejected (BadSignature) in 0xe29fc4a4b7d3a27e586675e673b7069e38582189d3de3272f74487eb12b21d62
+batch 3 Rejected
+  ok   published data hashes to the data hash 0xc262c2f795…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x834beb820b… verifies against its registered key (@qorechain/pqc)
+  note rejected (Unanswered) in 0xf813d9ec432eb1af6ea60708b3674cdd40715c03b3ecee70706e40806877a814
+batch 4 Finalized, attested by the watchtower
+  ok   published data hashes to the data hash 0x0ade2c347a…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0xfd7fdba4e2… verifies against its registered key (@qorechain/pqc)
+  ok   receipt id 0x9852844dbb… recomputed from its fields
+  ok   verifyReceipt on chain
+batch 5 Finalized, attested by the watchtower
+  ok   published data hashes to the data hash 0x738ce39845…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x114a030d4d… verifies against its registered key (@qorechain/pqc)
+  ok   receipt id 0x8889ae279a… recomputed from its fields
+  ok   verifyReceipt on chain
+native rollup arus-1: active, optimistic, qledger-v1, based sequencing, escrow 9900 QOR
+native batch 0 finalized (inbox posts 1..6)
+  ok   re-executing inbox posts 1..6 gives the published state root
+  ok   settlement receipt: anchored under the creator's ML-DSA-87 key, verified against chain state
+  ok   inbox commitment of Arus batch 2 (contract v2): its receipt 0x0f343cc591… verifies in that settlement contract
+  ok   inbox commitment of Arus batch 1 (contract v2): its receipt 0x8714a0be16… verifies in that settlement contract
+  ok   inbox commitment of Arus batch 6 (contract v2): its receipt 0xe2f5114b48… verifies in that settlement contract
+  ok   inbox commitment of Arus batch 8 (contract v2): its receipt 0xf97cb97899… verifies in that settlement contract
+  ok   inbox commitment of Arus batch 9 (contract v2): its receipt 0x0435738293… verifies in that settlement contract
+  ok   inbox commitment of Arus batch 10 (contract v2): its receipt 0xa918a57f2b… verifies in that settlement contract
+native batch 1 submitted (inbox posts 7..10)
+  ok   re-executing inbox posts 7..10 gives the published state root
+  ok   settlement receipt: anchored under the creator's ML-DSA-87 key, verified against chain state
+  ok   inbox commitment of Arus batch 11 (contract v2): its receipt 0xcd9a87349a… verifies in that settlement contract
+  ok   inbox commitment of Arus batch 12 (contract v2): its receipt 0x5262d6ed41… verifies in that settlement contract
+  ok   inbox commitment of Arus batch 0 (contract v3): its receipt 0xf1f237cc62… verifies in that settlement contract
+  ok   inbox commitment of Arus batch 4 (contract v3): its receipt 0x9852844dbb… verifies in that settlement contract
+rejected native batch (index 1, submitted in 429E691D495EA4361E91B3FCD631D916F4AD9A9B14B88D1A457F3316D6B9BCDE): fraud upheld in 84C7A04F6C69F66310F715158B21A4D042BB0FD4E0527152F1669717A9E7DEE8, challenged by another account (qor1ratyegj6gxuvdaqjzh7f7x2ufs5f5rgmpu79vw), 1000000000uqor slashed
+rejected native batch (index 1, submitted in 88124BC24B86F75F5F2B98E0BB928D99C1B27308340F0086A8FD906C2427AB81): fraud upheld in C8161BAD8E3E89813B210DA49FC9DDAA5198A0B1FDE046DCB32D28CDB3D993DB, challenged by the Arus watchtower, 1000000000uqor slashed
+every check passed

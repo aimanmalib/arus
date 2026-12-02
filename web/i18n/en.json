@@ -23,7 +23,7 @@
   "run.why.budget": "The demo's test QOR is low, so runs are paused. Everything below stays verifiable.",
   "run.error": "The last run stopped: {e}",
   "day.title": "The replay day",
-  "day.caption": "Three simulated homes in Kuala Lumpur replay {date}, hour by hour. Each column is one hour; a lying batch and the honest run that re-settles it share its column.",
+  "day.caption": "Three simulated homes in Kuala Lumpur replay {date}, hour by hour, in Kuala Lumpur time (UTC+8). Each column is one hour; a lying batch and the honest run that re-settles it share its column.",
   "day.viewPublic": "What anyone sees",
   "day.viewHouse": "House {n} opens its data",
   "day.sealed": "sealed",
@@ -102,7 +102,7 @@
   "why.count": "House {house}'s leaf counts a different number of readings",
   "why.slot": "House {house}'s reading {j} falls outside the hour",
   "why.repeat": "House {house}'s reading {j} repeats a 15-minute slot",
-  "hero.film": "Watch the film (1 min 38 s)",
+  "hero.film": "Watch the film (2 min 1 s)",
   "act.hide": "Hide one house's readings",
   "batch.lie.hide": "the sequencer committed readings it cannot show",
   "batch.lie.withhold": "the sequencer sealed one house's readings to nobody",
@@ -157,5 +157,7 @@
   "drill.5": "Pay into ArusSettlement, the one contract the sequencer's windows allow",
   "da.demoKeys": "In this demo the server holds the three households' ML-KEM keys and opens the envelope for you, to show what that household sees. A real household keeps its own key. A data challenge that the sequencer answers puts that leaf's readings on chain in the clear.",
   "why.missing": "House {house}'s leaf shows {n} readings of the hour's {of}",
-  "native.reused": "(its index went to the next batch)"
+  "native.reused": "(its index went to the next batch)",
+  "drill.busy": "A batch is using the sequencer's key right now. The drill waits its turn: try again when the run above has settled.",
+  "drill.closed": "A window the sequencer's last action left open was closed first, with its post-quantum signature, before anything was measured or tried."
 }

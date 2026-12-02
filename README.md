@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/arus/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/arus/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/arus/blob/main/LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-2f5a8f" alt="Licence: Apache-2.0"></a> <img src="https://img.shields.io/badge/QoreChain-Diana%20testnet-17231c" alt="QoreChain Diana testnet"> <img src="https://img.shields.io/badge/category-Protocol%20Builders-c98200" alt="Category: Protocol Builders"></p>
 
 <p align="center"><b>A post-quantum rollup for smart-meter data.</b> · <i>Rollup pasca-kuantum untuk data meter pintar.</i><br>
-<a href="https://arus.sasateguh.com/video/arus.mp4"><b>▶︎ demo video, 98 s</b></a> · <a href="https://arus.sasateguh.com"><b>live demo</b></a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#on-the-testnet">on the testnet</a> · <a href="docs/threat-model.md">threat model</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://arus.sasateguh.com/video/arus.mp4"><b>▶︎ demo video, 121 s</b></a> · <a href="https://arus.sasateguh.com"><b>live demo</b></a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#on-the-testnet">on the testnet</a> · <a href="docs/threat-model.md">threat model</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by Aiman Malib and Hana</p>
 
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="760" alt="The Arus page: the replay day as a grid of hourly batches for three homes, the buttons to run an honest hour or make the sequencer lie, and the list of batches with their testnet transactions."></p>
@@ -236,10 +236,11 @@ sequencer, then `pnpm exec tsx scripts/register.ts`, `pnpm exec tsx scripts/depl
   is provable; a challenger that refuses QOR cannot block a rejection; a meter key rotated after enrolment cannot fake
   a forgery. A stand-in for the two precompiles lets the
   tests run off chain; the real ones run on the testnet (`evidence/`).
-- Vitest: 21 tests in `test/`, with real ML-DSA-87 keys and real ML-KEM-1024 sealing: an outsider and the other
+- Vitest: 23 tests in `test/`, with real ML-DSA-87 keys and real ML-KEM-1024 sealing: an outsider and the other
   households cannot open an envelope; the watchtower finds an honest batch sound, proves each lie the contract can judge
   (a leaf missing a reading included), raises an alarm for a wrong header total, and judges readings revealed on chain; every transaction hash in this README is
-  in `evidence/`; the QoreScan CBOM finds ML-DSA-87 at both precompiles and every account's keys.
+  in `evidence/`; the QoreScan CBOM finds ML-DSA-87 at both precompiles and every account's keys; a run, the
+  settlement loop and the classical-key drill never hold the sequencer key at once.
 - `pnpm verify` against the testnet, and Playwright in Chromium and WebKit (iPhone 13) against the live page.
 
 ## Limits
@@ -315,5 +316,5 @@ mengesahkan penipuan itu.
 watchtower dalam beberapa saat, resit dan pengeluaran selepas 120 saat), kemudian salah satu butang yang menyuruh
 sequencer menipu (batch ditolak di rantai), dan **Cuba dengan kunci yang dicuri** (rantai dan kontrak menolak
 kelima-lima percubaan dengan kunci secp256k1 sahaja). Untuk
-menyemak tanpa mempercayai laman: `pnpm install && pnpm verify`. Filem demo 98 saat: <https://arus.sasateguh.com/video/arus.mp4>.
+menyemak tanpa mempercayai laman: `pnpm install && pnpm verify`. Filem demo 121 saat: <https://arus.sasateguh.com/video/arus.mp4>.
 Laman ini dalam Bahasa Melayu dan Inggeris.

@@ -23,7 +23,7 @@
   "run.why.budget": "QOR ujian demo hampir habis, jadi larian dihentikan. Semua di bawah masih boleh disahkan.",
   "run.error": "Larian terakhir terhenti: {e}",
   "day.title": "Hari ulang tayang",
-  "day.caption": "Tiga rumah simulasi di Kuala Lumpur memainkan semula {date}, jam demi jam. Setiap lajur ialah satu jam; batch yang menipu dan larian jujur yang menyelesaikannya semula berkongsi lajur itu.",
+  "day.caption": "Tiga rumah simulasi di Kuala Lumpur memainkan semula {date}, jam demi jam, dalam waktu Kuala Lumpur (UTC+8). Setiap lajur ialah satu jam; batch yang menipu dan larian jujur yang menyelesaikannya semula berkongsi lajur itu.",
   "day.viewPublic": "Apa yang semua orang nampak",
   "day.viewHouse": "Rumah {n} membuka datanya",
   "day.sealed": "bersegel",
@@ -102,7 +102,7 @@
   "why.count": "Daun Rumah {house} mengira bilangan bacaan yang berbeza",
   "why.slot": "Bacaan {j} Rumah {house} terletak di luar jam itu",
   "why.repeat": "Bacaan {j} Rumah {house} mengulang slot 15 minit",
-  "hero.film": "Tonton filem (1 min 38 s)",
+  "hero.film": "Tonton filem (2 min 1 s)",
   "act.hide": "Sembunyikan bacaan sebuah rumah",
   "batch.lie.hide": "sequencer mengikat bacaan yang tidak dapat ditunjukkannya",
   "batch.lie.withhold": "sequencer menyegel bacaan sebuah rumah kepada tiada sesiapa",
@@ -157,5 +157,7 @@
   "drill.5": "Bayar ke dalam ArusSettlement, satu-satunya kontrak yang dibenarkan tetingkap sequencer",
   "da.demoKeys": "Dalam demo ini pelayan memegang kunci ML-KEM ketiga-tiga isi rumah dan membuka sampul untuk anda, bagi menunjukkan apa yang dilihat isi rumah itu. Isi rumah sebenar menyimpan kuncinya sendiri. Cabaran data yang dijawab sequencer meletakkan bacaan daun itu di rantai tanpa segel.",
   "why.missing": "Daun House {house} menunjukkan {n} bacaan daripada {of} bacaan jam itu",
-  "native.reused": "(indeksnya diberi kepada batch seterusnya)"
+  "native.reused": "(indeksnya diberi kepada batch seterusnya)",
+  "drill.busy": "Satu batch sedang menggunakan kunci sequencer. Latihan menunggu gilirannya: cuba lagi selepas larian di atas selesai.",
+  "drill.closed": "Tetingkap yang dibiarkan terbuka oleh tindakan terakhir sequencer ditutup dahulu, dengan tandatangan pasca-kuantumnya, sebelum apa-apa diukur atau dicuba."
 }

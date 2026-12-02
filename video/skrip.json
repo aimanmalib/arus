@@ -8,8 +8,8 @@
   },
   {
    "id": "apa",
-   "sari": "Arus is a rollup for that data on QoreChain. Readings stay sealed, every hour settles on chain, and a watchtower can prove any lie.",
-   "baca": "Arus is a roll-up for that data on Core Chain. Readings stay sealed, every hour settles on chain, and a watchtower can prove any lie."
+   "sari": "Arus is a rollup for that data on QoreChain. Readings are published only sealed, every hour settles on chain, and a watchtower proves a lying batch.",
+   "baca": "Arus is a roll-up for that data on Core Chain. Readings are published only sealed, every hour settles on chain, and a watchtower proves a lying batch."
   },
   {
    "id": "meter",
@@ -53,13 +53,13 @@
   },
   {
    "id": "sulit",
-   "sari": "Anyone can download a batch, and it is ciphertext. Only the household opens its own readings.",
-   "baca": "Anyone can download a batch, and it is ciphertext. Only the household opens its own readings."
+   "sari": "Anyone can download a batch, and it is ciphertext. Only the household and the watchtower can open it.",
+   "baca": "Anyone can download a batch, and it is ciphertext. Only the household and the watchtower can open it."
   },
   {
    "id": "asli",
-   "sari": "Every settled hour is also carried by arus-1, a native QoreChain rollup. Each batch is anchored with the sequencer's ML-DSA-87 signature, and the watchtower re-executes it.",
-   "baca": "Every settled hour is also carried by arus one, a native Core Chain rollup. Each batch is anchored with the sequencer's M L D S A eighty-seven signature, and the watchtower re-executes it."
+   "sari": "Every settled hour is also posted to arus-1, a native QoreChain rollup, in batches anchored with ML-DSA-87. When one lied, the Arus watchtower challenged it in the next block, and the chain upheld the fraud.",
+   "baca": "Every settled hour is also posted to arus one, a native Core Chain roll-up, in batches anchored with M L D S A eighty-seven. When one lied — the Arus watchtower challenged it in the next block, and the chain upheld the fraud."
   },
   {
    "id": "sahkan",

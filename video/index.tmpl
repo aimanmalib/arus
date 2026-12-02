@@ -1,6 +1,8 @@
 <!doctype html>
 <!-- SOURCE (index.tmpl). index.html is generated: python3 -P -E ~/hackathon/pakej video bina ~/arus.
-     Every screen is a capture of the live site (assets/shots/, video/tangkap.mjs, log.json) or text from evidence/verify.txt. -->
+     Every page shown is a capture of the live site on contract v3 by video/tangkap-v3.mjs (assets/shots/log-v3.json: the
+     hero, the batch cards, the published data, the classical-key drill, the native rollup). The
+     terminal is an excerpt of a real `pnpm verify` run, video/verify-v3.txt (2 December 2026, 17:38 UTC, contract v3). -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -52,10 +54,10 @@
           <p class="note" style="margin-top:28px">Molina-Markham et al., "Private memoirs of a smart meter", BuildSys 2010.</p>
         </div>
       </div>
-      <div id="s2" class="clip scene" data-start="6.0" data-duration="8.1" data-track-index="1" data-track-kind="graphics">
-        <div id="s2f" class="frame" style="left:150px;top:50px;width:1620px"><img src="assets/shots/hero.png" alt=""></div>
+      <div id="s2" class="clip scene" data-start="6.0" data-duration="8.8" data-track-index="1" data-track-kind="graphics">
+        <div id="s2f" class="frame" style="left:150px;top:100px;width:1620px"><img src="assets/shots/hero-v3.png" alt=""></div>
       </div>
-      <div id="s3" class="clip scene" data-start="14.1" data-duration="11.9" data-track-index="1" data-track-kind="graphics">
+      <div id="s3" class="clip scene" data-start="14.8" data-duration="11.8" data-track-index="1" data-track-kind="graphics">
         <div class="pad">
           <div class="mid">Sign, seal, settle</div>
           <div class="flow">
@@ -67,7 +69,7 @@
           </div>
         </div>
       </div>
-      <div id="s4" class="clip scene" data-start="26.0" data-duration="9.1" data-track-index="1" data-track-kind="graphics">
+      <div id="s4" class="clip scene" data-start="26.6" data-duration="9.2" data-track-index="1" data-track-kind="graphics">
         <div class="pad">
           <div class="mid">submitBatch(header, ML-DSA-87 signature)</div>
           <p class="note" style="margin:26px 0 34px">The contract reads the sequencer's key from the chain's registry and verifies the signature itself.</p>
@@ -75,49 +77,57 @@
           <p class="note" style="margin-top:20px">ArusSettlement {{kontrak}}</p>
         </div>
       </div>
-      <div id="s5" class="clip scene" data-start="35.1" data-duration="8.3" data-track-index="1" data-track-kind="graphics">
+      <div id="s5" class="clip scene" data-start="35.8" data-duration="8.3" data-track-index="1" data-track-kind="graphics">
         <div class="head"><div class="mid">Run the next hour</div><p class="note">12 meter signatures checked by the watchtower, then attested on chain.</p></div>
-        <div id="s5f" class="frame" style="left:150px;top:380px;width:1620px"><img src="assets/shots/batch-attested.png" alt=""></div>
+        <div id="s5f" class="frame" style="left:150px;top:380px;width:1620px"><img src="assets/shots/batch-attested-v3.png" alt=""></div>
       </div>
-      <div id="s6" class="clip scene" data-start="43.4" data-duration="7.4" data-track-index="1" data-track-kind="graphics">
+      <div id="s6" class="clip scene" data-start="44.1" data-duration="7.4" data-track-index="1" data-track-kind="graphics">
         <div class="head"><div class="mid">Receipt, then withdrawals</div><p class="note">After the challenge window. Every row links its testnet transaction.</p></div>
-        <div id="s6f" class="frame" style="left:150px;top:330px;width:1620px"><img src="assets/shots/batch-settled.png" alt=""></div>
+        <div id="s6f" class="frame" style="left:150px;top:330px;width:1620px"><img src="assets/shots/batch-settled-v3.png" alt=""></div>
       </div>
-      <div id="s7" class="clip scene" data-start="50.8" data-duration="9.3" data-track-index="1" data-track-kind="graphics">
+      <div id="s7" class="clip scene" data-start="51.5" data-duration="9.3" data-track-index="1" data-track-kind="graphics">
         <div class="head"><div class="mid" style="color:var(--bad)">Lie: +2,500 Wh</div><p class="note">The watchtower sends proveBadTotal. The contract rejects the batch and pays the watchtower from the bond.</p></div>
-        <div id="s7f" class="frame" style="left:150px;top:380px;width:1620px"><img src="assets/shots/lie-inflate.png" alt=""></div>
+        <div id="s7f" class="frame" style="left:150px;top:380px;width:1620px"><img src="assets/shots/lie-inflate-v3.png" alt=""></div>
       </div>
-      <div id="s8" class="clip scene" data-start="60.1" data-duration="8.7" data-track-index="1" data-track-kind="graphics">
+      <div id="s8" class="clip scene" data-start="60.8" data-duration="8.6" data-track-index="1" data-track-kind="graphics">
         <div class="head"><div class="mid" style="color:var(--bad)">Lie: a reading tripled</div><p class="note">proveBadSignature: pqcVerify runs inside the contract against the meter's key.</p></div>
-        <div id="s8f" class="frame" style="left:150px;top:380px;width:1620px"><img src="assets/shots/lie-forge.png" alt=""></div>
+        <div id="s8f" class="frame" style="left:150px;top:380px;width:1620px"><img src="assets/shots/lie-forge-v3.png" alt=""></div>
       </div>
-      <div id="s8b" class="clip scene" data-start="68.8" data-duration="7.8" data-track-index="1" data-track-kind="graphics">
+      <div id="s8b" class="clip scene" data-start="69.4" data-duration="7.8" data-track-index="1" data-track-kind="graphics">
         <div class="head"><div class="mid" style="color:var(--bad)">Lie: readings nobody can show</div><p class="note">challengeLeaf with a 0.05 QOR bond. No answer within 60 seconds: rejectUnanswered, and the watchtower is paid from the bond.</p></div>
-        <div id="s8bf" class="frame" style="left:150px;top:380px;width:1620px"><img src="assets/shots/lie-hide.png" alt=""></div>
+        <div id="s8bf" class="frame" style="left:150px;top:380px;width:1620px"><img src="assets/shots/lie-hide-v3.png" alt=""></div>
       </div>
-      <div id="s9" class="clip scene" data-start="76.6" data-duration="6.4" data-track-index="1" data-track-kind="graphics">
-        <div id="s9f" class="frame" style="left:110px;top:120px;width:1700px"><img src="assets/shots/da.png" alt=""></div>
+      <div id="s8c" class="clip scene" data-start="77.2" data-duration="8.2" data-track-index="1" data-track-kind="graphics">
+        <div id="s8cf" class="frame" style="left:150px;top:40px;width:1620px"><img src="assets/shots/drill.png" alt=""></div>
       </div>
-      <div id="s10" class="clip scene" data-start="83.0" data-duration="8.9" data-track-index="1" data-track-kind="graphics">
-        <div id="s10t" class="term"><span class="pr">$ pnpm verify</span>
-batch 2 Finalized, attested by the watchtower
-<span class="ok">  ok</span>   published data hashes to the data hash 0x99e7839864…
+      <div id="s9" class="clip scene" data-start="85.4" data-duration="6.5" data-track-index="1" data-track-kind="graphics">
+        <div id="s9f" class="frame" style="left:110px;top:40px;width:1700px"><img src="assets/shots/da-v3.png" alt=""></div>
+      </div>
+      <div id="s9b" class="clip scene" data-start="91.9" data-duration="13.6" data-track-index="1" data-track-kind="graphics">
+        <div id="s9bf" class="frame" style="left:180px;top:30px;width:1560px"><img src="assets/shots/native.png" alt=""></div>
+      </div>
+      <div id="s10" class="clip scene" data-start="105.5" data-duration="9.0" data-track-index="1" data-track-kind="graphics">
+        <div id="s10t" class="term" style="font-size:23px;line-height:1.5"><span class="pr">$ pnpm verify</span>
+batch 0 Finalized, attested by the watchtower
+<span class="ok">  ok</span>   published data hashes to the data hash 0xc8ec18c2be…
 <span class="ok">  ok</span>   its leaf hashes make the state root
-<span class="ok">  ok</span>   header hash = hash of the rebuilt header
-<span class="ok">  ok</span>   sequencer's ML-DSA-87 signature in 0x0c8b66455f…
-       verifies against its registered key
-<span class="ok">  ok</span>   receipt id 0x0f343cc591… recomputed from its fields
+<span class="ok">  ok</span>   sequencer's ML-DSA-87 signature in 0xdae76ee9c5… verifies
+       against its registered key (@qorechain/pqc)
+<span class="ok">  ok</span>   receipt id 0xf1f237cc62… recomputed from its fields
 <span class="ok">  ok</span>   verifyReceipt on chain
-batch 3 Rejected
-  note rejected (BadTotal) in 0x38fefd60…
-batch 4 Rejected
-  note rejected (BadSignature) in 0xeb7cffcb…
-batch 5 Rejected
-  note rejected (Unanswered) in 0x7095828d…
+batch 1 Rejected
+  note rejected (BadTotal) in 0x9a114d835d77…
+native batch 1 submitted (inbox posts 7..10)
+<span class="ok">  ok</span>   re-executing inbox posts 7..10 gives the published state root
+<span class="ok">  ok</span>   inbox commitment of Arus batch 0 (contract v3): its receipt
+       0xf1f237cc62… verifies in that settlement contract
+rejected native batch (index 1, submitted in 88124BC24B86…):
+       fraud upheld in C8161BAD8E3E…, challenged by the Arus
+       watchtower, 1000000000uqor slashed
 <span class="ok">every check passed</span></div>
-        <div class="side" style="left:1290px;top:220px;width:520px"><div class="mid">No key needed</div><p class="note">Foundry: 31 unit and fuzz tests, 5 invariants. The contract always holds exactly the bond, the pool and the open challenge bonds.</p></div>
+        <div class="side" style="left:1290px;top:220px;width:520px"><div class="mid">No key needed</div><p class="note">Foundry: 34 unit and fuzz tests, 5 invariants. The contract always holds exactly the bond, the pool, the open challenge bonds and what it owes.</p></div>
       </div>
-      <div id="s11" class="clip scene" data-start="91.9" data-duration="6.1" data-track-index="1" data-track-kind="graphics">
+      <div id="s11" class="clip scene" data-start="114.5" data-duration="6.5" data-track-index="1" data-track-kind="graphics">
         <div class="end"><div class="pad">
           <div id="e1" class="big">Arus</div>
           <div id="e2" class="url">{{url}}</div>
@@ -140,20 +150,25 @@ batch 5 Rejected
       const tl = gsap.timeline({ paused: true });
       tl.fromTo("#s1t", { y: 20 }, { y: 0, duration: 0.6, ease: "expo.out" }, 0);
       tl.fromTo("#s1b i", { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.5, stagger: 0.02, ease: "power2.out" }, 0.4);
-      tl.fromTo("#s2f", { scale: 1.0 }, { scale: 1.04, duration: 8, ease: "none" }, 6.0);
-      tl.fromTo("#b1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 14.4);
-      tl.fromTo("#b2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 18.0);
-      tl.fromTo("#b3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 22.0);
-      tl.fromTo("#s4c .tag", { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.5 }, 27.0);
-      tl.fromTo("#s5f", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 35.1);
-      tl.fromTo("#s6f", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 43.4);
-      tl.fromTo("#s7f", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 50.8);
-      tl.fromTo("#s8f", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 60.1);
-      tl.fromTo("#s8bf", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 68.8);
-      tl.fromTo("#s9f", { scale: 1.0 }, { scale: 1.03, duration: 6.4, ease: "none" }, 76.6);
-      tl.fromTo("#s10t", { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 2.2, ease: "none" }, 83.2);
-      tl.fromTo("#e1", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, 92.0);
-      tl.fromTo("#e2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 92.6);
+      tl.fromTo("#s2f", { scale: 1.0 }, { scale: 1.03, duration: 8.8, ease: "none" }, 6.0);
+      tl.fromTo("#b1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 15.1);
+      tl.fromTo("#b2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 18.7);
+      tl.fromTo("#b3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 22.7);
+      tl.fromTo("#s4c .tag", { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.5 }, 27.7);
+      tl.fromTo("#s5f", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 35.8);
+      tl.fromTo("#s6f", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 44.1);
+      tl.fromTo("#s7f", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 51.5);
+      tl.fromTo("#s8f", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 60.8);
+      tl.fromTo("#s8bf", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 69.4);
+      // The drill's five refused attempts, panned top to bottom: the balance line ends just above the captions.
+      tl.fromTo("#s8cf", { y: 0 }, { y: -700, duration: 5.6, ease: "power1.inOut" }, 78.6);
+      tl.fromTo("#s9f", { scale: 1.0 }, { scale: 1.02, duration: 6.5, ease: "none" }, 85.4);
+      tl.fromTo("#s9bf", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 91.9);
+      // Four rows: lift the frame as the line reaches the rejected batches, so the last row clears the captions.
+      tl.fromTo("#s9bf", { y: 0 }, { y: -130, duration: 4.0, ease: "power1.inOut" }, 97.0);
+      tl.fromTo("#s10t", { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 2.4, ease: "none" }, 105.7);
+      tl.fromTo("#e1", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, 114.6);
+      tl.fromTo("#e2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 115.2);
       document.querySelectorAll(".cap span").forEach((s) => {
         const c = s.parentElement, st = +c.dataset.start, du = +c.dataset.duration;
         tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, st);

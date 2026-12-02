@@ -51,6 +51,7 @@ async function loadLang(l) {
   for (const el of document.querySelectorAll("[data-t-label]")) el.setAttribute("aria-label", t(el.dataset.tLabel));
   try { localStorage.setItem("arus-lang", l); } catch {}
   render();
+  renderDa();
 }
 
 function localTime(unix) {
@@ -300,7 +301,8 @@ function renderDrill() {
   el.innerHTML =
     drillLast.tries
       .map((x, i) => `<li class="${x.refused ? "bad-row" : ""}"><b>${esc(t(`drill.${i + 1}`))}</b><div class="${x.refused ? "ok-t" : "bad-t"}">${esc(t(x.refused ? "drill.refused" : "drill.accepted"))}</div><div class="hex sub">${esc(x.chainSaid)}</div></li>`)
-      .join("") + `<li class="drill-sum">${esc(t("drill.balance", { before: drillLast.balanceBefore, after: drillLast.balanceAfter }))}</li>`;
+      .join("") +
+    `<li class="drill-sum">${esc(t("drill.balance", { before: drillLast.balanceBefore, after: drillLast.balanceAfter }))}${drillLast.closedWindow ? `<div class="sub">${esc(t("drill.closed"))}${txLink(drillLast.closedWindow)}</div>` : ""}</li>`;
 }
 
 function renderChain() {
@@ -328,6 +330,9 @@ function renderRun() {
   const busy = !!r?.busy;
   const cool = Math.max(0, (r?.cooldownUntil ?? 0) - now());
   for (const b of document.querySelectorAll("[data-run]")) b.disabled = busy || cool > 0;
+  const d = $("#drill-run");
+  if (d && busy) d.disabled = true;
+  else if (d && d.dataset.waiting !== "1") d.disabled = false;
   el.classList.toggle("err", !!r?.error && !busy);
   el.textContent = busy ? t("run.busy") : r?.error ? t("run.error", { e: r.error }) : cool > 0 ? t("run.cooldown", { s: cool }) : "";
 }
@@ -379,12 +384,23 @@ document.addEventListener("click", async (e) => {
   if (e.target.id === "lang") loadLang(lang === "en" ? "ms" : "en");
   if (e.target.id === "drill-run") {
     e.target.disabled = true;
+    e.target.dataset.waiting = "1";
     $("#drill-list").innerHTML = `<li class="sub">${esc(t("drill.running"))}</li>`;
     const r = await fetch("/api/drill", { method: "POST" });
     const body = await r.json().catch(() => ({}));
     drillLast = body.last ?? drillLast;
     renderDrill();
-    setTimeout(() => (e.target.disabled = false), 60_000);
+    if (!r.ok && body.why === "busy") {
+      // A run or the settlement loop is using the sequencer key: the drill waits its turn.
+      $("#drill-list").insertAdjacentHTML("afterbegin", `<li class="sub">${esc(t("drill.busy"))}</li>`);
+      e.target.dataset.waiting = "";
+      e.target.disabled = Boolean(state?.run?.busy);
+      return;
+    }
+    setTimeout(() => {
+      e.target.dataset.waiting = "";
+      e.target.disabled = Boolean(state?.run?.busy);
+    }, 60_000);
     return;
   }
   if (e.target.id === "more") {

@@ -1,29 +1,41 @@
-Speech-to-text of video/demo.mp4 (faster-whisper small, CPU), 2 December 2026, to check the narration says what video/skrip.json says.
+Speech-to-text of video/demo.mp4, film version 3 (faster-whisper small, CPU), 2 December 2026 17:49 UTC, to check the narration says what video/skrip.json says.
 
-[  0.0-  2.8] A smart meter reports every 15 minutes.
-[  2.8-  6.0] Detailed meter data shows when a home is empty.
-[  6.0-  9.0] ARUS is a roll-up for that data on Corechain.
-[  9.0- 11.8] Readings stay sealed every hour settles on chain
-[ 11.8- 14.0] and a watchtower can prove any lie.
-[ 14.0- 18.6] Each meter signs every reading with MLGSA 87.
-[ 18.6- 23.8] The sequencer seals each home's leadings with MLKEM 1024
-[ 23.8- 26.0] to that home and the watchtower.
-[ 26.0- 31.0] The hourly batch header carries the sequencer's MLGSA 87 signature
-[ 31.0- 35.0] and the settlement contract checks it on chain with PQC Verified.
-[ 35.0- 36.5] Run the next hour.
-[ 36.5- 39.8] Within seconds, the watchtower has opened every envelope,
-[ 39.8- 43.5] checked all 12 meter signatures and attested on chain.
-[ 43.5- 47.5] After the challenge window, the contract issues a settlement receipt
-[ 47.5- 51.0] and each home withdraws its proven watt hours.
-[ 51.0- 52.6] Now make the sequencer lie.
-[ 52.6- 55.6] Add 2500 watt hours to a house.
-[ 55.6- 60.4] The watchtower proves the wrong total on chain and the batch is rejected.
-[ 60.4- 63.1] Triple 1 meter reading under its old signature.
-[ 63.1- 69.0] The contract reruns the meter's MLGSA 87 check itself and rejects it.
-[ 69.0- 70.8] Or hide one house's readings.
-[ 70.8- 74.0] The watchtower asks for them on chain with a bond.
-[ 74.0- 76.8] No answer within a minute, rejected.
-[ 76.8- 79.8] Anyone can download a batch and it is ciphertext.
-[ 79.8- 83.1] Only the household opens its own readings.
-[ 83.1- 88.4] PNPM verifies recheck every batch from public data with no key.
-[ 88.4- 92.1] Foundry fast and invariant tests guard the money.
+[   0.0-   2.8] A smart meter reports every 15 minutes.
+[   2.8-   6.0] Detailed meter data shows when a home is empty.
+[   6.0-   9.0] ARUS is a roll-up for that data on core chain.
+[   9.0-  11.5] Readings are published only sealed every hour,
+[  11.5-  14.8] setters on chain and a watchtower proves a lying batch.
+[  14.8-  19.3] Each meter signs every reading with MLGSA 87.
+[  19.3-  24.4] The sequencer seals each home's readings with MLKEM 1024
+[  24.4-  26.6] to that home and the watchtower.
+[  26.8-  31.7] The hourly batch header carries the sequencer's MLGSA 87 signature
+[  31.7-  36.0] and the settlement contract checks it on chain with PQC verified.
+[  36.0-  37.1] Run the next hour.
+[  37.1-  40.4] Within seconds, the watchtower has opened every envelope,
+[  40.4-  44.3] checked all 12 meter signatures and attested on chain.
+[  44.3-  45.9] After the challenge window,
+[  45.9-  48.2] the contract issues a settlement receipt
+[  48.2-  51.7] and each home withdraws its proven watt hours.
+[  51.7-  53.3] Now make the sequencer lie.
+[  53.3-  56.3] Add 2500 watt hours to a house.
+[  56.3-  59.0] The watchtower proves the wrong total on chain
+[  59.0-  61.1] and the batch is rejected.
+[  61.1-  63.8] Triple 1 meter reading under its old signature.
+[  63.8-  69.7] The contract reruns the meter's MLGSA 87 check itself and rejects it.
+[  69.7-  71.5] Or hide one house's readings.
+[  71.5-  74.7] The watchtower asks for them on chain with a bond.
+[  74.7-  77.5] No answer within a minute, rejected.
+[  77.5-  79.5] Steal the sequencer's classical key
+[  79.5-  81.5] and the chain refuses every move.
+[  81.5-  85.7] No transfer, no window, no forge batch.
+[  85.7-  88.9] Anyone can download a batch and it is ciphertext.
+[  88.9-  92.2] Only the household and the watchtower can open it.
+[  92.2-  95.2] Every settled hour is also posted to Arus Wan,
+[  95.2-  99.8] a native core chain rollup in batches anchored with MLGSA 87.
+[  99.8- 103.4] When one lie, the Arus watchtower challenged it in the next block
+[ 103.4- 105.8] and the chain upheld the fraud.
+[ 105.8- 110.0] PNPM verifies, rechecks every batch from public data
+[ 110.0- 114.8] with no key, foundry fast and invariant test guard the money.
+[ 114.8- 117.9] Arus, try it at arus.sasateguh.com
+
+Checked against skrip.json `sari`, word by word: every number matches (15 minutes, ML-KEM-1024, ML-DSA-87, twelve signatures, 2,500 Wh, a minute). The other differences are the recogniser's spelling of names it does not know ("core chain" for QoreChain, "MLGSA 87" for ML-DSA-87, "PQC verified" for pqcVerify, "Arus Wan" for arus-1) and sounds it merges ("setters" for "settles", "forge batch", "lie" for "lied", "fast" for "fuzz"). The lines that changed in version 3 (apa, sulit, asli) were also run through faster-whisper medium: it hears "Every hour settles on chain", "Only the household and the watchtower can open it" and "When one lied, the Arus watch tower challenged it in the next block".
