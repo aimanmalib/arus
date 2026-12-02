@@ -117,3 +117,17 @@ argument (`periodSeconds`).
 - The contract has unit, fuzz and invariant tests and no external audit. It has no owner, pause or upgrade.
 - x/rdk, QoreChain's native rollup module, needs a 10,000 QOR stake on diana; Arus settles in a contract instead. Its
   header mirrors `MsgSubmitBatch` (state root, link to the previous batch, data hash, counts).
+
+## Found by an independent review (2 December 2026, contract v2)
+
+A separate review session read `ArusSettlement.sol` with fresh eyes and confirmed each finding below with a throwaway
+Foundry test. They are open in the deployed v2 contract; the fixes are designed, partly written (kept in a git stash,
+not deployed: the live contract path was frozen while the native mirror was built).
+
+| Finding | Severity | Fix |
+|---|---|---|
+| A challenger that is a contract without a way to receive QOR makes every later payout to it fail, which blocks `proveBad*` and `rejectUnanswered` on that batch for good. | high | Pull payments: credit amounts, let recipients `claim`. |
+| Anyone can challenge a leaf and answer it themselves in one transaction, getting the bond back, so finalization can be pushed back again and again for the cost of gas. | high (liveness) | Reveal a leaf at most once; the bond goes to the sequencer. |
+| A leaf that leaves out some of a household's signed readings passes every proof (the totals are consistent, just low). | medium | Require a reading for every slot of the period (meters sign 0 Wh too). |
+| The whole slash goes to whoever proves first, so a lying sequencer can prove its own lie from another address and get the slash back. | medium | Send half of each slash to the withdrawal pool. |
+| Proofs check a meter's current key, so rotating it makes its earlier honest readings look forged. | low | Pin the meter's key hash at enrolment and check against it. |
