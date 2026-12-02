@@ -1,0 +1,1678 @@
+[
+ {
+  "type": "constructor",
+  "inputs": [
+   {
+    "name": "sequencer_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "watchtower_",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "challengeWindow_",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "periodSeconds_",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "tariffWeiPerWh_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "slashAmount_",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "ATTEST_DOMAIN",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "string",
+    "internalType": "string"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "BATCH_DOMAIN",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "string",
+    "internalType": "string"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "MAX_LEAVES",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint32",
+    "internalType": "uint32"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "MAX_READINGS",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint32",
+    "internalType": "uint32"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "READING_DOMAIN",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "string",
+    "internalType": "string"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "RECEIPT_DOMAIN",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "string",
+    "internalType": "string"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "SLOT_SECONDS",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "attest",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "signature",
+    "type": "bytes",
+    "internalType": "bytes"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "attestMessage",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bytes",
+    "internalType": "bytes"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "batchCount",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "batchOf",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "tuple",
+    "internalType": "struct ArusSettlement.Batch",
+    "components": [
+     {
+      "name": "headerHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "stateRoot",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "dataHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "period",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "totalWh",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "leafCount",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "readingCount",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "submittedAt",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "finalizedAt",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "status",
+      "type": "uint8",
+      "internalType": "enum ArusSettlement.Status"
+     },
+     {
+      "name": "attested",
+      "type": "bool",
+      "internalType": "bool"
+     },
+     {
+      "name": "fraud",
+      "type": "uint8",
+      "internalType": "enum ArusSettlement.Fraud"
+     },
+     {
+      "name": "prover",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "receiptId",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ]
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "bond",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "challengeWindow",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "claimed",
+  "inputs": [
+   {
+    "name": "household",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "period",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "creditedWh",
+  "inputs": [
+   {
+    "name": "household",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "enrol",
+  "inputs": [
+   {
+    "name": "household",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "meter",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "finalize",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "fundPool",
+  "inputs": [],
+  "outputs": [],
+  "stateMutability": "payable"
+ },
+ {
+  "type": "function",
+  "name": "headerMessage",
+  "inputs": [
+   {
+    "name": "h",
+    "type": "tuple",
+    "internalType": "struct ArusSettlement.Header",
+    "components": [
+     {
+      "name": "index",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "prevHeaderHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "stateRoot",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "dataHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "period",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "totalWh",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "leafCount",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "readingCount",
+      "type": "uint32",
+      "internalType": "uint32"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bytes",
+    "internalType": "bytes"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "householdOf",
+  "inputs": [
+   {
+    "name": "meter",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "isQuantumReady",
+  "inputs": [
+   {
+    "name": "account",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "ready",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "lastHeaderHash",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "leafHash",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "leaf",
+    "type": "tuple",
+    "internalType": "struct ArusSettlement.Leaf",
+    "components": [
+     {
+      "name": "leafIndex",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "household",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "meter",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "wh",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "readingCount",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "readingsHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "envelopeHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ]
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "stateMutability": "pure"
+ },
+ {
+  "type": "function",
+  "name": "meterOf",
+  "inputs": [
+   {
+    "name": "household",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "operator",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "periodHolder",
+  "inputs": [
+   {
+    "name": "period",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "periodSeconds",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "pool",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "postBond",
+  "inputs": [],
+  "outputs": [],
+  "stateMutability": "payable"
+ },
+ {
+  "type": "function",
+  "name": "proveBadSignature",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "leaf",
+    "type": "tuple",
+    "internalType": "struct ArusSettlement.Leaf",
+    "components": [
+     {
+      "name": "leafIndex",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "household",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "meter",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "wh",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "readingCount",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "readingsHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "envelopeHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ]
+   },
+   {
+    "name": "path",
+    "type": "bytes32[]",
+    "internalType": "bytes32[]"
+   },
+   {
+    "name": "r",
+    "type": "tuple",
+    "internalType": "struct ArusSettlement.Readings",
+    "components": [
+     {
+      "name": "slots",
+      "type": "uint64[]",
+      "internalType": "uint64[]"
+     },
+     {
+      "name": "whs",
+      "type": "uint32[]",
+      "internalType": "uint32[]"
+     },
+     {
+      "name": "sigHashes",
+      "type": "bytes32[]",
+      "internalType": "bytes32[]"
+     }
+    ]
+   },
+   {
+    "name": "k",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "signature",
+    "type": "bytes",
+    "internalType": "bytes"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "proveBadTotal",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "leaf",
+    "type": "tuple",
+    "internalType": "struct ArusSettlement.Leaf",
+    "components": [
+     {
+      "name": "leafIndex",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "household",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "meter",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "wh",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "readingCount",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "readingsHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "envelopeHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ]
+   },
+   {
+    "name": "path",
+    "type": "bytes32[]",
+    "internalType": "bytes32[]"
+   },
+   {
+    "name": "r",
+    "type": "tuple",
+    "internalType": "struct ArusSettlement.Readings",
+    "components": [
+     {
+      "name": "slots",
+      "type": "uint64[]",
+      "internalType": "uint64[]"
+     },
+     {
+      "name": "whs",
+      "type": "uint32[]",
+      "internalType": "uint32[]"
+     },
+     {
+      "name": "sigHashes",
+      "type": "bytes32[]",
+      "internalType": "bytes32[]"
+     }
+    ]
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "readingHash",
+  "inputs": [
+   {
+    "name": "meter",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "slot",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "wh",
+    "type": "uint32",
+    "internalType": "uint32"
+   },
+   {
+    "name": "sigHash",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "readingMessage",
+  "inputs": [
+   {
+    "name": "meter",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "slot",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "wh",
+    "type": "uint32",
+    "internalType": "uint32"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bytes",
+    "internalType": "bytes"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "sequencer",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "slashAmount",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "submitBatch",
+  "inputs": [
+   {
+    "name": "h",
+    "type": "tuple",
+    "internalType": "struct ArusSettlement.Header",
+    "components": [
+     {
+      "name": "index",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "prevHeaderHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "stateRoot",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "dataHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "period",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "totalWh",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "leafCount",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "readingCount",
+      "type": "uint32",
+      "internalType": "uint32"
+     }
+    ]
+   },
+   {
+    "name": "signature",
+    "type": "bytes",
+    "internalType": "bytes"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "tariffWeiPerWh",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "totalCreditedWh",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "totalPaid",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "verifyReceipt",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "receiptId",
+    "type": "bytes32",
+    "internalType": "bytes32"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "watchtower",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "address",
+    "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "withdraw",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "leaf",
+    "type": "tuple",
+    "internalType": "struct ArusSettlement.Leaf",
+    "components": [
+     {
+      "name": "leafIndex",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "household",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "meter",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "wh",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "readingCount",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "readingsHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "envelopeHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ]
+   },
+   {
+    "name": "path",
+    "type": "bytes32[]",
+    "internalType": "bytes32[]"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "withdrawn",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "leafIndex",
+    "type": "uint32",
+    "internalType": "uint32"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bool",
+    "internalType": "bool"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "event",
+  "name": "Attested",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "indexed": true,
+    "internalType": "uint64"
+   },
+   {
+    "name": "headerHash",
+    "type": "bytes32",
+    "indexed": true,
+    "internalType": "bytes32"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "BatchRejected",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "indexed": true,
+    "internalType": "uint64"
+   },
+   {
+    "name": "fraud",
+    "type": "uint8",
+    "indexed": false,
+    "internalType": "enum ArusSettlement.Fraud"
+   },
+   {
+    "name": "leafIndex",
+    "type": "uint32",
+    "indexed": false,
+    "internalType": "uint32"
+   },
+   {
+    "name": "prover",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "reward",
+    "type": "uint256",
+    "indexed": false,
+    "internalType": "uint256"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "BatchSubmitted",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "indexed": true,
+    "internalType": "uint64"
+   },
+   {
+    "name": "headerHash",
+    "type": "bytes32",
+    "indexed": true,
+    "internalType": "bytes32"
+   },
+   {
+    "name": "stateRoot",
+    "type": "bytes32",
+    "indexed": false,
+    "internalType": "bytes32"
+   },
+   {
+    "name": "dataHash",
+    "type": "bytes32",
+    "indexed": false,
+    "internalType": "bytes32"
+   },
+   {
+    "name": "period",
+    "type": "uint64",
+    "indexed": false,
+    "internalType": "uint64"
+   },
+   {
+    "name": "totalWh",
+    "type": "uint64",
+    "indexed": false,
+    "internalType": "uint64"
+   },
+   {
+    "name": "leafCount",
+    "type": "uint32",
+    "indexed": false,
+    "internalType": "uint32"
+   },
+   {
+    "name": "readingCount",
+    "type": "uint32",
+    "indexed": false,
+    "internalType": "uint32"
+   },
+   {
+    "name": "challengeEnds",
+    "type": "uint64",
+    "indexed": false,
+    "internalType": "uint64"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "BondPosted",
+  "inputs": [
+   {
+    "name": "from",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "amount",
+    "type": "uint256",
+    "indexed": false,
+    "internalType": "uint256"
+   },
+   {
+    "name": "bond",
+    "type": "uint256",
+    "indexed": false,
+    "internalType": "uint256"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "Enrolled",
+  "inputs": [
+   {
+    "name": "household",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "meter",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "PoolFunded",
+  "inputs": [
+   {
+    "name": "from",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "amount",
+    "type": "uint256",
+    "indexed": false,
+    "internalType": "uint256"
+   },
+   {
+    "name": "pool",
+    "type": "uint256",
+    "indexed": false,
+    "internalType": "uint256"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "SettlementReceipt",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "indexed": true,
+    "internalType": "uint64"
+   },
+   {
+    "name": "receiptId",
+    "type": "bytes32",
+    "indexed": true,
+    "internalType": "bytes32"
+   },
+   {
+    "name": "headerHash",
+    "type": "bytes32",
+    "indexed": false,
+    "internalType": "bytes32"
+   },
+   {
+    "name": "stateRoot",
+    "type": "bytes32",
+    "indexed": false,
+    "internalType": "bytes32"
+   },
+   {
+    "name": "dataHash",
+    "type": "bytes32",
+    "indexed": false,
+    "internalType": "bytes32"
+   },
+   {
+    "name": "period",
+    "type": "uint64",
+    "indexed": false,
+    "internalType": "uint64"
+   },
+   {
+    "name": "submittedAt",
+    "type": "uint64",
+    "indexed": false,
+    "internalType": "uint64"
+   },
+   {
+    "name": "finalizedAt",
+    "type": "uint64",
+    "indexed": false,
+    "internalType": "uint64"
+   },
+   {
+    "name": "attested",
+    "type": "bool",
+    "indexed": false,
+    "internalType": "bool"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "Withdrawn",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "indexed": true,
+    "internalType": "uint64"
+   },
+   {
+    "name": "leafIndex",
+    "type": "uint32",
+    "indexed": false,
+    "internalType": "uint32"
+   },
+   {
+    "name": "household",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "period",
+    "type": "uint64",
+    "indexed": false,
+    "internalType": "uint64"
+   },
+   {
+    "name": "wh",
+    "type": "uint64",
+    "indexed": false,
+    "internalType": "uint64"
+   },
+   {
+    "name": "paid",
+    "type": "uint256",
+    "indexed": false,
+    "internalType": "uint256"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "error",
+  "name": "AlreadyAttested",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "AlreadyClaimed",
+  "inputs": [
+   {
+    "name": "household",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "period",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "AlreadyEnrolled",
+  "inputs": [
+   {
+    "name": "account",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "AlreadyWithdrawn",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "leafIndex",
+    "type": "uint32",
+    "internalType": "uint32"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "BadHeader",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "BadIndex",
+  "inputs": [
+   {
+    "name": "expected",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "got",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "BadLink",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "BadParty",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "BadReadingIndex",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "BadSignature",
+  "inputs": [
+   {
+    "name": "signer",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "BadSignatureLength",
+  "inputs": [
+   {
+    "name": "length",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "BondTooLow",
+  "inputs": [
+   {
+    "name": "bond",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "needed",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "NoFraud",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "NotInBatch",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "NotOperator",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "NotQuantumReady",
+  "inputs": [
+   {
+    "name": "account",
+    "type": "address",
+    "internalType": "address"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PeriodNotOver",
+  "inputs": [
+   {
+    "name": "period",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PeriodTaken",
+  "inputs": [
+   {
+    "name": "period",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "heldBy",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PoolTooLow",
+  "inputs": [
+   {
+    "name": "pool",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "needed",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "PqcUnavailable",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "ReadingsMismatch",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "Reentrant",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "TransferFailed",
+  "inputs": []
+ },
+ {
+  "type": "error",
+  "name": "UnknownBatch",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "WindowClosed",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "WindowOpen",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "endsAt",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "WrongStatus",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "status",
+    "type": "uint8",
+    "internalType": "enum ArusSettlement.Status"
+   }
+  ]
+ }
+]

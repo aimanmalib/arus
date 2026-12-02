@@ -1,0 +1,36 @@
+{
+  "mode": "none",
+  "index": "0",
+  "period": "498911",
+  "status": "Finalized",
+  "attested": true,
+  "receiptId": "0xdb55fb2cabfddef27edc229c438eb5e76d06cb2d6997cbc6fee74f8e617b7841",
+  "receiptVerifiedOnChain": true,
+  "submitTx": "0x34f291c9a1aef525fa4a5dad6880fb20279161e7f46dcaba631e2706a436fc82",
+  "watchtower": [
+    {
+      "verdict": "sound",
+      "detail": "3 households, 12 readings, 12 ML-DSA-87 signatures verified",
+      "tx": "0xe7b2741bec77c534f3b4a4ca23c93541cf80926d7350354565b1d699defd4721"
+    }
+  ],
+  "finalizeTx": "0x05822b8ad4973c83beeb9c782e9062fdc9b43418c89e0c9861f27d056ece09e2",
+  "withdrawals": [
+    {
+      "household": "0x7357D97168a1cdEC488D0f496D085b37BdC96e39",
+      "wh": "26",
+      "tx": "0x04fbf755a30a5051fb2597a10c6a1cdba097c2f9c99fc80265a86d4bc43e2474"
+    },
+    {
+      "household": "0x305fA310B511Ca87e785D7fE3B1Db9041112eF3d",
+      "wh": "34",
+      "tx": "0xf883c7590a9398d908f243382806acfe5ca73b8a13fac849af9ff14312f4fa51"
+    },
+    {
+      "household": "0x7F136f43f96e4eD2768A3a6138f87b1c887e935B",
+      "wh": "10",
+      "tx": "0x819bfe143a6aa125c39c60de2bd620a16135a720b2a8072cc4e559c95d7691cd"
+    }
+  ],
+  "seconds": 165
+}

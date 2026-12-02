@@ -1,0 +1,18 @@
+{
+  "mode": "inflate",
+  "index": "1",
+  "period": "498912",
+  "status": "Rejected",
+  "attested": false,
+  "receiptId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "receiptVerifiedOnChain": false,
+  "submitTx": "0x313733208e84876df269a80ffd5662b1a1a0d53cd15dd625d82d8b059209dc87",
+  "watchtower": [
+    {
+      "verdict": "fraud",
+      "detail": "readings add up to 597 Wh but the leaf claims 3097 Wh",
+      "tx": "0x81e5ba47f0675fb7d62cc0c7c1adf63f9c1f749eb997786b64fdb2db259b69f0"
+    }
+  ],
+  "seconds": 19
+}

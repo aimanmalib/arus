@@ -1,0 +1,18 @@
+{
+  "mode": "forge",
+  "index": "2",
+  "period": "498912",
+  "status": "Rejected",
+  "attested": false,
+  "receiptId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "receiptVerifiedOnChain": false,
+  "submitTx": "0x3efe2f17762795e7224abe612f8d158fc7e233383a0c15ed80295ddf23eb3a0a",
+  "watchtower": [
+    {
+      "verdict": "fraud",
+      "detail": "reading 2 (366 Wh) does not carry the meter's ML-DSA-87 signature",
+      "tx": "0x004aa5dd55ee6b0372de5396d5cefeb1e0002ffb6abf2d27181734b2159734ca"
+    }
+  ],
+  "seconds": 15
+}
