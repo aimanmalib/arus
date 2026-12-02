@@ -180,9 +180,10 @@ sequencer, then `pnpm exec tsx scripts/register.ts`, `pnpm exec tsx scripts/depl
   holds exactly the bond, the pool and the open challenge bonds; paid QOR is credited Wh times the tariff; a rejected
   batch never pays; a leaf nobody can show never settles once challenged. A stand-in for the two precompiles lets the
   tests run off chain; the real ones run on the testnet (`evidence/`).
-- Vitest: 16 tests in `test/`, with real ML-DSA-87 keys and real ML-KEM-1024 sealing: an outsider and the other
+- Vitest: 20 tests in `test/`, with real ML-DSA-87 keys and real ML-KEM-1024 sealing: an outsider and the other
   households cannot open an envelope; the watchtower finds an honest batch sound, catches every kind of lie, and
-  judges readings revealed on chain; every transaction hash in this README is in `evidence/`.
+  judges readings revealed on chain; every transaction hash in this README is in `evidence/`; the QoreScan CBOM finds
+  ML-DSA-87 at both precompiles and every account's keys.
 - `pnpm verify` against the testnet, and Playwright in Chromium and WebKit (iPhone 13) against the live page.
 
 ## Limits
