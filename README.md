@@ -79,7 +79,7 @@ after the challenge window: finalize ──▶ SettlementReceipt ──▶ withd
 QoreChain features used: the `pqcVerify` (0x…0a01) and `pqcKeyStatus` (0x…0a02) precompiles; the x/pqc ML-DSA-87 key
 registry with proof of possession; the x/pqc ML-KEM-1024 KEM registry; EVM authorisation windows (`MsgOpenEVMWindow`,
 hybrid-signed, scoped to the settlement contract); hybrid native-lane transactions. Kits in `package.json`:
-`@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoreseal`, `@qorechain/qoresign`.
+`@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoreseal`.
 
 ## On the testnet
 
@@ -170,13 +170,14 @@ fest entries and is credited below.
 
 ## Credits
 
-- QoreChain kits: `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoreseal`, `@qorechain/qoresign` (Apache-2.0). The
+- QoreChain kits: `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoreseal` (Apache-2.0). The
   native-lane and EVM window helpers follow `workshop-3/02-cross-vm` in
   [qorechain/build-before-qday](https://github.com/qorechain/build-before-qday) (Apache-2.0).
 - Our earlier fest entries, all Apache-2.0: the precompile key-status decoding and the test stand-in come from
   [aimanmalib/ikrar](https://github.com/aimanmalib/ikrar) (after [aimanmalib/sisir](https://github.com/aimanmalib/sisir));
   the account and window scripts follow [aimanmalib/tirai](https://github.com/aimanmalib/tirai).
-- Libraries: viem, @noble/post-quantum, @noble/hashes, @scure/bip39, @scure/base, cosmjs, forge-std, Vitest, Playwright.
+- Libraries: viem, @scure/bip39, @scure/base, cosmjs, forge-std, Vitest, Playwright. The QoreChain kits use
+  @noble/post-quantum for ML-DSA-87 and ML-KEM-1024.
 - Font: Archivo by Omnibus-Type, SIL Open Font License 1.1, through Fontsource.
 - Smart meter privacy research: Molina-Markham, Shenoy, Fu, Cecchet and Irwin, BuildSys '10.
 

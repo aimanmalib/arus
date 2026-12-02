@@ -23,7 +23,7 @@ Category: **Protocol Builders**. Team: aimanmalib + Hana (2 students).
 
 - Works as described (25): live page `arus.sasateguh.com` without a wallet; every claim links a diana transaction.
 - QoreChain tech (25): pqcVerify + pqcKeyStatus precompiles, x/pqc key registry (ML-DSA-87) and KEM registry (ML-KEM-1024),
-  scoped EVM windows for the sequencer and the watchtower, `@qorechain/sdk`, `@qorechain/qoreseal`, `@qorechain/qoresign`,
+  scoped EVM windows for the sequencer and the watchtower, `@qorechain/sdk`, `@qorechain/qoreseal`,
   `@qorechain/evm`. Batch header fields mirror x/rdk `MsgSubmitBatch` (state root, previous header, data hash, counts).
 - Post-quantum (20): no classical signature can submit a batch, attest, or move a withdrawal; replay bound to chain id +
   contract + batch index; fraud proof re-runs ML-DSA-87 verification on chain.

@@ -166,30 +166,15 @@ importers:
 
   .:
     dependencies:
-      '@cosmjs/amino':
-        specifier: 0.39.0
-        version: 0.39.0
-      '@cosmjs/proto-signing':
-        specifier: 0.39.0
-        version: 0.39.0
       '@cosmjs/stargate':
         specifier: 0.39.0
         version: 0.39.0
-      '@noble/hashes':
-        specifier: 2.4.0
-        version: 2.4.0
-      '@noble/post-quantum':
-        specifier: 0.7.1
-        version: 0.7.1
       '@qorechain/evm':
         specifier: 0.14.0
         version: 0.14.0(viem@2.57.20(typescript@7.0.2))
       '@qorechain/qoreseal':
         specifier: 0.1.0
         version: 0.1.0
-      '@qorechain/qoresign':
-        specifier: 0.2.0
-        version: 0.2.0
       '@qorechain/sdk':
         specifier: 0.14.0
         version: 0.14.0(viem@2.57.20(typescript@7.0.2))
@@ -199,9 +184,6 @@ importers:
       '@scure/bip39':
         specifier: 2.4.0
         version: 2.4.0
-      cosmjs-types:
-        specifier: 0.11.0
-        version: 0.11.0
       tsx:
         specifier: 4.23.15
         version: 4.23.15
@@ -529,10 +511,6 @@ packages:
 
   '@qorechain/qoresign@0.1.0':
     resolution: {integrity: sha512-PF4x20G3l1+Qym762WOuoGv/0jN+BMeqIPWwZIGlxF0OMulOIVX2s7yzBaTjrAJUilqUwJKUNtDvLnPEPJFD8g==}
-    engines: {node: '>=20'}
-
-  '@qorechain/qoresign@0.2.0':
-    resolution: {integrity: sha512-bOhFn/Xb5SQbDrOccYa0sKsh7Ds07qyeUd3JrqjqqRyx8sUOgu8HeOYV2tWR+7hVeHKhWaTY6oGEnEax+JeVcQ==}
     engines: {node: '>=20'}
 
   '@qorechain/sdk@0.14.0':
@@ -1562,15 +1540,6 @@ snapshots:
       '@scure/bip39': 2.4.0
 
   '@qorechain/qoresign@0.1.0':
-    dependencies:
-      '@noble/curves': 2.4.0
-      '@noble/hashes': 2.4.0
-      '@qorechain/pqc': 0.2.3
-      '@scure/base': 2.4.0
-      '@scure/bip32': 2.4.0
-      '@scure/bip39': 2.4.0
-
-  '@qorechain/qoresign@0.2.0':
     dependencies:
       '@noble/curves': 2.4.0
       '@noble/hashes': 2.4.0
