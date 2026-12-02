@@ -145,7 +145,8 @@ decided.
 
 ## Built during the fest
 
-Every commit in this repository was made on 2 December 2026 (UTC), during the fest. Some code is reused from our other
+Every commit in this repository was made on 2 December 2026 (UTC), during Build Before Q-Day, the QoreChain developer
+fest. Some code is reused from our other
 fest entries and is credited below.
 
 ## Credits
