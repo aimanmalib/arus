@@ -121,8 +121,9 @@ argument (`periodSeconds`).
 ## Found by an independent review (2 December 2026, contract v2)
 
 A separate review session read `ArusSettlement.sol` with fresh eyes and confirmed each finding below with a throwaway
-Foundry test. They are open in the deployed v2 contract; the fixes are designed, partly written (kept in a git stash,
-not deployed: the live contract path was frozen while the native mirror was built).
+Foundry test. They are open in the deployed v2 contract. The fixes are designed and written for the contract on the
+branch `v3-review-fixes` (tests not yet updated, not deployed: the live contract path was frozen while the native mirror
+was built).
 
 | Finding | Severity | Fix |
 |---|---|---|
