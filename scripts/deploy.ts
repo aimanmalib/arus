@@ -26,9 +26,9 @@ const args = [
 
 const art = artifact("ArusSettlement");
 const log: Record<string, string> = {};
-log.deployWindow = await openWindow(seq, { blocks: 200, maxTxs: 1, targets: [], gasPerTx: 4_000_000n });
+log.deployWindow = await openWindow(seq, { blocks: 200, maxTxs: 1, targets: [], gasPerTx: 6_000_000n });
 console.log(`unscoped window for the deploy: ${log.deployWindow}`);
-const hash = await walletOf(seq).deployContract({ abi: art.abi, bytecode: art.bytecode, args, gas: 4_000_000n, maxFeePerGas: await feeCap() });
+const hash = await walletOf(seq).deployContract({ abi: art.abi, bytecode: art.bytecode, args, gas: 6_000_000n, maxFeePerGas: await feeCap() });
 const rc = await publicClient.waitForTransactionReceipt({ hash, timeout: 120_000 });
 if (rc.status !== "success" || !rc.contractAddress) throw new Error(`deploy failed: ${hash}`);
 const address = rc.contractAddress as Hex;
