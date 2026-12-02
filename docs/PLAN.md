@@ -15,8 +15,8 @@ Category: **Protocol Builders**. Team: aimanmalib + Hana (2 students).
 | ML-DSA-signed batches | `ArusSettlement.submitBatch`: header signed by the sequencer's registered ML-DSA-87 key, checked with `pqcKeyStatus` + `pqcVerify` precompiles |
 | withdrawal | `withdraw`: Merkle proof of a household leaf against a finalized batch root; credits Wh and pays the feed-in credit from the pool; once per leaf |
 | verified settlement receipt | `finalize` emits `SettlementReceipt` (receipt id over header hash, roots, times); `receiptOf` reads it; `pnpm verify` rebuilds it from the sealed data and the chain |
-| watchtower | separate process: opens every envelope it is a recipient of, re-verifies meter signatures, recomputes roots, attests (ML-DSA-87 signed, checked on chain) or proves fraud (`proveBadTotal`, `proveBadSignature`) inside the challenge window |
-| ML-KEM data protection | each household's readings sealed with `@qorechain/qoreseal` (ML-KEM-1024 + X25519) to keys read from the chain's KEM registry; the contract and the public DA hold ciphertext + hashes only |
+| watchtower | separate process: opens every envelope it is a recipient of, re-verifies meter signatures, recomputes roots, attests (ML-DSA-87 signed, checked on chain), proves fraud (`proveBadTotal`, `proveBadSignature`) inside the challenge window, or challenges a leaf whose data is missing (`challengeLeaf`; v2) |
+| ML-KEM data protection | each household's readings sealed with `@qorechain/qoreseal` (ML-KEM-1024-only mode) to keys read from the chain's KEM registry; the contract and the public DA hold ciphertext + hashes only |
 | threat model | `docs/threat-model.md` |
 
 ## Rubric → evidence
@@ -38,11 +38,11 @@ Category: **Protocol Builders**. Team: aimanmalib + Hana (2 students).
    parameters are constructor arguments recorded in `config/chain.json`.
 4. Small modules (contract, sequencer, watchtower, verifier, server), decisions in this file, rollback = previous image.
 
-## Scope cuts, in order, if time runs short
+## Scope cuts, in order, if time runs short (none was needed)
 
-1. DA availability challenge (force-publish) → threat model only.
-2. Continuous loop → on-demand "run one hour" button.
-3. Second fraud proof type → keep `proveBadTotal` only.
+1. Data-availability challenge → threat model only. Built after all: contract v2, leaf challenges.
+2. Continuous loop → on-demand "run one hour" button. Both exist: the button, and an honest hour every 45 minutes.
+3. Second fraud proof type → keep `proveBadTotal` only. Both exist.
 Never cut: signed batches, receipt, withdrawal, watchtower catch, ML-KEM sealing, threat model.
 
 ## Not used, and why
