@@ -2,7 +2,7 @@
 // Each household's readings (with the meters' ML-DSA-87 signatures) are sealed with ML-KEM-1024 to that household and
 // the watchtower, so the public data holds ciphertext and hashes only. The leaf commits the household, its meter, the
 // Wh, a hash of the readings and a hash of the envelope; the header commits the Merkle root of the leaves.
-import { open, seal, type SealKeyPair, type SealRecipient } from "@qorechain/qoreseal";
+import { generateSealKeys, open, recipientOf, seal, type SealKeyPair, type SealRecipient } from "@qorechain/qoreseal";
 import { bytesToHex, hexToBytes, keccak256, toBytes, type Address, type Hex } from "viem";
 import {
   leafHash,
@@ -58,7 +58,12 @@ export type Tamper =
   /** Add Wh to one household's leaf that no reading backs (provable with proveBadTotal). */
   | { kind: "inflate"; house: number; extraWh: number }
   /** Change one reading's Wh and keep the meter's old signature (provable with proveBadSignature). */
-  | { kind: "forge"; house: number; reading: number; factor: number };
+  | { kind: "forge"; house: number; reading: number; factor: number }
+  /** Commit a readings hash for one house that its readings do not have: data nobody can show (challengeLeaf). */
+  | { kind: "hide"; house: number; extraWh: number }
+  /** Seal one house's honest readings to a key nobody holds: the data is unreadable, but the sequencer can still show
+   * the readings on chain when challenged. */
+  | { kind: "withhold"; house: number };
 
 export interface BuiltBatch {
   header: Header;
@@ -97,9 +102,14 @@ export function buildBatch(o: {
       r.wh = Math.max(r.wh + 1, Math.round(r.wh * tamper.factor));
     }
     const hashes = readings.map((r) => readingHash(o.ctx, h.meter, r.slot, r.wh, keccak256(r.sig)));
-    const rh = readingsHash(hashes);
+    let rh = readingsHash(hashes);
     let wh = readings.reduce((s, r) => s + BigInt(r.wh), 0n);
     if (tamper.kind === "inflate" && tamper.house === i) wh += BigInt(tamper.extraWh);
+    if (tamper.kind === "hide" && tamper.house === i) {
+      // The lie: more Wh, under a readings hash that no set of signed readings produces.
+      wh += BigInt(tamper.extraWh);
+      rh = keccak256(toBytes(`no readings behind this leaf ${o.index} ${i}`));
+    }
     const body: Sealed = {
       format: "arus-household/1",
       index: o.index.toString(),
@@ -111,10 +121,11 @@ export function buildBatch(o: {
       readingsHash: rh,
       readings: readings.map((r) => ({ slot: r.slot.toString(), wh: r.wh, sig: r.sig })),
     };
+    const nobody = tamper.kind === "withhold" && tamper.house === i;
     const envelope = seal({
       chainId: CHAIN_NAME,
       purpose: purposeOf(o.ctx, o.index),
-      recipients: [h.recipient, o.watchtower],
+      recipients: nobody ? [recipientOf(generateSealKeys())] : [h.recipient, o.watchtower],
       plaintext: enc.encode(JSON.stringify(body)),
       mode: "mlkem",
     });

@@ -102,5 +102,18 @@
   "why.count": "Daun Rumah {house} mengira bilangan bacaan yang berbeza",
   "why.slot": "Bacaan {j} Rumah {house} terletak di luar jam itu",
   "why.repeat": "Bacaan {j} Rumah {house} mengulang slot 15 minit",
-  "hero.film": "Tonton filem 90 saat"
+  "hero.film": "Tonton filem 90 saat",
+  "act.hide": "Sembunyikan bacaan sebuah rumah",
+  "batch.lie.hide": "sequencer mengikat bacaan yang tidak dapat ditunjukkannya",
+  "batch.lie.withhold": "sequencer menyegel bacaan sebuah rumah kepada tiada sesiapa",
+  "step.challenge": "Watchtower meminta bacaan Rumah {n} di rantai, dengan bon {bond} QOR",
+  "why.challenge.match": "Bacaan dalam sampul Rumah {n} tidak sepadan dengan daunnya",
+  "why.challenge.open": "Tiada sesiapa boleh membuka sampul Rumah {n}",
+  "step.answered": "Sequencer mendedahkan bacaan dan tandatangan Rumah {n} di rantai, dan mengambil bon",
+  "step.answer.wait": "Sequencer ada {s} s untuk menunjukkan bacaan",
+  "step.unanswered": "Tiada jawapan dalam {s} s: ditolak. Watchtower mendapat semula bonnya dan {slash} QOR daripada bon sequencer.",
+  "fraud.Unanswered": "cabaran tidak berjawab",
+  "why.revealed": "{sigs} bacaan Rumah {house}, didedahkan di rantai, disemak",
+  "why.unanswered": "tiada jawapan daripada sequencer",
+  "da.unreadable": "Rumah {n} tidak dapat membuka sampul ini: sequencer menyegelnya kepada tiada sesiapa. Bacaannya didedahkan di rantai sebagai ganti."
 }

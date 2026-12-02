@@ -102,5 +102,18 @@
   "why.count": "House {house}'s leaf counts a different number of readings",
   "why.slot": "House {house}'s reading {j} falls outside the hour",
   "why.repeat": "House {house}'s reading {j} repeats a 15-minute slot",
-  "hero.film": "Watch the 90-second film"
+  "hero.film": "Watch the 90-second film",
+  "act.hide": "Hide one house's readings",
+  "batch.lie.hide": "the sequencer committed readings it cannot show",
+  "batch.lie.withhold": "the sequencer sealed one house's readings to nobody",
+  "step.challenge": "Watchtower asked for House {n}'s readings on chain, with a {bond} QOR bond",
+  "why.challenge.match": "House {n}'s readings in its envelope do not match its leaf",
+  "why.challenge.open": "Nobody can open House {n}'s envelope",
+  "step.answered": "The sequencer revealed House {n}'s readings and signatures on chain, and took the bond",
+  "step.answer.wait": "The sequencer has {s} s to show the readings",
+  "step.unanswered": "No answer within {s} s: rejected. The watchtower got its bond back and {slash} QOR from the sequencer's bond.",
+  "fraud.Unanswered": "unanswered challenge",
+  "why.revealed": "House {house}'s {sigs} readings, revealed on chain, checked",
+  "why.unanswered": "no answer from the sequencer",
+  "da.unreadable": "House {n} cannot open this envelope: the sequencer sealed it to nobody. Its readings were revealed on chain instead."
 }

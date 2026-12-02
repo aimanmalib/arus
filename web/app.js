@@ -127,7 +127,7 @@ function renderBatches() {
     .slice(0, 8)
     .map((b) => {
       const from = hourOf(b.period);
-      const lie = b.tamper === "inflate" || b.tamper === "forge" ? `<span class="b-lie">${esc(t(`batch.lie.${b.tamper}`))}</span>` : "";
+      const lie = b.tamper && b.tamper !== "none" ? `<span class="b-lie">${esc(t(`batch.lie.${b.tamper}`))}</span>` : "";
       const steps = [];
       steps.push(
         step(
@@ -140,7 +140,15 @@ function renderBatches() {
       if (!w) steps.push(step("wait", esc(t("step.tower.wait"))));
       else if (w.verdict === "sound") steps.push(step("ok", `${esc(t("step.tower.sound", { detail }))}${txLink(w.tx)}`));
       else if (w.verdict === "fraud") steps.push(step("bad", `${esc(t("step.tower.fraud", { detail }))}${txLink(w.tx)}`));
-      else steps.push(step("wait", esc(t("step.tower.alarm", { detail: w.detail }))));
+      else if (w.verdict === "alarm") steps.push(step("wait", esc(t("step.tower.alarm", { detail: w.detail }))));
+      const c = b.challenge;
+      if (c) {
+        const n = c.leafIndex + 1;
+        steps.splice(1, w && w.verdict !== "challenge" && w.verdict !== "alarm" ? 0 : 1);
+        steps.splice(1, 0, step("bad", `${esc(t("step.challenge", { n, bond: state.contract.challengeBondQor }))}${txLink(c.tx)}<div class="sub">${esc(t(`why.challenge.${/open/.test(c.detail) ? "open" : "match"}`, { n }))}</div>`));
+        if (c.answerTx) steps.splice(2, 0, step("ok", `${esc(t("step.answered", { n }))}${txLink(c.answerTx)}`));
+        else if (c.open) steps.splice(2, 0, step("wait", `<span data-countdown2="${c.deadline}">${esc(t("step.answer.wait", { s: Math.max(0, c.deadline - now()) }))}</span>`));
+      }
       if (b.status === "Pending") {
         const left = Math.max(0, b.challengeEnds - now());
         steps.push(step("wait", `<span data-countdown="${b.challengeEnds}">${esc(t("step.window.open", { s: left }))}</span>`));
@@ -157,7 +165,8 @@ function renderBatches() {
           steps.push(step("ok", `${esc(t("step.withdrawals"))}<div class="txs sub">${ws}</div>`));
         } else steps.push(step("wait", esc(t("step.withdrawals.none"))));
       } else if (b.status === "Rejected") {
-        steps.push(step("bad", esc(t("step.rejected", { kind: t(`fraud.${b.fraud}`), slash: state.contract.slashQor }))));
+        if (b.fraud === "Unanswered") steps.push(step("bad", `${esc(t("step.unanswered", { s: state.contract.responseSeconds, slash: state.contract.slashQor }))}${txLink(w?.tx)}`));
+        else steps.push(step("bad", esc(t("step.rejected", { kind: t(`fraud.${b.fraud}`), slash: state.contract.slashQor }))));
       }
       return `<li class="batch ${b.status}">
         <div class="b-head"><h3>${esc(t("batch.label", { i: b.index }))}</h3>
@@ -198,7 +207,8 @@ async function renderDa() {
     </div>
     <div class="pane own">
       <h3>${esc(t("da.house", { n: k + 1 }))}</h3>
-      ${v ? `<ul class="readings">${v.readings
+      ${v && v.unreadable ? `<p>${esc(t("da.unreadable", { n: k + 1 }))}</p>` : ""}
+      ${v && !v.unreadable ? `<ul class="readings">${v.readings
         .map((r) => `<li><span>${esc(t("da.reading", { time: localTime(r.slot), wh: fmt(r.wh) }))}</span><span class="${r.verified ? "ok" : "no"}">${esc(r.verified ? t("da.verified") : t("da.unverified"))}</span></li>`)
         .join("")}</ul>` : ""}
     </div>`;
@@ -280,6 +290,7 @@ document.addEventListener("click", async (e) => {
 
 setInterval(() => {
   for (const el of document.querySelectorAll("[data-countdown]")) el.textContent = t("step.window.open", { s: Math.max(0, Number(el.dataset.countdown) - now()) });
+  for (const el of document.querySelectorAll("[data-countdown2]")) el.textContent = t("step.answer.wait", { s: Math.max(0, Number(el.dataset.countdown2) - now()) });
   renderRun();
 }, 1000);
 setInterval(poll, 4000);

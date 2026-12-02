@@ -22,7 +22,7 @@ export const WINDOW_SECONDS = Number(ARUS.contract.challengeWindowSeconds);
 export { NET };
 
 export const STATUS = ["None", "Pending", "Finalized", "Rejected"] as const;
-export const FRAUD = ["None", "BadTotal", "BadSignature"] as const;
+export const FRAUD = ["None", "BadTotal", "BadSignature", "Unanswered"] as const;
 
 export interface BatchView {
   headerHash: Hex;
@@ -34,6 +34,7 @@ export interface BatchView {
   readingCount: number;
   submittedAt: bigint;
   finalizedAt: bigint;
+  windowEnd: bigint;
   status: number;
   attested: boolean;
   fraud: number;

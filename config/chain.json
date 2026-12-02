@@ -4,26 +4,56 @@
     "evmChainId": 9800
   },
   "settlement": {
-    "address": "0xbcf7c50dd15f05bd19e1c3a02365562eeedb5ee3",
-    "deployTx": "0x68290b837bcfdc4da8376ab1fbe96348db90ddf1890f53ce1d61b22ec549a0a2",
-    "deployBlock": 11147931,
+    "address": "0xb3e997ceb3d1317c4d12dbebb1927166b685607e",
+    "deployTx": "0x5232278c1491de1974d223ef3c2deaa2346f4497f0f94c27ec5f3b3156947337",
+    "deployBlock": 11150808,
     "args": [
       "0xb471C97f52a250b84Cf7ca4662717679F3a31680",
       "0x6D6aC32a8A6F8Dd666C4B285f414806EB9Da2311",
       "120",
       "3600",
       "1000000000000",
-      "200000000000000000"
-    ]
+      "200000000000000000",
+      "50000000000000000",
+      "60"
+    ],
+    "version": 2
   },
   "setup": {
-    "deployWindow": "5663A8CF66CD40FD850FC74D9723719B4C97ED73454BFC2FE2799745DCC2163C",
-    "deploy": "0x68290b837bcfdc4da8376ab1fbe96348db90ddf1890f53ce1d61b22ec549a0a2",
-    "setupWindow": "88111AF9D7DDD3457CAFDEB86BD47E64580EA59F0029D0BCF2DE8E8E20628AF7",
-    "enrol_house1": "0x9eb05ab62eedf23545a9ea6c6f4d86bdacc731d4124f5b80ae90a864336f6daf",
-    "enrol_house2": "0x67ea2b87ea1cb1c64d3580fe49b98d73e27387ba5f9f9ccd4951a122089af553",
-    "enrol_house3": "0x33657adc55dd1a6feb2f371569c9b6ad94232cae7be5cc880e991ca02d667115",
-    "bond": "0xee1558ca5b3781d0cc6e79c24c9088f1b82846990fd0626e85e32ad25bc2e324",
-    "pool": "0xacbb3c0f9508496cd22bf5992d486b7f8031b95c675cc688e26a8c53428d8055"
-  }
+    "deployWindow": "B0C26C3B214C5C0BDCF84A4B05C9A779B7F741E504C611816C7AFABE44A12266",
+    "deploy": "0x5232278c1491de1974d223ef3c2deaa2346f4497f0f94c27ec5f3b3156947337",
+    "setupWindow": "FE94212D5AA5F8137881BC64085FC2E8C4372B7CDFE4A56687CB3273EBF07824",
+    "enrol_house1": "0x54c5ffa338af3a249a094826838e3db0ae7f330ce5bfb4da23826056a65ec152",
+    "enrol_house2": "0xef5cd5c11e01cfba73336b7b87027fb7967ad182aeeb3343629bcaba5acc2434",
+    "enrol_house3": "0x621f9a158efd0cd0c9f3651716f732f5063b304edd48a6ea39a55056b2109eda",
+    "bond": "0xaf38aebb0d61b19a7db2ad81aaacc5f2c377d8d303442931cd5a20a0bbe28fe2",
+    "pool": "0xa95f980edf9e599e0e8173a5096fde4922192d476d48fcb0e60b5d75f0fdcdf2"
+  },
+  "previous": [
+    {
+      "settlement": {
+        "address": "0xbcf7c50dd15f05bd19e1c3a02365562eeedb5ee3",
+        "deployTx": "0x68290b837bcfdc4da8376ab1fbe96348db90ddf1890f53ce1d61b22ec549a0a2",
+        "deployBlock": 11147931,
+        "args": [
+          "0xb471C97f52a250b84Cf7ca4662717679F3a31680",
+          "0x6D6aC32a8A6F8Dd666C4B285f414806EB9Da2311",
+          "120",
+          "3600",
+          "1000000000000",
+          "200000000000000000"
+        ]
+      },
+      "setup": {
+        "deployWindow": "5663A8CF66CD40FD850FC74D9723719B4C97ED73454BFC2FE2799745DCC2163C",
+        "deploy": "0x68290b837bcfdc4da8376ab1fbe96348db90ddf1890f53ce1d61b22ec549a0a2",
+        "setupWindow": "88111AF9D7DDD3457CAFDEB86BD47E64580EA59F0029D0BCF2DE8E8E20628AF7",
+        "enrol_house1": "0x9eb05ab62eedf23545a9ea6c6f4d86bdacc731d4124f5b80ae90a864336f6daf",
+        "enrol_house2": "0x67ea2b87ea1cb1c64d3580fe49b98d73e27387ba5f9f9ccd4951a122089af553",
+        "enrol_house3": "0x33657adc55dd1a6feb2f371569c9b6ad94232cae7be5cc880e991ca02d667115",
+        "bond": "0xee1558ca5b3781d0cc6e79c24c9088f1b82846990fd0626e85e32ad25bc2e324",
+        "pool": "0xacbb3c0f9508496cd22bf5992d486b7f8031b95c675cc688e26a8c53428d8055"
+      }
+    }
+  ]
 }

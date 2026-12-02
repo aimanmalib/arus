@@ -4,7 +4,7 @@ import { generatePqcKeypair, pqcSign } from "@qorechain/sdk";
 import { generateSealKeys, recipientOf } from "@qorechain/qoreseal";
 import { bytesToHex, getAddress, hexToBytes, keccak256, type Address, type Hex } from "viem";
 import { buildBatch, openLeaf, parseBlob, type Reading, type Tamper } from "../src/core/batch.js";
-import { checkBatch } from "../src/core/check.js";
+import { checkBatch, checkRevealed } from "../src/core/check.js";
 import { leafHash, readingMessage, type Ctx } from "../src/core/messages.js";
 import { pathOf, rootOf, verifyPath } from "../src/core/merkle.js";
 
@@ -101,9 +101,38 @@ describe("batch", () => {
   });
 
   it("raises an alarm (no attestation) for missing or altered data", async () => {
-    expect(await check(honest, null)).toEqual({ kind: "alarm", why: "published data not available" });
+    expect(await check(honest, null)).toEqual({ kind: "alarm", why: "published data not available", leafIndex: 0 });
     const altered = new Uint8Array(honest.blob);
     altered[altered.length - 3] ^= 1;
     expect((await check(honest, altered)).kind).toBe("alarm");
+  });
+
+  it("challenges a leaf whose readings do not match it (hide), and one nobody can open (withhold)", async () => {
+    const hidden = await check(build({ kind: "hide", house: 2, extraWh: 1800 }));
+    expect(hidden).toEqual({ kind: "alarm", why: "leaf 2: readings do not match the leaf", leafIndex: 2 });
+    const withheld = await check(build({ kind: "withhold", house: 1 }));
+    expect(withheld).toEqual({ kind: "alarm", why: "leaf 1: the watchtower cannot open the envelope", leafIndex: 1 });
+  });
+
+  it("judges readings revealed on chain: honest ones pass, a changed one fails its signature", async () => {
+    const b = build({ kind: "withhold", house: 1 });
+    const leaf = b.leaves[1];
+    const rs = readings(1);
+    const revealed = { slots: rs.map((r) => r.slot), whs: rs.map((r) => r.wh), sigHashes: rs.map((r) => keccak256(r.sig)) };
+    const common = {
+      ctx,
+      period: PERIOD,
+      periodSeconds: 3600,
+      leaf,
+      path: pathOf(b.leafHashes, 1),
+      meterKey: async (m: Address) => meters[meterAddr.indexOf(m)]?.publicKey ?? null,
+      enrolledMeter: async (h: Address) => meterAddr[houseAddr.indexOf(h)],
+    };
+    expect(await checkRevealed({ ...common, readings: revealed, signatures: rs.map((r) => r.sig) })).toBeNull();
+    const forged = { ...revealed, whs: [...revealed.whs] };
+    forged.whs[3] += 1000;
+    const bad = await checkRevealed({ ...common, leaf: { ...leaf, wh: leaf.wh + 1000n }, readings: forged, signatures: rs.map((r) => r.sig) });
+    expect(bad?.kind).toBe("BadSignature");
+    expect(bad?.k).toBe(3);
   });
 });

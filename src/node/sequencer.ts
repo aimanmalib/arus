@@ -7,14 +7,16 @@ import { pqcSign, type UnifiedAccount } from "@qorechain/sdk";
 import { resolveRecipient } from "@qorechain/qoreseal/network";
 import { bytesToHex, getAddress, hexToBytes, keccak256, type Address, type Hex } from "viem";
 import { buildBatch, leafFromSealed, openLeaf, parseBlob, CHAIN_NAME, type Reading, type Tamper } from "../core/batch.js";
-import { headerMessage, readingMessage } from "../core/messages.js";
+import { headerMessage, readingHash, readingMessage, readingsHash } from "../core/messages.js";
 import { pathOf } from "../core/merkle.js";
 import { exportedWh, replayPeriod, slotsOf } from "../core/solar.js";
 import { sealKeysOf, unifiedAccount } from "../../scripts/lib-accounts.js";
-import { ARUS, batchOf, call, ctx, ensureWindow, NET, PERIOD_SECONDS, read, WINDOW_SECONDS } from "./chain.js";
+import { ARUS, batchOf, call, ctx, ensureWindow, NET, PERIOD_SECONDS, read } from "./chain.js";
 
 export const DATA_DIR = process.env.ARUS_DATA ?? new URL("../../state/data", import.meta.url).pathname;
 mkdirSync(join(DATA_DIR, "da"), { recursive: true });
+// The sequencer's own copy of each batch in the clear (leaves, readings, signatures), to answer challenges. Never served.
+mkdirSync(join(DATA_DIR, "plain"), { recursive: true, mode: 0o700 });
 const JOURNAL = join(DATA_DIR, "sequencer.json");
 
 export interface JournalEntry {
@@ -26,6 +28,8 @@ export interface JournalEntry {
   submittedAt: string;
   finalizeTx?: Hex;
   withdrawals?: { household: Address; wh: string; tx: Hex }[];
+  /** A leaf challenge on this batch: answered (tx) or not answerable (the batch committed readings it cannot show). */
+  challenge?: { leafIndex: number; answerTx?: Hex; unanswerable?: boolean };
   note?: string;
 }
 
@@ -94,6 +98,11 @@ export async function runHour(a: Actors, tamper: Tamper = { kind: "none" }): Pro
   const built = buildBatch({ ctx, index, prevHeaderHash: prev, period, houses, watchtower: await recipient(a.watchtowerAddress), tamper });
   // Publish the data before the header refers to it.
   writeFileSync(join(DATA_DIR, "da", `${built.header.dataHash}.json`), built.blob);
+  writeFileSync(
+    join(DATA_DIR, "plain", `${index}.json`),
+    JSON.stringify({ leaves: built.leaves, leafHashes: built.leafHashes, sealed: built.sealed }, (_k, v) => (typeof v === "bigint" ? v.toString() : v)),
+    { mode: 0o600 },
+  );
   const sig = bytesToHex(pqcSign(a.sequencer.pqc.secretKey, hexToBytes(headerMessage(ctx, built.header))));
   await ensureWindow(a.sequencer, 8, 1_500_000n);
   // Keep at least two slashes in the bond, so a lie is always worth proving.
@@ -122,7 +131,14 @@ export async function settleDue(a: Actors): Promise<string[]> {
   for (const e of j) {
     const index = BigInt(e.index);
     const b = await batchOf(index);
-    if (b.status === 1 && now >= b.submittedAt + BigInt(WINDOW_SECONDS) + 5n) {
+    const [, leafIndex, deadline, open] = b.status === 1 ? await read<[Address, number, bigint, boolean]>("challengeOf", [index]) : [null, 0, 0n, false];
+    if (open && now <= deadline && !e.challenge) {
+      e.challenge = await answer(a, index, leafIndex);
+      done.push(`challenge on ${index}: ${e.challenge.answerTx ? "answered" : "cannot answer"}`);
+      saveJournal(j);
+      continue;
+    }
+    if (b.status === 1 && !open && now >= b.windowEnd + 5n) {
       await ensureWindow(a.sequencer, 6, 400_000n);
       e.finalizeTx = (await call(a.sequencer, "finalize", [index], 400_000n)).hash;
       done.push(`finalized ${index}`);
@@ -130,12 +146,34 @@ export async function settleDue(a: Actors): Promise<string[]> {
     }
     const after = b.status === 2 ? b : await batchOf(index);
     if (after.status === 2 && !e.withdrawals) {
-      e.withdrawals = await withdrawAll(a, index, e.dataHash);
-      done.push(`withdrew ${index}`);
+      try {
+        e.withdrawals = await withdrawAll(a, index, e.dataHash);
+        done.push(`withdrew ${index}`);
+      } catch (err) {
+        done.push(`withdrawals of ${index} stopped: ${(err as Error).message.slice(0, 120)}`);
+      }
       saveJournal(j);
     }
   }
   return done;
+}
+
+/** Reveal the challenged leaf's readings and signatures on chain, if this sequencer has readings that match its leaf. */
+async function answer(a: Actors, index: bigint, leafIndex: number): Promise<NonNullable<JournalEntry["challenge"]>> {
+  const plain = JSON.parse(readFileSync(join(DATA_DIR, "plain", `${index}.json`), "utf8")) as {
+    leaves: { leafIndex: number; household: Address; meter: Address; wh: string; readingCount: number; readingsHash: Hex; envelopeHash: Hex }[];
+    leafHashes: Hex[];
+    sealed: { readings: { slot: string; wh: number; sig: Hex }[] }[];
+  };
+  const l = plain.leaves[leafIndex];
+  const leaf = { ...l, wh: BigInt(l.wh) };
+  const rs = plain.sealed[leafIndex].readings;
+  const readings = { slots: rs.map((r) => BigInt(r.slot)), whs: rs.map((r) => r.wh), sigHashes: rs.map((r) => keccak256(r.sig)) };
+  const hashes = readings.slots.map((slot, j) => readingHash(ctx, leaf.meter, slot, readings.whs[j], readings.sigHashes[j]));
+  if (readingsHash(hashes) !== leaf.readingsHash) return { leafIndex, unanswerable: true };
+  await ensureWindow(a.sequencer, 4, 2_500_000n);
+  const { hash } = await call(a.sequencer, "answerChallenge", [index, leaf, pathOf(plain.leafHashes, leafIndex), readings, rs.map((r) => r.sig)], 2_500_000n);
+  return { leafIndex, answerTx: hash };
 }
 
 async function withdrawAll(a: Actors, index: bigint, dataHash: Hex) {
@@ -147,8 +185,17 @@ async function withdrawAll(a: Actors, index: bigint, dataHash: Hex) {
   for (const [i, l] of data.leaves.entries()) {
     const house = a.houses.find((h) => getAddress(h.acc.evm) === getAddress(l.household));
     if (!house) continue;
-    const sealed = openLeaf(ctx, index, l.envelope, sealKeysOf(house.mnemonic));
-    const leaf = leafFromSealed(sealed, l.envelopeHash);
+    // The household rebuilds its leaf from its own envelope. When that envelope cannot be opened (the sequencer sealed
+    // it to nobody) and the leaf was revealed on chain by an answered challenge, the same leaf is public: use the
+    // sequencer's copy of it, which the contract checks against the root anyway.
+    let leaf;
+    try {
+      leaf = leafFromSealed(openLeaf(ctx, index, l.envelope, sealKeysOf(house.mnemonic)), l.envelopeHash);
+    } catch {
+      const plain = JSON.parse(readFileSync(join(DATA_DIR, "plain", `${index}.json`), "utf8"));
+      const p = plain.leaves[i];
+      leaf = { ...p, wh: BigInt(p.wh) };
+    }
     if ((await read<boolean>("withdrawn", [index, leaf.leafIndex])) || leaf.wh === 0n) continue;
     await ensureWindow(a.sequencer, 4, 400_000n);
     const { hash } = await call(a.sequencer, "withdraw", [index, leaf, pathOf(listed, i)], 400_000n);

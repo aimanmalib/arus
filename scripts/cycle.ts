@@ -6,14 +6,22 @@ import { createServer } from "node:http";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readAccounts, sealKeysOf, unifiedAccount } from "./lib-accounts.js";
-import { batchOf, read, WINDOW_SECONDS } from "../src/node/chain.js";
+import { batchOf, read } from "../src/node/chain.js";
 import { DATA_DIR, journal, loadActors, runHour, settleDue } from "../src/node/sequencer.js";
 import { watchOnce } from "../src/node/watchtower.js";
 import type { Tamper } from "../src/core/batch.js";
 
 const mode = (process.argv[2] ?? "none") as Tamper["kind"];
 const tamper: Tamper =
-  mode === "inflate" ? { kind: "inflate", house: 1, extraWh: 2500 } : mode === "forge" ? { kind: "forge", house: 0, reading: 2, factor: 3 } : { kind: "none" };
+  mode === "inflate"
+    ? { kind: "inflate", house: 1, extraWh: 2500 }
+    : mode === "forge"
+      ? { kind: "forge", house: 0, reading: 2, factor: 3 }
+      : mode === "hide"
+        ? { kind: "hide", house: 2, extraWh: 1800 }
+        : mode === "withhold"
+          ? { kind: "withhold", house: 1 }
+          : { kind: "none" };
 
 const server = createServer((req, res) => {
   const m = /^\/da\/(0x[0-9a-f]{64})\.json$/.exec(req.url ?? "");
@@ -35,12 +43,18 @@ console.log(`batch ${entry.index} (period ${entry.period}, ${mode}) submitted: $
 const checks = await watchOnce(tower, sealKeysOf(mnemonics.watchtower));
 for (const c of checks) console.log(`watchtower ${c.index}: ${c.verdict} - ${c.detail} ${c.tx ?? ""}`);
 const index = BigInt(entry.index);
+const keys = sealKeysOf(mnemonics.watchtower);
 let b = await batchOf(index);
-if (b.status === 1) {
-  const wait = Number(b.submittedAt) + WINDOW_SECONDS + 8 - Math.floor(Date.now() / 1000);
-  console.log(`waiting ${wait}s for the challenge window`);
-  await new Promise((r) => setTimeout(r, Math.max(0, wait) * 1000));
-  console.log((await settleDue(actors)).join("\n"));
+// Run both sides until the batch is settled or rejected: the watchtower checks (and challenges), the sequencer answers
+// challenges it can, finalizes after the window and relays withdrawals.
+for (let k = 0; k < 120 && (b.status === 1 || (b.status === 2 && !journal().find((x) => x.index === entry.index)?.withdrawals)); k++) {
+  await new Promise((r) => setTimeout(r, 5000));
+  for (const c of await watchOnce(tower, keys)) {
+    checks.push(c);
+    console.log(`watchtower ${c.index}: ${c.verdict} - ${c.detail} ${c.tx ?? ""}`);
+  }
+  const done = await settleDue(actors);
+  if (done.length) console.log(done.join("\n"));
   b = await batchOf(index);
 }
 const verified = b.status === 2 ? await read<boolean>("verifyReceipt", [index, b.receiptId]) : false;
@@ -50,11 +64,13 @@ const out = {
   index: entry.index,
   period: entry.period,
   status: ["None", "Pending", "Finalized", "Rejected"][b.status],
+  fraud: ["None", "BadTotal", "BadSignature", "Unanswered"][b.fraud],
   attested: b.attested,
   receiptId: b.receiptId,
   receiptVerifiedOnChain: verified,
   submitTx: e.submitTx,
   watchtower: checks.map((c) => ({ verdict: c.verdict, detail: c.detail, tx: c.tx })),
+  challenge: e.challenge ?? null,
   finalizeTx: e.finalizeTx,
   withdrawals: e.withdrawals,
   seconds: Math.round((Date.now() - t0) / 1000),

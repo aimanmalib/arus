@@ -36,7 +36,9 @@ export interface FraudProof {
 export type Verdict =
   | { kind: "sound"; leaves: number; readings: number; signaturesChecked: number }
   | { kind: "fraud"; proof: FraudProof }
-  | { kind: "alarm"; why: string };
+  /** Something the contract cannot judge yet. With `leafIndex`, the watchtower challenges that leaf (the sequencer
+   * must reveal its readings on chain); without, it only withholds its attestation. */
+  | { kind: "alarm"; why: string; leafIndex?: number };
 
 export async function checkBatch(o: {
   ctx: Ctx;
@@ -48,8 +50,8 @@ export async function checkBatch(o: {
   enrolledMeter: (household: Address) => Promise<Address>;
 }): Promise<Verdict> {
   const { ctx, batch } = o;
-  if (!o.blob) return { kind: "alarm", why: "published data not available" };
-  if (keccak256(o.blob) !== batch.dataHash) return { kind: "alarm", why: "published data does not match the data hash" };
+  if (!o.blob) return { kind: "alarm", why: "published data not available", leafIndex: 0 };
+  if (keccak256(o.blob) !== batch.dataHash) return { kind: "alarm", why: "published data does not match the data hash", leafIndex: 0 };
   const data = parseBlob(o.blob);
   if (BigInt(data.index) !== batch.index || data.leaves.length !== batch.leafCount) {
     return { kind: "alarm", why: "published data is for another batch" };
@@ -61,23 +63,23 @@ export async function checkBatch(o: {
   let readings = 0;
   for (const [i, l] of data.leaves.entries()) {
     if (l.leafIndex !== i || keccak256(l.envelope) !== l.envelopeHash) {
-      return { kind: "alarm", why: `leaf ${i}: envelope hash does not match` };
+      return { kind: "alarm", why: `leaf ${i}: envelope hash does not match`, leafIndex: i };
     }
     let s: Sealed;
     try {
       s = openLeaf(ctx, batch.index, l.envelope, o.keys);
     } catch {
-      return { kind: "alarm", why: `leaf ${i}: the watchtower cannot open the envelope` };
+      return { kind: "alarm", why: `leaf ${i}: the watchtower cannot open the envelope`, leafIndex: i };
     }
     const leaf = leafFromSealed(s, l.envelopeHash);
-    if (leafHash(batch.index, leaf) !== l.leafHash) return { kind: "alarm", why: `leaf ${i}: envelope does not match the leaf` };
+    if (leafHash(batch.index, leaf) !== l.leafHash) return { kind: "alarm", why: `leaf ${i}: envelope does not match the leaf`, leafIndex: i };
     const r = {
       slots: s.readings.map((x) => BigInt(x.slot)),
       whs: s.readings.map((x) => x.wh),
       sigHashes: s.readings.map((x) => keccak256(x.sig)),
     };
     const hashes = r.slots.map((slot, j) => readingHash(ctx, leaf.meter, slot, r.whs[j], r.sigHashes[j]));
-    if (readingsHash(hashes) !== leaf.readingsHash) return { kind: "alarm", why: `leaf ${i}: readings do not match the leaf` };
+    if (readingsHash(hashes) !== leaf.readingsHash) return { kind: "alarm", why: `leaf ${i}: readings do not match the leaf`, leafIndex: i };
     const path = pathOf(listed, i);
 
     // What the contract checks in proveBadTotal.
@@ -127,4 +129,47 @@ export async function checkBatch(o: {
   }
   if (readings !== batch.readingCount) return { kind: "alarm", why: "reading count differs from the header" };
   return { kind: "sound", leaves: data.leaves.length, readings, signaturesChecked };
+}
+
+/**
+ * Judge one leaf from readings revealed on chain (an answered challenge): the same checks as above, so the watchtower
+ * can prove a lie found in what the sequencer revealed. Returns null when the leaf is sound.
+ */
+export async function checkRevealed(o: {
+  ctx: Ctx;
+  period: bigint;
+  periodSeconds: number;
+  leaf: Leaf;
+  path: Hex[];
+  readings: { slots: bigint[]; whs: number[]; sigHashes: Hex[] };
+  signatures: Hex[];
+  meterKey: (meter: Address) => Promise<Uint8Array | null>;
+  enrolledMeter: (household: Address) => Promise<Address>;
+}): Promise<FraudProof | null> {
+  const { leaf, readings: r } = o;
+  const house = leaf.leafIndex + 1;
+  const enrolled = await o.enrolledMeter(leaf.household);
+  const start = o.period * BigInt(o.periodSeconds);
+  const end = start + BigInt(o.periodSeconds);
+  const base = { leaf, path: o.path, readings: r };
+  if (enrolled.toLowerCase() !== leaf.meter.toLowerCase()) return { kind: "BadTotal", ...base, why: "the leaf's meter is not the household's enrolled meter", code: "meter", vars: { house } };
+  if (r.slots.length !== leaf.readingCount) return { kind: "BadTotal", ...base, why: "reading count differs", code: "count", vars: { house } };
+  let sum = 0n;
+  for (const [j, slot] of r.slots.entries()) {
+    if (slot < start || slot >= end || slot % BigInt(SLOT_SECONDS) !== 0n) return { kind: "BadTotal", ...base, why: `reading ${j} is outside the period`, code: "slot", vars: { house, j } };
+    if (j > 0 && slot <= r.slots[j - 1]) return { kind: "BadTotal", ...base, why: `reading ${j} repeats a slot`, code: "repeat", vars: { house, j } };
+    sum += BigInt(r.whs[j]);
+  }
+  if (sum !== leaf.wh) {
+    return { kind: "BadTotal", ...base, why: `readings add up to ${sum} Wh but the leaf claims ${leaf.wh} Wh`, code: "sum", vars: { house, sum: Number(sum), claimed: Number(leaf.wh) } };
+  }
+  const pub = await o.meterKey(leaf.meter);
+  for (const [k, sigHex] of o.signatures.entries()) {
+    const sig = hexToBytes(sigHex);
+    const ok = pub !== null && sig.length === 4627 && pqcVerify(pub, hexToBytes(readingMessage(o.ctx, leaf.meter, r.slots[k], r.whs[k])), sig);
+    if (!ok) {
+      return { kind: "BadSignature", ...base, k, signature: sigHex, why: `reading ${k} (${r.whs[k]} Wh) does not carry the meter's ML-DSA-87 signature`, code: "sig", vars: { house, k, wh: r.whs[k] } };
+    }
+  }
+  return null;
 }

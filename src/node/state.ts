@@ -15,7 +15,9 @@ export const PUBLIC = JSON.parse(readFileSync(new URL("../../config/accounts.pub
 
 const TOWER_JOURNAL = process.env.ARUS_TOWER_JOURNAL ?? new URL("../../state/tower/watchtower.json", import.meta.url).pathname;
 
-function towerEntries(): { index: string; verdict: string; detail: string; tx?: string; ms: number; proof?: string; leafIndex?: number; checkedAt: string; code?: string; vars?: Record<string, string | number> }[] {
+type TowerRow = { index: string; verdict: string; detail: string; tx?: string; ms: number; proof?: string; leafIndex?: number; checkedAt: string; code?: string; vars?: Record<string, string | number> };
+
+function towerEntries(): TowerRow[] {
   try {
     return existsSync(TOWER_JOURNAL) ? JSON.parse(readFileSync(TOWER_JOURNAL, "utf8")) : [];
   } catch {
@@ -50,7 +52,10 @@ export async function pageState(run: RunState) {
   for (let i = count - 1n; i >= from; i--) {
     const b = await batchOf(i);
     const e = j.find((x) => x.index === i.toString());
-    const t = tower.filter((x) => x.index === i.toString() && x.verdict !== "alarm").at(-1) ?? tower.filter((x) => x.index === i.toString()).at(-1);
+    const rows = tower.filter((x) => x.index === i.toString());
+    const t = rows.filter((x) => x.verdict !== "alarm" && x.verdict !== "challenge").at(-1) ?? rows.at(-1);
+    const asked = rows.find((x) => x.verdict === "challenge");
+    const [, cLeaf, cDeadline, cOpen] = b.status === 1 ? await read<[string, number, bigint, boolean]>("challengeOf", [i]) : [null, 0, 0n, false];
     batches.push({
       index: Number(i),
       period: Number(b.period),
@@ -59,7 +64,7 @@ export async function pageState(run: RunState) {
       fraud: FRAUD[b.fraud],
       prover: b.prover,
       submittedAt: Number(b.submittedAt),
-      challengeEnds: Number(b.submittedAt) + WINDOW_SECONDS,
+      challengeEnds: Number(b.windowEnd),
       finalizedAt: Number(b.finalizedAt),
       receiptId: b.receiptId,
       headerHash: b.headerHash,
@@ -73,6 +78,17 @@ export async function pageState(run: RunState) {
       finalizeTx: e?.finalizeTx ?? null,
       withdrawals: e?.withdrawals ?? [],
       watchtower: t ? { verdict: t.verdict, detail: t.detail, code: t.code ?? null, vars: t.vars ?? null, tx: t.tx ?? null, ms: t.ms, proof: t.proof ?? null, leafIndex: t.leafIndex ?? null } : null,
+      challenge: asked
+        ? {
+            leafIndex: asked.leafIndex ?? 0,
+            detail: asked.detail,
+            tx: asked.tx ?? null,
+            open: cOpen,
+            deadline: Number(cDeadline),
+            answerTx: e?.challenge?.answerTx ?? null,
+            unanswerable: e?.challenge?.unanswerable ?? false,
+          }
+        : null,
     });
     if (i === 0n) break;
   }
@@ -96,6 +112,8 @@ export async function pageState(run: RunState) {
       deployTx: CHAIN.settlement.deployTx,
       deployBlock: CHAIN.settlement.deployBlock,
       challengeWindowSeconds: WINDOW_SECONDS,
+      responseSeconds: Number(await read<bigint>("responseSeconds")),
+      challengeBondQor: formatEther(await read<bigint>("challengeBond")),
       periodSeconds: PERIOD_SECONDS,
       tariffWeiPerWh: ARUS.contract.tariffWeiPerWh,
       slashQor: formatEther(BigInt(ARUS.contract.slashWei)),

@@ -20,6 +20,8 @@ const args = [
   BigInt(c.periodSeconds),
   BigInt(c.tariffWeiPerWh),
   BigInt(c.slashWei),
+  BigInt(c.challengeBondWei),
+  BigInt(c.responseSeconds),
 ] as const;
 
 const art = artifact("ArusSettlement");
@@ -48,13 +50,20 @@ log.pool = (await send(seq, { address, abi: art.abi, functionName: "fundPool", a
 console.log(`bond ${log.bond}\npool ${log.pool}`);
 
 const path = new URL("../config/chain.json", import.meta.url);
+// Keep every earlier deployment as history: its batches stay on chain and in evidence/.
+let previous: unknown[] = [];
+try {
+  const old = JSON.parse(readFileSync(path, "utf8"));
+  previous = [...(old.previous ?? []), { settlement: old.settlement, setup: old.setup }];
+} catch {}
 writeFileSync(
   path,
   JSON.stringify(
     {
       network: { chainId: NET.chainId, evmChainId: NET.evmChainId },
-      settlement: { address, deployTx: hash, deployBlock: Number(rc.blockNumber), args: args.map(String) },
+      settlement: { address, deployTx: hash, deployBlock: Number(rc.blockNumber), args: args.map(String), version: 2 },
       setup: log,
+      previous,
     },
     null,
     2,

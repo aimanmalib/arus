@@ -7,9 +7,11 @@ import { join } from "node:path";
 import { pqcSign, type UnifiedAccount } from "@qorechain/sdk";
 import type { SealKeyPair } from "@qorechain/qoreseal";
 import { bytesToHex, hexToBytes, type Address, type Hex } from "viem";
-import { checkBatch, type Verdict } from "../core/check.js";
-import { attestMessage } from "../core/messages.js";
-import { batchOf, call, ctx, ensureWindow, meterKey, PERIOD_SECONDS, read, WINDOW_SECONDS } from "./chain.js";
+import { decodeFunctionData, parseAbiItem } from "viem";
+import { checkBatch, checkRevealed, type FraudProof, type Verdict } from "../core/check.js";
+import { attestMessage, type Leaf } from "../core/messages.js";
+import { publicClient } from "../../scripts/lib-evm.js";
+import { ABI, batchOf, call, ctx, ensureWindow, meterKey, PERIOD_SECONDS, read, SETTLEMENT } from "./chain.js";
 
 const DATA_DIR = process.env.ARUS_TOWER_DATA ?? new URL("../../state/tower", import.meta.url).pathname;
 mkdirSync(DATA_DIR, { recursive: true });
@@ -19,7 +21,8 @@ const DA_BASE = process.env.ARUS_DA_BASE ?? "http://127.0.0.1:8787";
 export interface TowerEntry {
   index: string;
   checkedAt: string;
-  verdict: "sound" | "fraud" | "alarm";
+  /** sound/fraud/unanswered end the watchtower's work on a batch; challenge waits for the answer; alarm only reports. */
+  verdict: "sound" | "fraud" | "alarm" | "challenge" | "unanswered";
   detail: string;
   signaturesChecked?: number;
   tx?: Hex;
@@ -54,18 +57,47 @@ async function fetchBlob(dataHash: Hex): Promise<Uint8Array | null> {
   }
 }
 
+const FINAL = new Set(["sound", "fraud", "unanswered"]);
+
 /** Check every pending batch not yet handled. Returns the new journal entries. */
 export async function watchOnce(tower: UnifiedAccount, keys: SealKeyPair): Promise<TowerEntry[]> {
   const j = towerJournal();
-  const handled = new Set(j.filter((e) => e.verdict !== "alarm").map((e) => e.index));
   const count = await read<bigint>("batchCount");
   const fresh: TowerEntry[] = [];
   const now = BigInt(Math.floor(Date.now() / 1000));
+  const add = (e: TowerEntry) => {
+    j.push(e);
+    fresh.push(e);
+    save(j);
+  };
   for (let i = count > 30n ? count - 30n : 0n; i < count; i++) {
-    if (handled.has(i.toString())) continue;
+    const mine = j.filter((e) => e.index === i.toString());
+    if (mine.some((e) => FINAL.has(e.verdict))) continue;
     const b = await batchOf(i);
-    if (b.status !== 1 || now >= b.submittedAt + BigInt(WINDOW_SECONDS)) continue;
+    if (b.status !== 1) continue;
     const t0 = Date.now();
+    const asked = mine.find((e) => e.verdict === "challenge");
+    if (asked) {
+      const [, leafIndex, deadline, open] = await read<[Address, number, bigint, boolean]>("challengeOf", [i]);
+      if (open && now > deadline) {
+        // No answer in time: the batch dies, and the bond plus the reward come back to the watchtower.
+        await ensureWindow(tower, 4, 600_000n);
+        const tx = (await call(tower, "rejectUnanswered", [i], 600_000n)).hash;
+        add({ index: i.toString(), checkedAt: new Date().toISOString(), verdict: "unanswered", detail: `no answer for leaf ${leafIndex} in time`, code: "unanswered", vars: { house: leafIndex + 1 }, leafIndex, tx, ms: Date.now() - t0 });
+      } else if (!open) {
+        // Answered: judge the leaf from what the sequencer revealed on chain, then prove or attest.
+        const revealed = await answerOf(i);
+        if (!revealed) continue;
+        const proof = await checkRevealed({ ctx, period: b.period, periodSeconds: PERIOD_SECONDS, ...revealed, meterKey, enrolledMeter: (h: Address) => read<Address>("meterOf", [h]) });
+        if (proof) add(await prove(tower, i, proof, t0));
+        else {
+          const tx = b.attested ? undefined : await attest(tower, i, b.headerHash);
+          add({ index: i.toString(), checkedAt: new Date().toISOString(), verdict: "sound", detail: `house ${revealed.leaf.leafIndex + 1}'s readings revealed on chain and checked`, code: "revealed", vars: { house: revealed.leaf.leafIndex + 1, sigs: revealed.signatures.length }, tx, ms: Date.now() - t0 });
+        }
+      }
+      continue;
+    }
+    if (now >= b.windowEnd) continue;
     const verdict: Verdict = await checkBatch({
       ctx,
       batch: { index: i, stateRoot: b.stateRoot, dataHash: b.dataHash, period: b.period, leafCount: b.leafCount, readingCount: b.readingCount, totalWh: b.totalWh },
@@ -75,38 +107,62 @@ export async function watchOnce(tower: UnifiedAccount, keys: SealKeyPair): Promi
       meterKey,
       enrolledMeter: (h: Address) => read<Address>("meterOf", [h]),
     });
-    const entry: TowerEntry = { index: i.toString(), checkedAt: new Date().toISOString(), verdict: verdict.kind, detail: "", ms: 0 };
     if (verdict.kind === "sound") {
-      entry.detail = `${verdict.leaves} households, ${verdict.readings} readings, ${verdict.signaturesChecked} ML-DSA-87 signatures verified`;
-      entry.signaturesChecked = verdict.signaturesChecked;
-      entry.code = "sound";
-      entry.vars = { leaves: verdict.leaves, readings: verdict.readings, sigs: verdict.signaturesChecked };
-      if (!b.attested) {
-        const sig = bytesToHex(pqcSign(tower.pqc.secretKey, hexToBytes(attestMessage(ctx, i, b.headerHash))));
-        await ensureWindow(tower, 4, 1_500_000n);
-        entry.tx = (await call(tower, "attest", [i, sig], 1_500_000n)).hash;
-      }
+      const tx = b.attested ? undefined : await attest(tower, i, b.headerHash);
+      add({
+        index: i.toString(),
+        checkedAt: new Date().toISOString(),
+        verdict: "sound",
+        detail: `${verdict.leaves} households, ${verdict.readings} readings, ${verdict.signaturesChecked} ML-DSA-87 signatures verified`,
+        signaturesChecked: verdict.signaturesChecked,
+        code: "sound",
+        vars: { leaves: verdict.leaves, readings: verdict.readings, sigs: verdict.signaturesChecked },
+        tx,
+        ms: Date.now() - t0,
+      });
     } else if (verdict.kind === "fraud") {
-      const p = verdict.proof;
-      entry.detail = p.why;
-      entry.code = p.code;
-      entry.vars = p.vars;
-      entry.proof = p.kind;
-      entry.leafIndex = p.leaf.leafIndex;
-      await ensureWindow(tower, 4, 3_000_000n);
-      entry.tx =
-        p.kind === "BadTotal"
-          ? (await call(tower, "proveBadTotal", [i, p.leaf, p.path, p.readings], 3_000_000n)).hash
-          : (await call(tower, "proveBadSignature", [i, p.leaf, p.path, p.readings, BigInt(p.k!), p.signature!], 3_000_000n)).hash;
-    } else {
-      entry.detail = verdict.why;
-      entry.code = "alarm";
-      if (j.some((x) => x.index === entry.index && x.verdict === "alarm" && x.detail === entry.detail)) continue;
+      add(await prove(tower, i, verdict.proof, t0));
+    } else if (verdict.leafIndex !== undefined && !(await read<boolean>("isChallengeOpen", [i]))) {
+      // Something the contract cannot judge without the readings: ask for them, with a bond.
+      const bondWei = await read<bigint>("challengeBond");
+      await ensureWindow(tower, 4, 400_000n);
+      const tx = (await call(tower, "challengeLeaf", [i, verdict.leafIndex], 400_000n, bondWei)).hash;
+      add({ index: i.toString(), checkedAt: new Date().toISOString(), verdict: "challenge", detail: verdict.why, code: "challenge", vars: { house: verdict.leafIndex + 1 }, leafIndex: verdict.leafIndex, tx, ms: Date.now() - t0 });
+    } else if (!mine.some((x) => x.verdict === "alarm" && x.detail === verdict.why)) {
+      add({ index: i.toString(), checkedAt: new Date().toISOString(), verdict: "alarm", detail: verdict.why, code: "alarm", ms: Date.now() - t0 });
     }
-    entry.ms = Date.now() - t0;
-    j.push(entry);
-    fresh.push(entry);
-    save(j);
   }
   return fresh;
+}
+
+async function attest(tower: UnifiedAccount, i: bigint, headerHash: Hex): Promise<Hex> {
+  const sig = bytesToHex(pqcSign(tower.pqc.secretKey, hexToBytes(attestMessage(ctx, i, headerHash))));
+  await ensureWindow(tower, 4, 1_500_000n);
+  return (await call(tower, "attest", [i, sig], 1_500_000n)).hash;
+}
+
+async function prove(tower: UnifiedAccount, i: bigint, p: FraudProof, t0: number): Promise<TowerEntry> {
+  await ensureWindow(tower, 4, 3_000_000n);
+  const tx =
+    p.kind === "BadTotal"
+      ? (await call(tower, "proveBadTotal", [i, p.leaf, p.path, p.readings], 3_000_000n)).hash
+      : (await call(tower, "proveBadSignature", [i, p.leaf, p.path, p.readings, BigInt(p.k!), p.signature!], 3_000_000n)).hash;
+  return { index: i.toString(), checkedAt: new Date().toISOString(), verdict: "fraud", detail: p.why, code: p.code, vars: p.vars, proof: p.kind, leafIndex: p.leaf.leafIndex, tx, ms: Date.now() - t0 };
+}
+
+/** The readings and signatures the sequencer revealed for batch `i`, read back from the answerChallenge calldata. */
+async function answerOf(i: bigint) {
+  const head = await publicClient.getBlockNumber();
+  const ev = parseAbiItem("event ChallengeAnswered(uint64 indexed index, uint32 leafIndex, address indexed answerer, uint64 windowEnd)");
+  for (let to = head; to + 20_000n > head && to > 0n; to -= 2000n) {
+    const logs = await publicClient.getLogs({ address: SETTLEMENT, event: ev, args: { index: i }, fromBlock: to > 2000n ? to - 1999n : 0n, toBlock: to });
+    if (!logs.length) continue;
+    const tx = await publicClient.getTransaction({ hash: logs[logs.length - 1].transactionHash });
+    const { args } = decodeFunctionData({ abi: ABI, data: tx.input }) as unknown as {
+      args: [bigint, Leaf, Hex[], { slots: readonly bigint[]; whs: readonly number[]; sigHashes: readonly Hex[] }, readonly Hex[]];
+    };
+    const [, leaf, path, r, signatures] = args;
+    return { leaf, path: [...path], readings: { slots: [...r.slots], whs: [...r.whs], sigHashes: [...r.sigHashes] }, signatures: [...signatures] };
+  }
+  return null;
 }

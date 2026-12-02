@@ -14,6 +14,10 @@ contract ArusHandler is ArusBase {
     mapping(uint64 => bool) public lied; // the batch carried an inflated leaf
     mapping(uint64 => bytes) internal built;
     mapping(uint64 => uint256) internal victimOf;
+    mapping(uint64 => bool) public garbage; // the victim leaf commits readings nobody can show
+    mapping(uint64 => bool) public challenged; // a garbage batch's bad leaf was challenged in time
+    uint256 public ghostChallengeIn;
+    uint256 public ghostChallengeOut;
 
     constructor(ArusSettlement arus_) {
         arus = arus_;
@@ -34,11 +38,49 @@ contract ArusHandler is ArusBase {
         uint256 v = victim % 3;
         uint64 extra = inflate % 4 == 0 ? uint64(inflate % 100_000) + 1 : 0;
         Built memory b = buildWith(p, standardWhs(base % 100_000), extra, v);
+        bool junk = extra == 0 && inflate % 7 == 1;
+        if (junk) {
+            b.leaves[v].readingsHash = keccak256(abi.encode("nothing", base));
+            b.tree = padded(b.header.index, b.leaves);
+            b.header.stateRoot = rootOf(b.tree);
+        }
         uint64 index = b.header.index;
         submit(b);
         built[index] = abi.encode(b);
         lied[index] = extra != 0;
+        garbage[index] = junk;
         victimOf[index] = v;
+    }
+
+    function challenge(uint8 i, uint8 leaf) external {
+        uint64 n = arus.batchCount();
+        if (n == 0) return;
+        uint64 index = uint64(i % n);
+        vm.deal(address(this), CBOND);
+        arus.challengeLeaf{value: CBOND}(index, uint32(leaf % 3));
+        ghostChallengeIn += CBOND;
+        if (garbage[index] && leaf % 3 == victimOf[index]) challenged[index] = true;
+    }
+
+    function answer(uint8 i) external {
+        uint64 n = arus.batchCount();
+        if (n == 0) return;
+        uint64 index = uint64(i % n);
+        (, uint32 k,, bool open) = arus.challengeOf(index);
+        if (!open) return;
+        Built memory b = abi.decode(built[index], (Built));
+        arus.answerChallenge(index, b.leaves[k], pathOf(b.tree, k), b.readings[k], b.sigs[k]);
+        ghostChallengeOut += CBOND;
+    }
+
+    function rejectUnanswered(uint8 i) external {
+        uint64 n = arus.batchCount();
+        if (n == 0) return;
+        uint64 index = uint64(i % n);
+        uint256 before = arus.bond();
+        arus.rejectUnanswered(index);
+        ghostRewards += before - arus.bond();
+        ghostChallengeOut += CBOND;
     }
 
     function proveFraud(uint8 i) external {
@@ -49,8 +91,10 @@ contract ArusHandler is ArusBase {
         Built memory b = abi.decode(built[index], (Built));
         uint256 v = victimOf[index];
         uint256 before = arus.bond();
+        bool open = arus.isChallengeOpen(index);
         arus.proveBadTotal(index, b.leaves[v], pathOf(b.tree, v), b.readings[v]);
         ghostRewards += before - arus.bond();
+        if (open) ghostChallengeOut += CBOND;
     }
 
     function warp(uint16 dt) external {
@@ -98,7 +142,7 @@ contract ArusInvariantTest is ArusBase {
         super.setUp();
         handler = new ArusHandler(arus);
         targetContract(address(handler));
-        bytes4[] memory selectors = new bytes4[](7);
+        bytes4[] memory selectors = new bytes4[](10);
         selectors[0] = ArusHandler.submitBatch.selector;
         selectors[1] = ArusHandler.proveFraud.selector;
         selectors[2] = ArusHandler.warp.selector;
@@ -106,12 +150,16 @@ contract ArusInvariantTest is ArusBase {
         selectors[4] = ArusHandler.withdraw.selector;
         selectors[5] = ArusHandler.fundPool.selector;
         selectors[6] = ArusHandler.postBond.selector;
+        selectors[7] = ArusHandler.challenge.selector;
+        selectors[8] = ArusHandler.answer.selector;
+        selectors[9] = ArusHandler.rejectUnanswered.selector;
         targetSelector(FuzzSelector({addr: address(handler), selectors: selectors}));
     }
 
-    /// The contract holds exactly the bond and the pool: nothing is stuck, nothing is paid twice.
-    function invariant_balanceIsBondPlusPool() public view {
-        assertEq(address(arus).balance, arus.bond() + arus.pool());
+    /// The contract holds exactly the bond, the pool and the open challenge bonds: nothing is stuck, nothing paid twice.
+    function invariant_balanceIsBondPlusPoolPlusChallenges() public view {
+        assertEq(address(arus).balance, arus.bond() + arus.pool() + arus.challengeBonds());
+        assertEq(arus.challengeBonds(), handler.ghostChallengeIn() - handler.ghostChallengeOut());
     }
 
     function invariant_poolAccounting() public view {
@@ -127,6 +175,16 @@ contract ArusInvariantTest is ArusBase {
             sum += arus.creditedWh(houses[i]);
         }
         assertEq(sum, arus.totalCreditedWh());
+    }
+
+    /// A batch whose readings nobody can show never finalizes.
+    function invariant_unshowableBatchesNeverSettle() public view {
+        uint64 n = arus.batchCount();
+        for (uint64 i = 0; i < n; i++) {
+            if (handler.garbage(i) && handler.challenged(i)) {
+                assertTrue(arus.batchOf(i).status != ArusSettlement.Status.Finalized);
+            }
+        }
     }
 
     /// A rejected batch never paid anything, and a live period has exactly one live holder.

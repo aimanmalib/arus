@@ -1,0 +1,28 @@
+{
+  "mode": "hide",
+  "index": "0",
+  "period": "498911",
+  "status": "Rejected",
+  "fraud": "Unanswered",
+  "attested": false,
+  "receiptId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "receiptVerifiedOnChain": false,
+  "submitTx": "0x88b110ca8d82c7ebb28ae15d520e1cdaaa9cd550a9ce9c07a9dc81de5c037881",
+  "watchtower": [
+    {
+      "verdict": "challenge",
+      "detail": "leaf 2: readings do not match the leaf",
+      "tx": "0x0369a50fd9f326503f5c73ef2bfaa63bca4813636cb489fcb1fc8e175f343152"
+    },
+    {
+      "verdict": "unanswered",
+      "detail": "no answer for leaf 2 in time",
+      "tx": "0x3ffb22229b2de880964dbde7840fe8f6caca417a6336148225e1280150f544fd"
+    }
+  ],
+  "challenge": {
+    "leafIndex": 2,
+    "unanswerable": true
+  },
+  "seconds": 108
+}

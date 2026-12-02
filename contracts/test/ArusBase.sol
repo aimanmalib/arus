@@ -20,6 +20,8 @@ abstract contract ArusBase is Test, PqcSigner {
     uint64 internal constant PERIOD = 3600;
     uint256 internal constant TARIFF = 1e12; // wei per Wh
     uint256 internal constant SLASH = 0.5 ether;
+    uint256 internal constant CBOND = 0.05 ether;
+    uint64 internal constant RESPONSE = 60;
     uint64 internal constant START = 1_800_000_000;
 
     /// A built batch: header, leaves, the readings behind each leaf, and the leaf hashes of the padded tree.
@@ -40,7 +42,7 @@ abstract contract ArusBase is Test, PqcSigner {
         }
         vm.warp(START);
         vm.prank(operator);
-        arus = new ArusSettlement(sequencer, watchtower, WINDOW, PERIOD, TARIFF, SLASH);
+        arus = new ArusSettlement(sequencer, watchtower, WINDOW, PERIOD, TARIFF, SLASH, CBOND, RESPONSE);
         vm.startPrank(operator);
         for (uint256 i = 0; i < 3; i++) {
             arus.enrol(houses[i], meters[i]);

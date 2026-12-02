@@ -29,7 +29,12 @@ interface IQorePqc {
 ///   proveBadTotal      fraud proof: a leaf whose revealed readings do not add up, fall outside the period, repeat a
 ///                      slot, or come from a meter that is not the household's enrolled meter.
 ///   proveBadSignature  fraud proof: one revealed reading whose ML-DSA-87 signature fails against the meter's key.
-///   finalize           after the challenge window, with no fraud proven: emits the settlement receipt.
+///   challengeLeaf      anyone, with a small bond: "show the readings behind this leaf". For data that is missing or
+///                      does not match, where no fraud proof can be built without the readings.
+///   answerChallenge    the sequencer reveals the leaf's readings and signatures on chain within the response time,
+///                      and takes the bond; the window reopens so anyone can prove fraud with what was revealed.
+///   rejectUnanswered   no answer in time: the batch is rejected and the challenger is paid from the sequencer bond.
+///   finalize           after the challenge window, with no fraud proven and no challenge open: emits the receipt.
 ///   withdraw           a household's Wh from a finalized batch, proven by a Merkle path to the batch root; credits
 ///                      the Wh and pays the feed-in credit from the pool. Anyone may send it; the money goes to the
 ///                      household committed in the leaf.
@@ -71,7 +76,8 @@ contract ArusSettlement {
     enum Fraud {
         None,
         BadTotal,
-        BadSignature
+        BadSignature,
+        Unanswered
     }
 
     /// What the sequencer signs.
@@ -114,11 +120,20 @@ contract ArusSettlement {
         uint32 readingCount;
         uint64 submittedAt;
         uint64 finalizedAt;
+        uint64 windowEnd; // fraud proofs and challenges are accepted before this; finalize at or after it
         Status status;
         bool attested;
         Fraud fraud;
         address prover; // who proved the fraud
         bytes32 receiptId;
+    }
+
+    /// An open request for the readings behind one leaf.
+    struct Challenge {
+        address challenger;
+        uint32 leafIndex;
+        uint64 deadline;
+        bool open;
     }
 
     address public immutable operator;
@@ -128,6 +143,8 @@ contract ArusSettlement {
     uint64 public immutable periodSeconds;
     uint256 public immutable tariffWeiPerWh;
     uint256 public immutable slashAmount;
+    uint256 public immutable challengeBond;
+    uint64 public immutable responseSeconds;
 
     uint64 public batchCount;
     bytes32 public lastHeaderHash;
@@ -137,6 +154,8 @@ contract ArusSettlement {
     uint256 public pool;
     uint256 public totalCreditedWh;
     uint256 public totalPaid;
+    /// Bonds of open challenges, held until the challenge is answered or expires.
+    uint256 public challengeBonds;
 
     mapping(uint64 index => Batch) private _batches;
     /// index + 1 of the live batch that holds a period; zero when free.
@@ -146,6 +165,7 @@ contract ArusSettlement {
     mapping(address household => uint256) public creditedWh;
     mapping(address household => mapping(uint64 period => bool)) public claimed;
     mapping(uint64 index => mapping(uint32 leafIndex => bool)) public withdrawn;
+    mapping(uint64 index => Challenge) public challengeOf;
     uint256 private _lock = 1;
 
     event Enrolled(address indexed household, address indexed meter);
@@ -163,6 +183,8 @@ contract ArusSettlement {
         uint64 challengeEnds
     );
     event Attested(uint64 indexed index, bytes32 indexed headerHash);
+    event LeafChallenged(uint64 indexed index, uint32 leafIndex, address indexed challenger, uint64 deadline);
+    event ChallengeAnswered(uint64 indexed index, uint32 leafIndex, address indexed answerer, uint64 windowEnd);
     event BatchRejected(uint64 indexed index, Fraud fraud, uint32 leafIndex, address indexed prover, uint256 reward);
     event SettlementReceipt(
         uint64 indexed index,
@@ -194,6 +216,10 @@ contract ArusSettlement {
     error WindowOpen(uint64 index, uint64 endsAt);
     error WindowClosed(uint64 index);
     error AlreadyAttested(uint64 index);
+    error BadBond(uint256 sent, uint256 needed);
+    error ChallengeOpen(uint64 index);
+    error NoChallenge(uint64 index);
+    error ChallengeExpired(uint64 index);
     error NotInBatch();
     error ReadingsMismatch();
     error NoFraud();
@@ -220,7 +246,9 @@ contract ArusSettlement {
         uint64 challengeWindow_,
         uint64 periodSeconds_,
         uint256 tariffWeiPerWh_,
-        uint256 slashAmount_
+        uint256 slashAmount_,
+        uint256 challengeBond_,
+        uint64 responseSeconds_
     ) {
         if (sequencer_ == address(0) || watchtower_ == address(0) || sequencer_ == watchtower_) {
             revert BadParty();
@@ -229,6 +257,7 @@ contract ArusSettlement {
             revert BadHeader();
         }
         if (periodSeconds_ / SLOT_SECONDS > MAX_READINGS) revert BadHeader();
+        if (responseSeconds_ == 0) revert BadHeader();
         operator = msg.sender;
         sequencer = sequencer_;
         watchtower = watchtower_;
@@ -236,6 +265,8 @@ contract ArusSettlement {
         periodSeconds = periodSeconds_;
         tariffWeiPerWh = tariffWeiPerWh_;
         slashAmount = slashAmount_;
+        challengeBond = challengeBond_;
+        responseSeconds = responseSeconds_;
     }
 
     // ---------------------------------------------------------------- set-up
@@ -297,21 +328,14 @@ contract ArusSettlement {
         // casting to uint64 is safe: unix seconds fit in 64 bits for billions of years
         // forge-lint: disable-next-line(unsafe-typecast)
         b.submittedAt = uint64(block.timestamp);
+        b.windowEnd = b.submittedAt + challengeWindow;
         b.status = Status.Pending;
 
         periodHolder[h.period] = h.index + 1;
         lastHeaderHash = headerHash;
         batchCount = h.index + 1;
         emit BatchSubmitted(
-            h.index,
-            headerHash,
-            h.stateRoot,
-            h.dataHash,
-            h.period,
-            h.totalWh,
-            h.leafCount,
-            h.readingCount,
-            b.submittedAt + challengeWindow
+            h.index, headerHash, h.stateRoot, h.dataHash, h.period, h.totalWh, h.leafCount, h.readingCount, b.windowEnd
         );
     }
 
@@ -334,7 +358,7 @@ contract ArusSettlement {
         Batch storage b = _challengeable(index);
         _checkLeaf(index, b, leaf, path, r);
         if (!_totalIsWrong(b.period, leaf, r)) revert NoFraud();
-        _reject(index, b, Fraud.BadTotal, leaf.leafIndex);
+        _reject(index, b, Fraud.BadTotal, leaf.leafIndex, msg.sender, 0);
     }
 
     /// @notice Fraud proof: reveal a leaf's readings and the full signature of reading `k`. Proves fraud when that
@@ -351,13 +375,82 @@ contract ArusSettlement {
         _checkLeaf(index, b, leaf, path, r);
         if (k >= r.slots.length || keccak256(signature) != r.sigHashes[k]) revert BadReadingIndex();
         if (!_signatureIsBad(leaf.meter, r.slots[k], r.whs[k], signature)) revert NoFraud();
-        _reject(index, b, Fraud.BadSignature, leaf.leafIndex);
+        _reject(index, b, Fraud.BadSignature, leaf.leafIndex, msg.sender, 0);
+    }
+
+    /// @notice Ask for the readings behind one leaf, with a bond of `challengeBond`. For data that is missing, or that
+    /// does not match its leaf, where no fraud proof can be built. One open challenge per batch; while it is open the
+    /// batch cannot finalize.
+    function challengeLeaf(uint64 index, uint32 leafIndex) external payable {
+        Batch storage b = _challengeable(index);
+        if (leafIndex >= b.leafCount) revert BadReadingIndex();
+        if (msg.value != challengeBond) revert BadBond(msg.value, challengeBond);
+        Challenge storage c = challengeOf[index];
+        if (c.open) revert ChallengeOpen(index);
+        // casting to uint64 is safe: unix seconds fit in 64 bits for billions of years
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint64 deadline = uint64(block.timestamp) + responseSeconds;
+        c.challenger = msg.sender;
+        c.leafIndex = leafIndex;
+        c.deadline = deadline;
+        c.open = true;
+        challengeBonds += msg.value;
+        if (b.windowEnd < deadline) b.windowEnd = deadline;
+        emit LeafChallenged(index, leafIndex, msg.sender, deadline);
+    }
+
+    /// @notice Answer an open challenge: reveal the challenged leaf's readings and full signatures on chain. The
+    /// answerer takes the bond, and the window reopens for `challengeWindow` so anyone can prove fraud with them.
+    function answerChallenge(
+        uint64 index,
+        Leaf calldata leaf,
+        bytes32[] calldata path,
+        Readings calldata r,
+        bytes[] calldata signatures
+    ) external nonReentrant {
+        Batch storage b = _pending(index);
+        Challenge storage c = challengeOf[index];
+        if (!c.open || leaf.leafIndex != c.leafIndex) revert NoChallenge(index);
+        // The response time is a minute or more; a validator moving the clock by seconds changes nothing that matters.
+        // forge-lint: disable-next-line(block-timestamp)
+        if (block.timestamp > c.deadline) revert ChallengeExpired(index);
+        _checkLeaf(index, b, leaf, path, r);
+        bool same = signatures.length == r.sigHashes.length;
+        for (uint256 j = 0; same && j < signatures.length; j++) {
+            same = keccak256(signatures[j]) == r.sigHashes[j];
+        }
+        if (!same) revert ReadingsMismatch();
+        c.open = false;
+        challengeBonds -= challengeBond;
+        // casting to uint64 is safe: unix seconds fit in 64 bits for billions of years
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint64 end = uint64(block.timestamp) + challengeWindow;
+        if (b.windowEnd < end) b.windowEnd = end;
+        // The only calls before this event are view calls inside this contract; nothing has been sent yet.
+        // forge-lint: disable-next-line(reentrancy-events)
+        emit ChallengeAnswered(index, leaf.leafIndex, msg.sender, b.windowEnd);
+        _send(msg.sender, challengeBond);
+    }
+
+    /// @notice After the response time of an unanswered challenge, reject the batch. The challenger gets its bond back
+    /// and the reward from the sequencer bond. Anyone may call.
+    function rejectUnanswered(uint64 index) external nonReentrant {
+        Batch storage b = _pending(index);
+        Challenge storage c = challengeOf[index];
+        if (!c.open) revert NoChallenge(index);
+        // The response time is a minute or more; a validator moving the clock by seconds changes nothing that matters.
+        // forge-lint: disable-next-line(block-timestamp)
+        if (block.timestamp <= c.deadline) revert ChallengeOpen(index);
+        c.open = false;
+        challengeBonds -= challengeBond;
+        _reject(index, b, Fraud.Unanswered, c.leafIndex, c.challenger, challengeBond);
     }
 
     /// @notice Close the challenge window of a pending batch and emit its settlement receipt. Anyone may call.
     function finalize(uint64 index) external {
         Batch storage b = _pending(index);
-        uint64 endsAt = b.submittedAt + challengeWindow;
+        if (challengeOf[index].open) revert ChallengeOpen(index);
+        uint64 endsAt = b.windowEnd;
         // The window is minutes long; a validator moving the clock by seconds changes nothing that matters.
         // forge-lint: disable-next-line(block-timestamp)
         if (block.timestamp < endsAt) revert WindowOpen(index, endsAt);
@@ -485,6 +578,11 @@ contract ArusSettlement {
         return b.status == Status.Finalized && b.receiptId == receiptId && receiptIdOf(index, b) == receiptId;
     }
 
+    /// @notice True while a challenge on batch `index` waits for its answer.
+    function isChallengeOpen(uint64 index) external view returns (bool) {
+        return challengeOf[index].open;
+    }
+
     /// @notice True when `account` holds a registered ML-DSA-87 key with a verified proof of possession.
     function isQuantumReady(address account) external view returns (bool ready) {
         (ready,) = _keyStatus(account);
@@ -506,7 +604,7 @@ contract ArusSettlement {
         b = _pending(index);
         // The window is minutes long; a validator moving the clock by seconds changes nothing that matters.
         // forge-lint: disable-next-line(block-timestamp)
-        if (block.timestamp >= b.submittedAt + challengeWindow) revert WindowClosed(index);
+        if (block.timestamp >= b.windowEnd) revert WindowClosed(index);
     }
 
     function _inBatch(uint64 index, Batch storage b, Leaf calldata leaf, bytes32[] calldata path)
@@ -574,17 +672,29 @@ contract ArusSettlement {
         return !_pqcVerify(pubkey, signature, readingMessage(meter, slot, wh));
     }
 
-    function _reject(uint64 index, Batch storage b, Fraud fraud, uint32 leafIndex) private {
+    /// Reject a batch and pay `payee` the reward from the sequencer bond plus `extra` (a returned challenge bond).
+    function _reject(uint64 index, Batch storage b, Fraud fraud, uint32 leafIndex, address payee, uint256 extra)
+        private
+    {
         b.status = Status.Rejected;
         b.fraud = fraud;
-        b.prover = msg.sender;
+        b.prover = payee;
         periodHolder[b.period] = 0;
+        // A rejected batch cannot be finalized, so an open challenge on it is settled here: its bond goes back.
+        Challenge storage c = challengeOf[index];
+        address refundTo = address(0);
+        if (c.open) {
+            c.open = false;
+            challengeBonds -= challengeBond;
+            refundTo = c.challenger;
+        }
         uint256 reward = bond < slashAmount ? bond : slashAmount;
         bond -= reward;
         // The only calls before this event are static calls to the PQC precompiles, which cannot re-enter.
         // forge-lint: disable-next-line(reentrancy-events)
-        emit BatchRejected(index, fraud, leafIndex, msg.sender, reward);
-        _send(msg.sender, reward);
+        emit BatchRejected(index, fraud, leafIndex, payee, reward);
+        if (refundTo != address(0)) _send(refundTo, challengeBond);
+        _send(payee, reward + extra);
     }
 
     function _depth(uint32 leafCount) private pure returns (uint256 d) {

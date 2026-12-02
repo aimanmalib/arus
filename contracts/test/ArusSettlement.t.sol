@@ -27,15 +27,15 @@ contract ArusSettlementTest is ArusBase {
 
     function test_constructorRefusesBadParties() public {
         vm.expectRevert(ArusSettlement.BadParty.selector);
-        new ArusSettlement(address(0), watchtower, WINDOW, PERIOD, TARIFF, SLASH);
+        new ArusSettlement(address(0), watchtower, WINDOW, PERIOD, TARIFF, SLASH, CBOND, RESPONSE);
         vm.expectRevert(ArusSettlement.BadParty.selector);
-        new ArusSettlement(sequencer, sequencer, WINDOW, PERIOD, TARIFF, SLASH);
+        new ArusSettlement(sequencer, sequencer, WINDOW, PERIOD, TARIFF, SLASH, CBOND, RESPONSE);
         vm.expectRevert(ArusSettlement.BadHeader.selector);
-        new ArusSettlement(sequencer, watchtower, 0, PERIOD, TARIFF, SLASH);
+        new ArusSettlement(sequencer, watchtower, 0, PERIOD, TARIFF, SLASH, CBOND, RESPONSE);
         vm.expectRevert(ArusSettlement.BadHeader.selector);
-        new ArusSettlement(sequencer, watchtower, WINDOW, 1000, TARIFF, SLASH);
+        new ArusSettlement(sequencer, watchtower, WINDOW, 1000, TARIFF, SLASH, CBOND, RESPONSE);
         vm.expectRevert(ArusSettlement.BadHeader.selector);
-        new ArusSettlement(sequencer, watchtower, WINDOW, 900 * 97, TARIFF, SLASH);
+        new ArusSettlement(sequencer, watchtower, WINDOW, 900 * 97, TARIFF, SLASH, CBOND, RESPONSE);
     }
 
     function test_enrolOnlyByOperatorAndOnlyQuantumReadyMeters() public {
@@ -155,7 +155,7 @@ contract ArusSettlementTest is ArusBase {
 
     function test_submitNeedsABondThatCoversOneSlash() public {
         vm.prank(operator);
-        ArusSettlement fresh = new ArusSettlement(sequencer, watchtower, WINDOW, PERIOD, TARIFF, SLASH);
+        ArusSettlement fresh = new ArusSettlement(sequencer, watchtower, WINDOW, PERIOD, TARIFF, SLASH, CBOND, RESPONSE);
         ArusSettlement.Header memory h = ArusSettlement.Header(0, bytes32(0), bytes32(uint256(1)), 0, 1, 1, 1, 1);
         vm.expectRevert(abi.encodeWithSelector(ArusSettlement.BondTooLow.selector, 0, SLASH));
         fresh.submitBatch(h, new bytes(4627));
@@ -252,7 +252,8 @@ contract ArusSettlementTest is ArusBase {
 
     function test_withdrawNeedsAPoolThatCoversIt() public {
         vm.prank(operator);
-        ArusSettlement fresh = new ArusSettlement(sequencer, watchtower, WINDOW, PERIOD, 1 ether, SLASH);
+        ArusSettlement fresh =
+            new ArusSettlement(sequencer, watchtower, WINDOW, PERIOD, 1 ether, SLASH, CBOND, RESPONSE);
         vm.prank(operator);
         fresh.enrol(houses[0], meters[0]);
         vm.prank(sequencer);
@@ -379,7 +380,8 @@ contract ArusSettlementTest is ArusBase {
 
     function test_slashPaysAtMostTheBond() public {
         vm.prank(operator);
-        ArusSettlement fresh = new ArusSettlement(sequencer, watchtower, WINDOW, PERIOD, TARIFF, 3 ether);
+        ArusSettlement fresh =
+            new ArusSettlement(sequencer, watchtower, WINDOW, PERIOD, TARIFF, 3 ether, CBOND, RESPONSE);
         vm.prank(operator);
         fresh.enrol(houses[0], meters[0]);
         vm.prank(sequencer);
@@ -399,6 +401,111 @@ contract ArusSettlementTest is ArusBase {
         assertEq(fresh.bond(), 0);
         assertEq(address(fresh).balance, fresh.bond() + fresh.pool());
         arus = saved;
+    }
+
+    // ---------------------------------------------------------------- leaf challenges
+
+    event LeafChallenged(uint64 indexed index, uint32 leafIndex, address indexed challenger, uint64 deadline);
+    event ChallengeAnswered(uint64 indexed index, uint32 leafIndex, address indexed answerer, uint64 windowEnd);
+
+    function _challenge(uint64 index, uint32 leafIndex) internal returns (address who) {
+        who = makeAddr("challenger");
+        vm.deal(who, 1 ether);
+        vm.prank(who);
+        arus.challengeLeaf{value: CBOND}(index, leafIndex);
+    }
+
+    function test_challengeNeedsTheBondAValidLeafAndAnOpenWindow() public {
+        submitHonest();
+        vm.expectRevert(abi.encodeWithSelector(ArusSettlement.BadBond.selector, 0, CBOND));
+        arus.challengeLeaf(0, 1);
+        vm.expectRevert(ArusSettlement.BadReadingIndex.selector);
+        arus.challengeLeaf{value: CBOND}(0, 3);
+        vm.expectEmit(true, true, true, true);
+        emit LeafChallenged(0, 1, makeAddr("challenger"), START + RESPONSE);
+        _challenge(0, 1);
+        vm.expectRevert(abi.encodeWithSelector(ArusSettlement.ChallengeOpen.selector, 0));
+        arus.challengeLeaf{value: CBOND}(0, 2);
+        assertEq(arus.challengeBonds(), CBOND);
+        assertEq(address(arus).balance, arus.bond() + arus.pool() + arus.challengeBonds());
+        vm.warp(START + WINDOW);
+        vm.expectRevert(abi.encodeWithSelector(ArusSettlement.ChallengeOpen.selector, 0));
+        arus.finalize(0);
+    }
+
+    function test_answeredChallengeRevealsTheReadingsAndPaysTheAnswerer() public {
+        Built memory b = submitHonest();
+        _challenge(0, 2);
+        vm.warp(START + 30);
+        uint256 before = sequencer.balance;
+        vm.expectEmit(true, true, true, true);
+        emit ChallengeAnswered(0, 2, sequencer, START + 30 + WINDOW);
+        vm.prank(sequencer);
+        arus.answerChallenge(0, b.leaves[2], pathOf(b.tree, 2), b.readings[2], b.sigs[2]);
+        assertEq(sequencer.balance - before, CBOND);
+        assertEq(arus.challengeBonds(), 0);
+        assertEq(arus.batchOf(0).windowEnd, START + 30 + WINDOW);
+        // the window reopened: not final at the old end, final at the new one
+        vm.warp(START + WINDOW);
+        vm.expectRevert(abi.encodeWithSelector(ArusSettlement.WindowOpen.selector, 0, START + 30 + WINDOW));
+        arus.finalize(0);
+        vm.warp(START + 30 + WINDOW);
+        arus.finalize(0);
+        assertEq(uint8(arus.batchOf(0).status), uint8(ArusSettlement.Status.Finalized));
+    }
+
+    function test_answerMustMatchTheLeafAndComeInTime() public {
+        Built memory b = submitHonest();
+        _challenge(0, 1);
+        vm.expectRevert(abi.encodeWithSelector(ArusSettlement.NoChallenge.selector, 0));
+        arus.answerChallenge(0, b.leaves[0], pathOf(b.tree, 0), b.readings[0], b.sigs[0]);
+        bytes[] memory wrong = b.sigs[1];
+        wrong[0] = hex"00";
+        vm.expectRevert(ArusSettlement.ReadingsMismatch.selector);
+        arus.answerChallenge(0, b.leaves[1], pathOf(b.tree, 1), b.readings[1], wrong);
+        vm.warp(START + RESPONSE + 1);
+        vm.expectRevert(abi.encodeWithSelector(ArusSettlement.ChallengeExpired.selector, 0));
+        arus.answerChallenge(0, b.leaves[1], pathOf(b.tree, 1), b.readings[1], b.sigs[1]);
+    }
+
+    function test_unansweredChallengeRejectsTheBatchAndPaysTheChallenger() public {
+        uint64 p = lastPeriod();
+        Built memory b = build(p, standardWhs(100));
+        // the sequencer commits readings it cannot show: a readings hash of nothing
+        b.leaves[1].readingsHash = keccak256("nothing");
+        b.tree = padded(0, b.leaves);
+        b.header.stateRoot = rootOf(b.tree);
+        submit(b);
+        address who = _challenge(0, 1);
+        vm.expectRevert(ArusSettlement.ReadingsMismatch.selector);
+        arus.answerChallenge(0, b.leaves[1], pathOf(b.tree, 1), b.readings[1], b.sigs[1]);
+        vm.expectRevert(abi.encodeWithSelector(ArusSettlement.ChallengeOpen.selector, 0));
+        arus.rejectUnanswered(0);
+        vm.warp(START + RESPONSE + 1);
+        uint256 before = who.balance;
+        vm.prank(relayer); // anyone may close it; the challenger is paid
+        arus.rejectUnanswered(0);
+        ArusSettlement.Batch memory s = arus.batchOf(0);
+        assertEq(uint8(s.status), uint8(ArusSettlement.Status.Rejected));
+        assertEq(uint8(s.fraud), uint8(ArusSettlement.Fraud.Unanswered));
+        assertEq(s.prover, who);
+        assertEq(who.balance - before, CBOND + SLASH);
+        assertEq(arus.periodHolder(p), 0);
+        assertEq(address(arus).balance, arus.bond() + arus.pool() + arus.challengeBonds());
+    }
+
+    function test_fraudProvenWhileAChallengeIsOpenReturnsTheChallengeBond() public {
+        Built memory b = buildWith(lastPeriod(), standardWhs(100), 700, 0);
+        submit(b);
+        address who = _challenge(0, 2);
+        uint256 before = who.balance;
+        address prover = makeAddr("prover3");
+        vm.prank(prover);
+        arus.proveBadTotal(0, b.leaves[0], pathOf(b.tree, 0), b.readings[0]);
+        assertEq(who.balance - before, CBOND);
+        assertEq(prover.balance, SLASH);
+        assertEq(arus.challengeBonds(), 0);
+        assertFalse(arus.isChallengeOpen(0));
     }
 
     // ---------------------------------------------------------------- fuzz

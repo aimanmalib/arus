@@ -31,6 +31,16 @@
     "name": "slashAmount_",
     "type": "uint256",
     "internalType": "uint256"
+   },
+   {
+    "name": "challengeBond_",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "responseSeconds_",
+    "type": "uint64",
+    "internalType": "uint64"
    }
   ],
   "stateMutability": "nonpayable"
@@ -125,6 +135,93 @@
    }
   ],
   "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "answerChallenge",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "leaf",
+    "type": "tuple",
+    "internalType": "struct ArusSettlement.Leaf",
+    "components": [
+     {
+      "name": "leafIndex",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "household",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "meter",
+      "type": "address",
+      "internalType": "address"
+     },
+     {
+      "name": "wh",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
+      "name": "readingCount",
+      "type": "uint32",
+      "internalType": "uint32"
+     },
+     {
+      "name": "readingsHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     },
+     {
+      "name": "envelopeHash",
+      "type": "bytes32",
+      "internalType": "bytes32"
+     }
+    ]
+   },
+   {
+    "name": "path",
+    "type": "bytes32[]",
+    "internalType": "bytes32[]"
+   },
+   {
+    "name": "r",
+    "type": "tuple",
+    "internalType": "struct ArusSettlement.Readings",
+    "components": [
+     {
+      "name": "slots",
+      "type": "uint64[]",
+      "internalType": "uint64[]"
+     },
+     {
+      "name": "whs",
+      "type": "uint32[]",
+      "internalType": "uint32[]"
+     },
+     {
+      "name": "sigHashes",
+      "type": "bytes32[]",
+      "internalType": "bytes32[]"
+     }
+    ]
+   },
+   {
+    "name": "signatures",
+    "type": "bytes[]",
+    "internalType": "bytes[]"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
  },
  {
   "type": "function",
@@ -238,6 +335,11 @@
       "internalType": "uint64"
      },
      {
+      "name": "windowEnd",
+      "type": "uint64",
+      "internalType": "uint64"
+     },
+     {
       "name": "status",
       "type": "uint8",
       "internalType": "enum ArusSettlement.Status"
@@ -276,6 +378,84 @@
     "name": "",
     "type": "uint256",
     "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "challengeBond",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "challengeBonds",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "challengeLeaf",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "leafIndex",
+    "type": "uint32",
+    "internalType": "uint32"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "payable"
+ },
+ {
+  "type": "function",
+  "name": "challengeOf",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "challenger",
+    "type": "address",
+    "internalType": "address"
+   },
+   {
+    "name": "leafIndex",
+    "type": "uint32",
+    "internalType": "uint32"
+   },
+   {
+    "name": "deadline",
+    "type": "uint64",
+    "internalType": "uint64"
+   },
+   {
+    "name": "open",
+    "type": "bool",
+    "internalType": "bool"
    }
   ],
   "stateMutability": "view"
@@ -450,6 +630,25 @@
     "name": "",
     "type": "address",
     "internalType": "address"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
+  "name": "isChallengeOpen",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "",
+    "type": "bool",
+    "internalType": "bool"
    }
   ],
   "stateMutability": "view"
@@ -870,6 +1069,32 @@
  },
  {
   "type": "function",
+  "name": "rejectUnanswered",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ],
+  "outputs": [],
+  "stateMutability": "nonpayable"
+ },
+ {
+  "type": "function",
+  "name": "responseSeconds",
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ],
+  "stateMutability": "view"
+ },
+ {
+  "type": "function",
   "name": "sequencer",
   "inputs": [],
   "outputs": [
@@ -1258,6 +1483,37 @@
  },
  {
   "type": "event",
+  "name": "ChallengeAnswered",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "indexed": true,
+    "internalType": "uint64"
+   },
+   {
+    "name": "leafIndex",
+    "type": "uint32",
+    "indexed": false,
+    "internalType": "uint32"
+   },
+   {
+    "name": "answerer",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "windowEnd",
+    "type": "uint64",
+    "indexed": false,
+    "internalType": "uint64"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
   "name": "Enrolled",
   "inputs": [
    {
@@ -1271,6 +1527,37 @@
     "type": "address",
     "indexed": true,
     "internalType": "address"
+   }
+  ],
+  "anonymous": false
+ },
+ {
+  "type": "event",
+  "name": "LeafChallenged",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "indexed": true,
+    "internalType": "uint64"
+   },
+   {
+    "name": "leafIndex",
+    "type": "uint32",
+    "indexed": false,
+    "internalType": "uint32"
+   },
+   {
+    "name": "challenger",
+    "type": "address",
+    "indexed": true,
+    "internalType": "address"
+   },
+   {
+    "name": "deadline",
+    "type": "uint64",
+    "indexed": false,
+    "internalType": "uint64"
    }
   ],
   "anonymous": false
@@ -1460,6 +1747,22 @@
  },
  {
   "type": "error",
+  "name": "BadBond",
+  "inputs": [
+   {
+    "name": "sent",
+    "type": "uint256",
+    "internalType": "uint256"
+   },
+   {
+    "name": "needed",
+    "type": "uint256",
+    "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
   "name": "BadHeader",
   "inputs": []
  },
@@ -1529,6 +1832,39 @@
     "name": "needed",
     "type": "uint256",
     "internalType": "uint256"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ChallengeExpired",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "ChallengeOpen",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
+   }
+  ]
+ },
+ {
+  "type": "error",
+  "name": "NoChallenge",
+  "inputs": [
+   {
+    "name": "index",
+    "type": "uint64",
+    "internalType": "uint64"
    }
   ]
  },

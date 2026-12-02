@@ -78,7 +78,13 @@ async function startRun(kind: Tamper["kind"]): Promise<{ ok: boolean; why?: stri
   runsToday.n++;
   Object.assign(run, { busy: true, kind, startedAt: new Date().toISOString(), error: undefined });
   const tamper: Tamper =
-    kind === "inflate" ? { kind, house: 1, extraWh: 2500 } : kind === "forge" ? { kind, house: 0, reading: 2, factor: 3 } : { kind: "none" };
+    kind === "inflate"
+      ? { kind, house: 1, extraWh: 2500 }
+      : kind === "forge"
+        ? { kind, house: 0, reading: 2, factor: 3 }
+        : kind === "hide"
+          ? { kind, house: 2, extraWh: 1800 }
+          : { kind: "none" };
   runHour(actors, tamper)
     .then((e) => {
       run.lastIndex = e.index;
@@ -108,7 +114,15 @@ async function householdView(index: number, house: number) {
   if (keccak256(blob) !== e.dataHash) return null;
   const leaf = parseBlob(blob).leaves.find((l) => l.household.toLowerCase() === h.evm.toLowerCase());
   if (!leaf) return null;
-  const s = openLeaf(ctx, BigInt(index), leaf.envelope as Hex, sealKeysOf(mnemonics[h.role as Role]));
+  let s;
+  try {
+    s = openLeaf(ctx, BigInt(index), leaf.envelope as Hex, sealKeysOf(mnemonics[h.role as Role]));
+  } catch {
+    // Sealed to nobody (the "withhold" lie): the household cannot read it either.
+    const view = { index, house, unreadable: true, envelopeBytes: (leaf.envelope.length - 2) / 2, envelopeHash: leaf.envelopeHash, readings: [] };
+    openCache.set(key, view);
+    return view;
+  }
   const pub = await meterKey(getAddress(s.meter));
   const view = {
     index,
@@ -137,7 +151,7 @@ const server = createServer(async (req, res) => {
     if (p === "/api/state" && req.method === "GET") return json(res, 200, await pageState(run));
     if (p === "/api/run" && req.method === "POST") {
       const kind = (url.searchParams.get("kind") ?? "none") as Tamper["kind"];
-      if (!["none", "inflate", "forge"].includes(kind)) return json(res, 400, { ok: false, why: "kind" });
+      if (!["none", "inflate", "forge", "hide"].includes(kind)) return json(res, 400, { ok: false, why: "kind" });
       const r = await startRun(kind);
       return json(res, r.ok ? 202 : 429, r);
     }
