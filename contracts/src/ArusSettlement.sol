@@ -30,16 +30,23 @@ interface IQorePqc {
 ///                      slot, or come from a meter that is not the household's enrolled meter.
 ///   proveBadSignature  fraud proof: one revealed reading whose ML-DSA-87 signature fails against the meter's key.
 ///   challengeLeaf      anyone, with a small bond: "show the readings behind this leaf". For data that is missing or
-///                      does not match, where no fraud proof can be built without the readings.
-///   answerChallenge    the sequencer reveals the leaf's readings and signatures on chain within the response time,
-///                      and takes the bond; the window reopens so anyone can prove fraud with what was revealed.
+///                      does not match, where no fraud proof can be built without the readings. A leaf is revealed
+///                      at most once.
+///   answerChallenge    anyone reveals the leaf's readings and signatures on chain within the response time; the bond
+///                      goes to the sequencer (it pays for publishing), and the window reopens so anyone can prove
+///                      fraud with what was revealed.
 ///   rejectUnanswered   no answer in time: the batch is rejected and the challenger is paid from the sequencer bond.
+///   claim              payouts to provers and challengers are credited, then claimed: a recipient that cannot take
+///                      QOR cannot block a rejection.
 ///   finalize           after the challenge window, with no fraud proven and no challenge open: emits the receipt.
 ///   withdraw           a household's Wh from a finalized batch, proven by a Merkle path to the batch root; credits
 ///                      the Wh and pays the feed-in credit from the pool. Anyone may send it; the money goes to the
 ///                      household committed in the leaf.
 ///
-/// A proven fraud rejects the batch, frees its period for an honest batch and pays the prover from the sequencer bond.
+/// A proven fraud rejects the batch and frees its period for an honest batch. The slash from the sequencer bond goes half
+/// to the prover and half to the withdrawal pool, so a sequencer that proves its own lie still loses half.
+/// Version 3: changes after an independent review of version 2 (pull payments, one reveal per leaf, every slot of the
+/// period must have a reading, meter keys pinned at enrolment, the slash split).
 /// @dev Header fields mirror x/rdk MsgSubmitBatch (state root, link to the previous batch, data hash, counts).
 /// No upgrade, no pause. The operator only enrols households and their meters.
 contract ArusSettlement {
@@ -156,6 +163,8 @@ contract ArusSettlement {
     uint256 public totalPaid;
     /// Bonds of open challenges, held until the challenge is answered or expires.
     uint256 public challengeBonds;
+    /// QOR credited to provers, challengers and the sequencer, waiting for `claim`.
+    uint256 public totalOwed;
 
     mapping(uint64 index => Batch) private _batches;
     /// index + 1 of the live batch that holds a period; zero when free.
@@ -166,6 +175,12 @@ contract ArusSettlement {
     mapping(address household => mapping(uint64 period => bool)) public claimed;
     mapping(uint64 index => mapping(uint32 leafIndex => bool)) public withdrawn;
     mapping(uint64 index => Challenge) public challengeOf;
+    /// A leaf whose readings were revealed by an answered challenge; it cannot be challenged again.
+    mapping(uint64 index => mapping(uint32 leafIndex => bool)) public revealed;
+    /// keccak256 of the ML-DSA-87 key each meter had when it was enrolled. Fraud proofs check signatures against this
+    /// key, so a later key rotation cannot make an honest reading look forged.
+    mapping(address meter => bytes32) public meterKeyHash;
+    mapping(address account => uint256) public owed;
     uint256 private _lock = 1;
 
     event Enrolled(address indexed household, address indexed meter);
@@ -185,6 +200,8 @@ contract ArusSettlement {
     event Attested(uint64 indexed index, bytes32 indexed headerHash);
     event LeafChallenged(uint64 indexed index, uint32 leafIndex, address indexed challenger, uint64 deadline);
     event ChallengeAnswered(uint64 indexed index, uint32 leafIndex, address indexed answerer, uint64 windowEnd);
+    event Credited(address indexed account, uint256 amount, uint256 owed);
+    event Claimed(address indexed account, uint256 amount);
     event BatchRejected(uint64 indexed index, Fraud fraud, uint32 leafIndex, address indexed prover, uint256 reward);
     event SettlementReceipt(
         uint64 indexed index,
@@ -220,6 +237,9 @@ contract ArusSettlement {
     error ChallengeOpen(uint64 index);
     error NoChallenge(uint64 index);
     error ChallengeExpired(uint64 index);
+    error AlreadyRevealed(uint64 index, uint32 leafIndex);
+    error BadMeterKey(address meter);
+    error NothingOwed();
     error NotInBatch();
     error ReadingsMismatch();
     error NoFraud();
@@ -278,10 +298,11 @@ contract ArusSettlement {
         if (household == address(0) || meter == address(0) || household == meter) revert BadParty();
         if (meterOf[household] != address(0)) revert AlreadyEnrolled(household);
         if (householdOf[meter] != address(0)) revert AlreadyEnrolled(meter);
-        (bool ready,) = _keyStatus(meter);
+        (bool ready, bytes memory pubkey) = _keyStatus(meter);
         if (!ready) revert NotQuantumReady(meter);
         meterOf[household] = meter;
         householdOf[meter] = household;
+        meterKeyHash[meter] = keccak256(pubkey);
         emit Enrolled(household, meter);
     }
 
@@ -361,20 +382,24 @@ contract ArusSettlement {
         _reject(index, b, Fraud.BadTotal, leaf.leafIndex, msg.sender, 0);
     }
 
-    /// @notice Fraud proof: reveal a leaf's readings and the full signature of reading `k`. Proves fraud when that
-    /// signature is not 4627 bytes or fails ML-DSA-87 verification against the meter's registered key.
+    /// @notice Fraud proof: reveal a leaf's readings, the full signature of reading `k` and the meter's ML-DSA-87 key
+    /// as enrolled. Proves fraud when that signature is not 4627 bytes or fails ML-DSA-87 verification against that key.
+    /// A leaf naming a meter that was never enrolled is proven with proveBadTotal instead.
     function proveBadSignature(
         uint64 index,
         Leaf calldata leaf,
         bytes32[] calldata path,
         Readings calldata r,
         uint256 k,
-        bytes calldata signature
+        bytes calldata signature,
+        bytes calldata meterPubkey
     ) external nonReentrant {
         Batch storage b = _challengeable(index);
         _checkLeaf(index, b, leaf, path, r);
         if (k >= r.slots.length || keccak256(signature) != r.sigHashes[k]) revert BadReadingIndex();
-        if (!_signatureIsBad(leaf.meter, r.slots[k], r.whs[k], signature)) revert NoFraud();
+        bytes32 pinned = meterKeyHash[leaf.meter];
+        if (pinned == bytes32(0) || keccak256(meterPubkey) != pinned) revert BadMeterKey(leaf.meter);
+        if (!_signatureIsBad(meterPubkey, leaf.meter, r.slots[k], r.whs[k], signature)) revert NoFraud();
         _reject(index, b, Fraud.BadSignature, leaf.leafIndex, msg.sender, 0);
     }
 
@@ -384,6 +409,7 @@ contract ArusSettlement {
     function challengeLeaf(uint64 index, uint32 leafIndex) external payable {
         Batch storage b = _challengeable(index);
         if (leafIndex >= b.leafCount) revert BadReadingIndex();
+        if (revealed[index][leafIndex]) revert AlreadyRevealed(index, leafIndex);
         if (msg.value != challengeBond) revert BadBond(msg.value, challengeBond);
         Challenge storage c = challengeOf[index];
         if (c.open) revert ChallengeOpen(index);
@@ -421,6 +447,7 @@ contract ArusSettlement {
         }
         if (!same) revert ReadingsMismatch();
         c.open = false;
+        revealed[index][leaf.leafIndex] = true;
         challengeBonds -= challengeBond;
         // casting to uint64 is safe: unix seconds fit in 64 bits for billions of years
         // forge-lint: disable-next-line(unsafe-typecast)
@@ -429,7 +456,7 @@ contract ArusSettlement {
         // The only calls before this event are view calls inside this contract; nothing has been sent yet.
         // forge-lint: disable-next-line(reentrancy-events)
         emit ChallengeAnswered(index, leaf.leafIndex, msg.sender, b.windowEnd);
-        _send(msg.sender, challengeBond);
+        _credit(sequencer, challengeBond);
     }
 
     /// @notice After the response time of an unanswered challenge, reject the batch. The challenger gets its bond back
@@ -470,6 +497,16 @@ contract ArusSettlement {
             b.finalizedAt,
             b.attested
         );
+    }
+
+    /// @notice Take the QOR credited to the sender (fraud rewards, returned challenge bonds, answered bonds).
+    function claim() external nonReentrant {
+        uint256 amount = owed[msg.sender];
+        if (amount == 0) revert NothingOwed();
+        owed[msg.sender] = 0;
+        totalOwed -= amount;
+        emit Claimed(msg.sender, amount);
+        _send(msg.sender, amount);
     }
 
     /// @notice Withdraw a household's Wh from a finalized batch. Credits the Wh to the household on this chain and
@@ -644,7 +681,8 @@ contract ArusSettlement {
         address enrolled = meterOf[leaf.household];
         if (enrolled == address(0) || enrolled != leaf.meter) return true;
         uint256 n = r.slots.length;
-        if (n != leaf.readingCount) return true;
+        // Meters sign every slot of the period, 0 Wh included, so a leaf with fewer readings left some out.
+        if (n != leaf.readingCount || n != periodSeconds / SLOT_SECONDS) return true;
         uint256 start = uint256(period) * periodSeconds;
         uint256 end = start + periodSeconds;
         uint256 sum = 0;
@@ -659,16 +697,14 @@ contract ArusSettlement {
         return sum != leaf.wh;
     }
 
-    function _signatureIsBad(address meter, uint64 slot, uint32 wh, bytes calldata signature)
-        private
-        view
-        returns (bool)
-    {
+    function _signatureIsBad(
+        bytes calldata pubkey,
+        address meter,
+        uint64 slot,
+        uint32 wh,
+        bytes calldata signature
+    ) private view returns (bool) {
         if (signature.length != SIGNATURE_LENGTH) return true;
-        (bool ok, bytes memory ret) = PQC_KEY_STATUS.staticcall(abi.encodeCall(IQorePqc.pqcKeyStatus, (meter)));
-        if (!ok) revert PqcUnavailable();
-        (bool ready, bytes memory pubkey) = _decodeKeyStatus(ret);
-        if (!ready) return true;
         return !_pqcVerify(pubkey, signature, readingMessage(meter, slot, wh));
     }
 
@@ -688,13 +724,22 @@ contract ArusSettlement {
             challengeBonds -= challengeBond;
             refundTo = c.challenger;
         }
-        uint256 reward = bond < slashAmount ? bond : slashAmount;
-        bond -= reward;
+        uint256 slash = bond < slashAmount ? bond : slashAmount;
+        bond -= slash;
+        uint256 reward = slash / 2;
+        pool += slash - reward;
         // The only calls before this event are static calls to the PQC precompiles, which cannot re-enter.
         // forge-lint: disable-next-line(reentrancy-events)
         emit BatchRejected(index, fraud, leafIndex, payee, reward);
-        if (refundTo != address(0)) _send(refundTo, challengeBond);
-        _send(payee, reward + extra);
+        if (refundTo != address(0)) _credit(refundTo, challengeBond);
+        _credit(payee, reward + extra);
+    }
+
+    function _credit(address account, uint256 amount) private {
+        if (amount == 0) return;
+        owed[account] += amount;
+        totalOwed += amount;
+        emit Credited(account, amount, owed[account]);
     }
 
     function _depth(uint32 leafCount) private pure returns (uint256 d) {
