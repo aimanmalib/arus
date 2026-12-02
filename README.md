@@ -78,8 +78,47 @@ after the challenge window: finalize ──▶ SettlementReceipt ──▶ withd
 
 QoreChain features used: the `pqcVerify` (0x…0a01) and `pqcKeyStatus` (0x…0a02) precompiles; the x/pqc ML-DSA-87 key
 registry with proof of possession; the x/pqc ML-KEM-1024 KEM registry; EVM authorisation windows (`MsgOpenEVMWindow`,
-hybrid-signed, scoped to the settlement contract); hybrid native-lane transactions. Kits in `package.json`:
-`@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoreseal`.
+hybrid-signed, scoped to the settlement contract); hybrid native-lane transactions; the native rollup module x/rdk
+(`MsgCreateRollup`, `MsgPostRollupData`, `MsgSubmitBatch` with an ML-DSA-87 anchor, `MsgChallengeBatch`; see
+[the native rollup](#the-native-rollup-on-xrdk)). Kits in `package.json`, each imported by the code: `@qorechain/sdk`,
+`@qorechain/evm`, `@qorechain/qoreseal`, `@qorechain/rdk`, `@qorechain/pqc` (ML-DSA-87 checks in `pnpm verify` and in the
+browser), `@qorechain/qorescan` ([CBOM](docs/cbom/README.md)).
+
+## The native rollup on x/rdk
+
+Every Arus batch that settles in the contract is also carried by **`arus-1`**, a rollup registered in QoreChain's own
+rollup module ([`src/node/native.ts`](src/node/native.ts), built on `@qorechain/rdk`):
+
+- Created with `MsgCreateRollup`
+  ([`677A9E99…40D8`](https://explore.qore.network/tx/677A9E995BF17CCC67C07FD20EE2B824E76B05B0D2FC0F1DDAD38C1281DD40D8?network=testnet)):
+  optimistic settlement, qledger-v1 execution and inbox-based sequencing (the only optimistic mode a new rollup may use on
+  diana), 10,000 QOR stake (9,900 in escrow), plus 1,000 QOR for its x/multilayer layer.
+- After a batch settles in the contract, the sequencer posts its commitment (index, header hash, state root, data hash,
+  receipt id) to the rollup's inbox with `MsgPostRollupData`. The first post:
+  [`A0687040…B20D`](https://explore.qore.network/tx/A0687040BD9B8D38593F69FB20D25AB3A47FD752399A5D0E07D83EA00996B20D?network=testnet).
+- The sequencer then submits x/rdk batches that consume those posts (`planQledgerBatch`), each anchored with its
+  ML-DSA-87 signature (`anchorSignBytesForBatch`), so the chain records the anchor in x/multilayer and a portable
+  settlement receipt can be built and verified (`buildSettlementReceipt`, `verifySettlementReceipt`).
+- The watchtower re-executes every native batch from the inbox (`buildQledgerFraudProof`, `checkQledgerFraud`) and
+  files `MsgChallengeBatch` against one whose state root the inbox does not produce; the chain re-executes and decides.
+- The commitments are not ledger transactions, so an honest native batch publishes the empty qledger state root:
+  household Wh and withdrawals live in the settlement contract, and the native rollup anchors their receipts.
+
+## Steal the sequencer's classical key
+
+A quantum computer would recover the sequencer's secp256k1 key first. The page's drill hands that key to an attacker and
+tries four things live ([`src/node/drill.ts`](src/node/drill.ts); a run is in
+[`evidence/classical-drill-2026-12-02T15-33-35-664Z.json`](evidence/classical-drill-2026-12-02T15-33-35-664Z.json)):
+
+| Attempt with the secp256k1 key alone | What the chain or the contract said |
+|---|---|
+| Move QOR on the native lane | refused: the account "has a registered PQC key and must include the hybrid signature extension" |
+| Open an unscoped EVM window | refused, same rule |
+| Send QOR on the EVM lane to another address | refused: "the EVM authorisation window … does not list 0xAe72… as an allowed recipient" |
+| Settle a forged batch | the contract reverts `BadSignature`: no ML-DSA-87 signature |
+
+The sequencer's balance is the same before and after; nothing is spent, because every attempt is refused before it is
+included.
 
 ## On the testnet
 
@@ -154,8 +193,11 @@ sequencer, then `pnpm exec tsx scripts/register.ts`, `pnpm exec tsx scripts/depl
 - The challenge window is 120 seconds so the demo moves; a real rollup waits days.
 - Hourly totals become public when a household withdraws; a longer period makes them coarser.
 - No forced inclusion, one sequencer, one watchtower, no external audit.
-- x/rdk, QoreChain's native rollup module, needs a 10,000 QOR stake on diana; Arus settles in a contract whose header
-  mirrors `MsgSubmitBatch` instead.
+- The native rollup carries commitments, not the household ledger: its qledger state stays empty, and household Wh
+  and withdrawals are settled by the contract.
+- An independent review of contract v2 found five issues, two of them high (a challenger that cannot receive QOR, and
+  self-answered challenges). They are listed with their fixes in the [threat model](docs/threat-model.md); the fixes
+  are on the branch `v3-review-fixes` and not deployed.
 
 ## AI disclosure
 
