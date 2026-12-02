@@ -115,5 +115,6 @@
   "fraud.Unanswered": "unanswered challenge",
   "why.revealed": "House {house}'s {sigs} readings, revealed on chain, checked",
   "why.unanswered": "no answer from the sequencer",
-  "da.unreadable": "House {n} cannot open this envelope: the sequencer sealed it to nobody. Its readings were revealed on chain instead."
+  "da.unreadable": "House {n} cannot open this envelope: the sequencer sealed it to nobody. Its readings were revealed on chain instead.",
+  "batches.more": "Show all {n} batches"
 }

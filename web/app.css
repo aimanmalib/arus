@@ -181,6 +181,7 @@ h1 {
 .hex { font-family: var(--mono); font-size: 0.8125rem; overflow-wrap: anywhere; }
 .txs { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .empty { color: var(--muted); }
+.btn.more { border-color: var(--line); width: 100%; text-align: center; }
 
 /* published data vs household view */
 .da-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }

@@ -37,4 +37,38 @@ batch 5 Rejected
   ok   header hash = hash of the rebuilt header (links to the previous batch)
   ok   sequencer's ML-DSA-87 signature in 0x76ceabbaf7… verifies against its registered key
   note rejected (Unanswered) in 0x7095828ddcba94437857f9649b36015d44ad9c8c9caebcf507f9d33d13516b7f
+batch 6 Finalized, attested by the watchtower
+  ok   published data hashes to the data hash 0x42dac250ca…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x1535985d52… verifies against its registered key
+  ok   receipt id 0xe2f5114b48… recomputed from its fields
+  ok   verifyReceipt on chain
+batch 7 Rejected
+  ok   published data hashes to the data hash 0xd6159c84ca…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x4329ab043d… verifies against its registered key
+  note rejected (BadSignature) in 0xeec3c1b5858559e864f1c44e6084eeee21f1df3b3e62fba6da72ad363c396cb2
+batch 8 Finalized, attested by the watchtower
+  ok   published data hashes to the data hash 0x4ed67e6205…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0xddb4c10acd… verifies against its registered key
+  ok   receipt id 0xf97cb97899… recomputed from its fields
+  ok   verifyReceipt on chain
+batch 9 Finalized, attested by the watchtower
+  ok   published data hashes to the data hash 0x85e91c0175…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x32126b2468… verifies against its registered key
+  ok   receipt id 0x0435738293… recomputed from its fields
+  ok   verifyReceipt on chain
+batch 10 Finalized, attested by the watchtower
+  ok   published data hashes to the data hash 0x4bae6565cd…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x57f9317147… verifies against its registered key
+  ok   receipt id 0xa918a57f2b… recomputed from its fields
+  ok   verifyReceipt on chain
 every check passed

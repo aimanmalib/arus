@@ -13,6 +13,7 @@ let T = {};
 let state = null;
 let skew = 0; // server clock minus local clock, seconds
 let view = -1; // -1 = public, else house index
+let showAll = false;
 const opened = new Map();
 
 function t(key, vars = {}) {
@@ -123,8 +124,9 @@ function renderBatches() {
     $("#batches").innerHTML = `<li class="empty">${esc(t("batches.empty"))}</li>`;
     return;
   }
-  $("#batches").innerHTML = state.batches
-    .slice(0, 8)
+  const shown = showAll ? state.batches : state.batches.slice(0, 8);
+  const more = state.batches.length > shown.length ? `<li><button class="btn ghost more" type="button" id="more">${esc(t("batches.more", { n: state.batches.length }))}</button></li>` : "";
+  $("#batches").innerHTML = shown
     .map((b) => {
       const from = hourOf(b.period);
       const lie = b.tamper && b.tamper !== "none" ? `<span class="b-lie">${esc(t(`batch.lie.${b.tamper}`))}</span>` : "";
@@ -174,7 +176,7 @@ function renderBatches() {
           <span class="chip ${b.status}">${esc(t(`status.${b.status}`))}</span>${lie}</div>
         <ol class="steps">${steps.join("")}</ol></li>`;
     })
-    .join("");
+    .join("") + more;
 }
 
 async function renderDa() {
@@ -286,6 +288,10 @@ document.addEventListener("click", async (e) => {
     openHouse(view);
   }
   if (e.target.id === "lang") loadLang(lang === "en" ? "ms" : "en");
+  if (e.target.id === "more") {
+    showAll = true;
+    renderBatches();
+  }
 });
 
 setInterval(() => {

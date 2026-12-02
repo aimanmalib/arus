@@ -115,5 +115,6 @@
   "fraud.Unanswered": "cabaran tidak berjawab",
   "why.revealed": "{sigs} bacaan Rumah {house}, didedahkan di rantai, disemak",
   "why.unanswered": "tiada jawapan daripada sequencer",
-  "da.unreadable": "Rumah {n} tidak dapat membuka sampul ini: sequencer menyegelnya kepada tiada sesiapa. Bacaannya didedahkan di rantai sebagai ganti."
+  "da.unreadable": "Rumah {n} tidak dapat membuka sampul ini: sequencer menyegelnya kepada tiada sesiapa. Bacaannya didedahkan di rantai sebagai ganti.",
+  "batches.more": "Tunjuk semua {n} batch"
 }
