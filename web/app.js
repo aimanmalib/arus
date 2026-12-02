@@ -166,6 +166,14 @@ function renderBatches() {
             .join("");
           steps.push(step("ok", `${esc(t("step.withdrawals"))}<div class="txs sub">${ws}</div>`));
         } else steps.push(step("wait", esc(t("step.withdrawals.none"))));
+        const n = b.native;
+        if (n && n.batchIndex !== null) {
+          steps.push(step("ok", `${esc(t("step.native", { seq: n.sequence, batch: n.batchIndex, status: t(`native.status.${n.status}`) }))}${txLink(n.postTx)}${txLink(n.batchTx)}${n.receiptVerified ? `<div class="sub">${esc(t("step.native.receipt"))}</div>` : ""}`));
+        } else if (n) {
+          steps.push(step("wait", `${esc(t("step.native.posted", { seq: n.sequence }))}${txLink(n.postTx)}`));
+        } else if (state.native) {
+          steps.push(step("wait", esc(t("step.native.waiting"))));
+        }
       } else if (b.status === "Rejected") {
         if (b.fraud === "Unanswered") steps.push(step("bad", `${esc(t("step.unanswered", { s: state.contract.responseSeconds, slash: state.contract.slashQor }))}${txLink(w?.tx)}`));
         else steps.push(step("bad", esc(t("step.rejected", { kind: t(`fraud.${b.fraud}`), slash: state.contract.slashQor }))));
@@ -216,6 +224,31 @@ async function renderDa() {
     </div>`;
 }
 
+function renderNative() {
+  const nv = state?.native;
+  const el = $("#native-body");
+  if (!el) return;
+  if (!nv) {
+    el.innerHTML = `<p class="empty">${esc(t("native.unavailable"))}</p>`;
+    return;
+  }
+  const rows = nv.batches
+    .map((b) => {
+      const check = b.check
+        ? b.check.verdict === "fraud"
+          ? `<span class="bad-t">${esc(t(b.check.upheld ? "native.check.upheld" : "native.check.fraud"))}</span>${txLink(b.check.tx)}`
+          : `<span class="ok-t">${esc(t("native.check.sound"))}</span>`
+        : `<span class="sub">${esc(t("native.check.waiting"))}</span>`;
+      return `<li><b>${esc(t("native.batch", { i: b.batchIndex }))}</b> <span class="chip ${b.status === "rejected" ? "Rejected" : b.status === "finalized" ? "Finalized" : "Pending"}">${esc(t(`native.status.${b.status}`))}</span>${b.lie ? ` <span class="b-lie">${esc(t("native.drill"))}</span>` : ""}
+        <div class="sub">${esc(t("native.inbox", { from: b.inboxStart, to: b.inboxEnd }))}${txLink(b.tx)}${b.receiptVerified ? ` · ${esc(t("step.native.receipt"))}` : ""}</div><div>${check}</div></li>`;
+    })
+    .join("");
+  el.innerHTML = `
+    <p>${esc(t("native.lede", { id: nv.rollupId, escrow: fmt(nv.escrowQor), window: Math.round((nv.challengeWindowSec ?? 3600) / 60) }))}${nv.createTx ? txLink(nv.createTx) : ""}</p>
+    <p class="sub">${esc(t("native.inboxState", { head: nv.inboxHead, consumed: nv.inboxConsumed }))}</p>
+    ${rows ? `<ol class="native-list">${rows}</ol>` : `<p class="empty">${esc(t("native.none"))}</p>`}`;
+}
+
 function renderChain() {
   if (!state) return;
   const c = state.contract;
@@ -250,6 +283,7 @@ function render() {
   renderViews();
   renderDay();
   renderBatches();
+  renderNative();
   renderChain();
   renderRun();
 }

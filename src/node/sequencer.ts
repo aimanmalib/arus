@@ -12,6 +12,7 @@ import { pathOf } from "../core/merkle.js";
 import { exportedWh, replayPeriod, slotsOf } from "../core/solar.js";
 import { sealKeysOf, unifiedAccount } from "../../scripts/lib-accounts.js";
 import { ARUS, batchOf, call, ctx, ensureWindow, NET, PERIOD_SECONDS, read } from "./chain.js";
+import { commitmentOf, mirrorDue, nativeReceipt, postCommitment, rdk, ROLLUP, type NativeBatch } from "./native.js";
 
 export const DATA_DIR = process.env.ARUS_DATA ?? new URL("../../state/data", import.meta.url).pathname;
 mkdirSync(join(DATA_DIR, "da"), { recursive: true });
@@ -30,6 +31,8 @@ export interface JournalEntry {
   withdrawals?: { household: Address; wh: string; tx: Hex }[];
   /** A leaf challenge on this batch: answered (tx) or not answerable (the batch committed readings it cannot show). */
   challenge?: { leafIndex: number; answerTx?: Hex; unanswerable?: boolean };
+  /** The settled batch's commitment in the native rollup's inbox (x/rdk MsgPostRollupData). */
+  native?: { postTx: string; sha256: string; sequence: number };
   note?: string;
 }
 
@@ -145,6 +148,19 @@ export async function settleDue(a: Actors): Promise<string[]> {
       saveJournal(j);
     }
     const after = b.status === 2 ? b : await batchOf(index);
+    if (after.status === 2 && !e.native && NATIVE_ON) {
+      try {
+        const payload = commitmentOf({ index: Number(index), period: Number(after.period), headerHash: after.headerHash, stateRoot: after.stateRoot, dataHash: after.dataHash, receiptId: after.receiptId });
+        const posted = await postCommitment(a.sequencer, payload);
+        await new Promise((r) => setTimeout(r, 6000));
+        const head = (await rdk.rest.getInbox(ROLLUP)).headSequence;
+        e.native = { postTx: posted.tx, sha256: posted.sha256, sequence: head };
+        done.push(`posted ${index} to ${ROLLUP} #${head}`);
+      } catch (err) {
+        done.push(`native post of ${index} stopped: ${(err as Error).message.slice(0, 120)}`);
+      }
+      saveJournal(j);
+    }
     if (after.status === 2 && !e.withdrawals) {
       try {
         e.withdrawals = await withdrawAll(a, index, e.dataHash);
@@ -155,6 +171,50 @@ export async function settleDue(a: Actors): Promise<string[]> {
       saveJournal(j);
     }
   }
+  if (NATIVE_ON) {
+    try {
+      const nb = await mirrorDue(a.sequencer);
+      if (nb) {
+        const list = nativeJournal();
+        list.push({ ...nb, submittedAt: new Date().toISOString() });
+        saveNative(list);
+        done.push(`native batch ${nb.batchIndex} (inbox ${nb.inboxStart}..${nb.inboxEnd}): ${nb.tx}`);
+      }
+    } catch (err) {
+      done.push(`native batch stopped: ${(err as Error).message.slice(0, 160)}`);
+    }
+  }
+  return done;
+}
+
+const NATIVE_FILE = join(DATA_DIR, "native.json");
+export const NATIVE_ON = process.env.ARUS_NATIVE !== "0";
+
+export function nativeJournal(): (NativeBatch & { submittedAt: string; receipt?: { verified: boolean; detail?: string } })[] {
+  return existsSync(NATIVE_FILE) ? JSON.parse(readFileSync(NATIVE_FILE, "utf8")) : [];
+}
+
+function saveNative(list: unknown[]) {
+  writeFileSync(NATIVE_FILE + ".tmp", JSON.stringify(list, null, 2));
+  renameSync(NATIVE_FILE + ".tmp", NATIVE_FILE);
+}
+
+/** Build and verify the native settlement receipt of every mirrored batch that does not have one yet. */
+export async function nativeReceipts(): Promise<string[]> {
+  const list = nativeJournal();
+  const done: string[] = [];
+  for (const n of list) {
+    if (n.receipt?.verified || n.lie) continue;
+    try {
+      const { verification } = await nativeReceipt(Number(n.batchIndex));
+      const v = verification as unknown as { valid?: boolean; ok?: boolean; reason?: string; errors?: string[] };
+      n.receipt = { verified: Boolean(v.valid ?? v.ok), detail: v.reason ?? (v.errors ?? []).join("; ") };
+      done.push(`native receipt ${n.batchIndex}: ${n.receipt.verified ? "verified" : n.receipt.detail}`);
+    } catch (err) {
+      n.receipt = { verified: false, detail: (err as Error).message.slice(0, 160) };
+    }
+  }
+  if (done.length) saveNative(list);
   return done;
 }
 

@@ -5,7 +5,8 @@ import { formatEther, getAddress, type Address } from "viem";
 import { replayPeriod } from "../core/solar.js";
 import { publicClient } from "../../scripts/lib-evm.js";
 import { ARUS, batchOf, CHAIN, FRAUD, PERIOD_SECONDS, read, SETTLEMENT, STATUS, WINDOW_SECONDS } from "./chain.js";
-import { journal } from "./sequencer.js";
+import { journal, nativeJournal } from "./sequencer.js";
+import { nativeState, ROLLUP } from "./native.js";
 
 export const PUBLIC = JSON.parse(readFileSync(new URL("../../config/accounts.public.json", import.meta.url), "utf8")) as {
   sequencer: { qor: string; evm: Address };
@@ -14,6 +15,15 @@ export const PUBLIC = JSON.parse(readFileSync(new URL("../../config/accounts.pub
 };
 
 const TOWER_JOURNAL = process.env.ARUS_TOWER_JOURNAL ?? new URL("../../state/tower/watchtower.json", import.meta.url).pathname;
+const TOWER_NATIVE = TOWER_JOURNAL.replace(/watchtower\.json$/, "native-watch.json");
+
+function readJson<T>(path: string, fallback: T): T {
+  try {
+    return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 type TowerRow = { index: string; verdict: string; detail: string; tx?: string; ms: number; proof?: string; leafIndex?: number; checkedAt: string; code?: string; vars?: Record<string, string | number> };
 
@@ -106,7 +116,10 @@ export async function pageState(run: RunState) {
       balanceQor: formatEther(balance),
     });
   }
+  const native = await nativeSummary(j);
+  for (const b of batches) (b as Record<string, unknown>).native = native.byArus[b.index] ?? null;
   const body = {
+    native: native.view,
     contract: {
       address: SETTLEMENT,
       deployTx: CHAIN.settlement.deployTx,
@@ -179,4 +192,64 @@ function dayStrip(batches: { period: number; status: string; index: number; with
 
 export function invalidate() {
   cache = null;
+}
+
+/** The native rollup's state, and for each Arus batch the inbox post and x/rdk batch that carry it. */
+async function nativeSummary(j: ReturnType<typeof journal>) {
+  const mirrored = nativeJournal();
+  const checks = readJson<{ batchIndex: number; verdict: string; tx?: string; upheld?: boolean; publishedRoot: string; honestRoot: string }[]>(TOWER_NATIVE, []);
+  const byArus: Record<number, unknown> = {};
+  try {
+    const { rollup, inbox, batches } = await nativeState();
+    const status = new Map(batches.map((b) => [b.batchIndex, b.status]));
+    for (const e of j) {
+      if (!e.native) continue;
+      const nb = mirrored.find((n) => Number(n.inboxStart) <= e.native!.sequence && e.native!.sequence <= Number(n.inboxEnd) && !n.lie);
+      byArus[Number(e.index)] = {
+        postTx: e.native.postTx,
+        sequence: e.native.sequence,
+        batchIndex: nb ? Number(nb.batchIndex) : null,
+        batchTx: nb?.tx ?? null,
+        status: nb ? status.get(Number(nb.batchIndex)) ?? "submitted" : null,
+        receiptVerified: nb?.receipt?.verified ?? false,
+      };
+    }
+    const create = readJson<Record<string, string>>(new URL("../../config/native.json", import.meta.url).pathname, {});
+    return {
+      byArus,
+      view: {
+        rollupId: ROLLUP,
+        status: rollup.status,
+        settlementMode: rollup.settlementMode,
+        executionVm: rollup.executionVm,
+        sequencing: rollup.sequencing,
+        proofSystem: rollup.proofSystem ?? "fraud",
+        escrowQor: Number(rollup.escrowBalance) / 1e6,
+        challengeWindowSec: rollup.challengeWindowSec ?? null,
+        createTx: create.createRollup ?? null,
+        inboxHead: inbox.headSequence,
+        inboxConsumed: inbox.consumedSequence,
+        batches: batches
+          .slice(-12)
+          .reverse()
+          .map((b) => {
+            const m = mirrored.find((n) => Number(n.batchIndex) === b.batchIndex);
+            const c = checks.find((x) => x.batchIndex === b.batchIndex);
+            return {
+              batchIndex: b.batchIndex,
+              status: b.status,
+              inboxStart: b.inboxStart,
+              inboxEnd: b.inboxEnd,
+              stateRoot: b.stateRoot,
+              tx: m?.tx ?? null,
+              lie: m?.lie ?? false,
+              receiptVerified: m?.receipt?.verified ?? false,
+              check: c ? { verdict: c.verdict, tx: c.tx ?? null, upheld: c.upheld ?? null } : null,
+            };
+          }),
+      },
+    };
+  } catch {
+    return { byArus, view: null };
+  }
 }

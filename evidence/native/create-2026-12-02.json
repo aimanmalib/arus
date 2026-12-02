@@ -1,0 +1,8 @@
+{
+  "createRollup": "677A9E995BF17CCC67C07FD20EE2B824E76B05B0D2FC0F1DDAD38C1281DD40D8",
+  "createRollupNote": "MsgCreateRollup arus-1: custom profile, optimistic, qledger-v1, based sequencing; 10,000 QOR stake (9,900 escrow + 100 burned) and 1,000 QOR x/multilayer layer stake",
+  "bondSubmitterRefused": "81D15D857185C9DF940EA5C96A0F767F445CF1D04A025529135F6D8C3BD8B695",
+  "bondSubmitterRefusedNote": "MsgBondRollupSubmitter 1,000 QOR refused: spendable 621.31 QOR",
+  "firstPost": "A0687040BD9B8D38593F69FB20D25AB3A47FD752399A5D0E07D83EA00996B20D",
+  "firstPostNote": "MsgPostRollupData: commitment of Arus v2 batch 2 (inbox sequence 1)"
+}

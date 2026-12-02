@@ -1,0 +1,7 @@
+{
+  "$comment": "The native rollup on x/rdk that mirrors Arus (written by hand from the creation transactions; scripts/rdk-create.ts reads the chain).",
+  "rollupId": "arus-1",
+  "createRollup": "677A9E995BF17CCC67C07FD20EE2B824E76B05B0D2FC0F1DDAD38C1281DD40D8",
+  "createdHeight": 11153529,
+  "firstPost": "A0687040BD9B8D38593F69FB20D25AB3A47FD752399A5D0E07D83EA00996B20D"
+}

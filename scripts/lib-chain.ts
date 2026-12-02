@@ -34,9 +34,10 @@ export async function broadcastUnified(
   mode: "hybrid" | "classical",
   messages: Parameters<EthNativeSigner["sign"]>[0]["messages"],
   fee = FEE,
+  registry?: ConstructorParameters<typeof EthNativeSigner>[1] extends infer O ? (O extends { registry?: infer R } ? R : never) : never,
 ): Promise<string> {
   const { accountNumber, sequence } = await accountSequence(acc.cosmos);
-  const signer = new EthNativeSigner(acc, { signMode: mode, rest: NET.rest });
+  const signer = new EthNativeSigner(acc, { signMode: mode, rest: NET.rest, ...(registry ? { registry } : {}) });
   const transport = await StargateClient.connect(NET.rpc);
   try {
     const res = await signer.signAndBroadcast(transport, { chainId: NET.chainId, accountNumber, sequence, fee, messages });

@@ -13,7 +13,7 @@ import { readingMessage } from "../core/messages.js";
 import { readAccounts, sealKeysOf, type Role } from "../../scripts/lib-accounts.js";
 import { publicClient } from "../../scripts/lib-evm.js";
 import { ARUS, ctx, meterKey } from "./chain.js";
-import { DATA_DIR, journal, loadActors, runHour, settleDue, type Actors } from "./sequencer.js";
+import { DATA_DIR, journal, loadActors, nativeReceipts, runHour, settleDue, NATIVE_ON, type Actors } from "./sequencer.js";
 import { invalidate, pageState, PUBLIC, type RunState } from "./state.js";
 
 const PORT = Number(process.env.PORT ?? 8080);
@@ -185,11 +185,12 @@ server.listen(PORT, process.env.HOST ?? "127.0.0.1", () => console.log(`arus on 
 
 // Settlement loop: finalize after the window, then relay withdrawals.
 let settling = false;
+let settlePass = 0;
 setInterval(async () => {
   if (settling || run.busy) return;
   settling = true;
   try {
-    const done = await settleDue(actors);
+    const done = [...(await settleDue(actors)), ...(NATIVE_ON && ++settlePass % 4 === 0 ? await nativeReceipts() : [])];
     if (done.length) {
       console.log(done.join("; "));
       invalidate();

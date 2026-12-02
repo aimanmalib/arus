@@ -12,6 +12,7 @@ import { checkBatch, checkRevealed, type FraudProof, type Verdict } from "../cor
 import { attestMessage, type Leaf } from "../core/messages.js";
 import { publicClient } from "../../scripts/lib-evm.js";
 import { ABI, batchOf, call, ctx, ensureWindow, meterKey, PERIOD_SECONDS, read, SETTLEMENT } from "./chain.js";
+import { challengeNative, checkNativeBatch, rdk, ROLLUP } from "./native.js";
 
 const DATA_DIR = process.env.ARUS_TOWER_DATA ?? new URL("../../state/tower", import.meta.url).pathname;
 mkdirSync(DATA_DIR, { recursive: true });
@@ -131,6 +132,49 @@ export async function watchOnce(tower: UnifiedAccount, keys: SealKeyPair): Promi
     } else if (!mine.some((x) => x.verdict === "alarm" && x.detail === verdict.why)) {
       add({ index: i.toString(), checkedAt: new Date().toISOString(), verdict: "alarm", detail: verdict.why, code: "alarm", ms: Date.now() - t0 });
     }
+  }
+  return fresh;
+}
+
+const NATIVE_FILE = join(DATA_DIR, "native-watch.json");
+
+export interface NativeCheck {
+  batchIndex: number;
+  checkedAt: string;
+  verdict: "sound" | "fraud";
+  publishedRoot: string;
+  honestRoot: string;
+  tx?: string;
+  upheld?: boolean;
+}
+
+export function nativeWatchJournal(): NativeCheck[] {
+  return existsSync(NATIVE_FILE) ? JSON.parse(readFileSync(NATIVE_FILE, "utf8")) : [];
+}
+
+/**
+ * Re-execute every new batch of the native rollup from its inbox and challenge the ones whose published state the
+ * inbox does not produce. The chain re-executes the same inputs and decides.
+ */
+export async function watchNativeOnce(tower: UnifiedAccount): Promise<NativeCheck[]> {
+  const j = nativeWatchJournal();
+  const seen = new Set(j.map((x) => x.batchIndex));
+  const fresh: NativeCheck[] = [];
+  const batches = await rdk.rest.listBatches(ROLLUP).catch(() => []);
+  for (const b of batches) {
+    if (seen.has(b.batchIndex) || b.status !== "submitted") continue;
+    const { fraud, proof, honestRoot } = await checkNativeBatch(b);
+    const entry: NativeCheck = { batchIndex: b.batchIndex, checkedAt: new Date().toISOString(), verdict: fraud ? "fraud" : "sound", publishedRoot: b.stateRoot, honestRoot };
+    if (fraud) {
+      entry.tx = await challengeNative(tower, b.batchIndex, proof);
+      await new Promise((r) => setTimeout(r, 7000));
+      const after = await rdk.rest.getBatch(ROLLUP, b.batchIndex).catch(() => null);
+      entry.upheld = after?.status === "rejected";
+    }
+    j.push(entry);
+    fresh.push(entry);
+    writeFileSync(NATIVE_FILE + ".tmp", JSON.stringify(j, null, 2));
+    renameSync(NATIVE_FILE + ".tmp", NATIVE_FILE);
   }
   return fresh;
 }
