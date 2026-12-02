@@ -21,7 +21,7 @@ session, inside a pipeline he set up for hackathons.
    to fix a known weakness while time remains: it added leaf challenges, deployed version 2 of the contract, and kept
    version 1 on chain as history.
 3. **Checks outside the model.** Foundry unit, fuzz and invariant tests; Vitest with real ML-DSA-87 keys and real
-   ML-KEM-1024 sealing; full cycles on the testnet, including two lying batches that the contract rejected;
+   ML-KEM-1024 sealing; full cycles on the testnet, including lying batches of each kind that the contract rejected;
    `pnpm verify`, which re-checks every batch from public data; Playwright in Chromium and WebKit (iPhone 13);
    gitleaks; a style linter for public text; CI on GitHub.
 
