@@ -1,7 +1,7 @@
 // The sequencer service: simulated meters sign one period of readings, the sequencer seals them, publishes the data,
 // signs the header with its ML-DSA-87 key and settles it. After the challenge window it finalizes the batch and relays
 // each household's withdrawal (the demo plays the households: it opens each envelope with that household's key).
-import { mkdirSync, readFileSync, writeFileSync, existsSync, renameSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync, existsSync, renameSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { pqcSign, type UnifiedAccount } from "@qorechain/sdk";
 import { resolveRecipient } from "@qorechain/qoreseal/network";
@@ -173,7 +173,12 @@ export async function settleDue(a: Actors): Promise<string[]> {
   }
   if (NATIVE_ON) {
     try {
-      const nb = await mirrorDue(a.sequencer);
+      // The fraud drill: an operator drops this file in the data folder; the next native batch publishes a state root its
+      // inbox does not produce, and the watchtower should get it rejected. It costs the sequencer its submitter bond.
+      const drillFlag = join(DATA_DIR, "native-drill");
+      const lie = existsSync(drillFlag);
+      const nb = await mirrorDue(a.sequencer, { lie });
+      if (nb && lie) unlinkSync(drillFlag);
       if (nb) {
         const list = nativeJournal();
         list.push({ ...nb, submittedAt: new Date().toISOString() });
