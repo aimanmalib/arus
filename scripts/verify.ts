@@ -90,11 +90,11 @@ for (let i = 0n; i < count; i++) {
 // ---- the native layer: rollup arus-1 on x/rdk
 if (only === null) {
   try {
-    const { rdk, ROLLUP, checkNativeBatch, nativeReceipt, accAt } = await import("../src/node/native.js");
+    const { rdk, ROLLUP, checkNativeBatch, nativeReceipt, accAt, allBatches, fraudHistory } = await import("../src/node/native.js");
     const { fetchQledgerEntries } = await import("@qorechain/rdk");
     const rollup = await rdk.rest.getRollup(ROLLUP);
     console.log(`native rollup ${ROLLUP}: ${rollup.status}, ${rollup.settlementMode}, ${rollup.executionVm}, ${rollup.sequencing} sequencing, escrow ${Number(rollup.escrowBalance) / 1e6} QOR`);
-    const batches = await rdk.rest.listBatches(ROLLUP).catch(() => []);
+    const batches = await allBatches();
     for (const nb of batches) {
       const lines: string[] = [];
       const check = (ok: boolean, what: string) => {
@@ -131,8 +131,14 @@ if (only === null) {
       console.log(`native batch ${nb.batchIndex} ${nb.status} (inbox posts ${nb.inboxStart + 1}..${nb.inboxEnd})`);
       for (const l of lines) console.log(l);
     }
+    // Rejected batches, named by their transactions: the chain gives a rejected batch's index to the next batch.
+    for (const h of await fraudHistory()) {
+      const who = h.challenger === PUB.watchtower.qor ? "the Arus watchtower" : `another account (${h.challenger})`;
+      console.log(`rejected native batch (index ${h.batchIndex}, submitted in ${h.submitTx}): fraud upheld in ${h.challengeTx}, challenged by ${who}, ${h.slashed} slashed`);
+    }
   } catch (e) {
-    console.log(`native layer not read: ${(e as Error).message.slice(0, 120)}`);
+    console.log(`FAIL native layer not read: ${(e as Error).message.slice(0, 120)}`);
+    failures++;
   }
 }
 console.log(failures ? `${failures} check(s) failed` : "every check passed");

@@ -197,14 +197,18 @@ export function invalidate() {
 /** The native rollup's state, and for each Arus batch the inbox post and x/rdk batch that carry it. */
 async function nativeSummary(j: ReturnType<typeof journal>) {
   const mirrored = nativeJournal();
-  const checks = readJson<{ batchIndex: number; verdict: string; tx?: string; upheld?: boolean; by?: string; publishedRoot: string; honestRoot: string }[]>(TOWER_NATIVE, []);
+  const checks = readJson<{ batchIndex: number; submittedAt?: number; verdict: string; tx?: string; upheld?: boolean; by?: string; publishedRoot: string; honestRoot: string }[]>(TOWER_NATIVE, []);
   const byArus: Record<number, unknown> = {};
   try {
-    const { rollup, inbox, batches } = await nativeState();
-    const status = new Map(batches.map((b) => [b.batchIndex, b.status]));
+    const { rollup, inbox, batches, history, bondUqor } = await nativeState();
+    // A rejected batch's index goes to the next batch, so the chain's batch list holds the live ones and the rejected
+    // ones come from the chain's events (fraudHistory), each named by its transactions.
+    const live = batches.filter((b) => b.status !== "rejected");
+    const status = new Map(live.map((b) => [b.batchIndex, b.status]));
+    const mine = (b: { batchIndex: number; stateRoot: string }) => mirrored.find((n) => Number(n.batchIndex) === b.batchIndex && n.stateRoot === b.stateRoot);
     for (const e of j) {
       if (!e.native) continue;
-      const nb = mirrored.find((n) => Number(n.inboxStart) <= e.native!.sequence && e.native!.sequence <= Number(n.inboxEnd) && !n.lie);
+      const nb = mirrored.find((n) => !n.lie && Number(n.inboxStart) <= e.native!.sequence && e.native!.sequence <= Number(n.inboxEnd) && status.has(Number(n.batchIndex)));
       byArus[Number(e.index)] = {
         postTx: e.native.postTx,
         sequence: e.native.sequence,
@@ -215,6 +219,35 @@ async function nativeSummary(j: ReturnType<typeof journal>) {
       };
     }
     const create = readJson<Record<string, string>>(new URL("../../config/native.json", import.meta.url).pathname, {});
+    const rows = [
+      ...live.map((b) => {
+        const m = mine(b);
+        const c = checks.find((x) => x.batchIndex === b.batchIndex && (x.submittedAt ? x.submittedAt === b.submittedAt : x.publishedRoot === b.stateRoot));
+        return {
+          batchIndex: b.batchIndex,
+          height: b.submittedAt,
+          status: b.status,
+          postFrom: b.inboxStart + 1,
+          postTo: b.inboxEnd,
+          tx: m?.tx ?? null,
+          lie: false,
+          receiptVerified: m?.receipt?.verified ?? false,
+          check: c ? { verdict: c.verdict, tx: c.tx ?? null, upheld: c.upheld ?? null, by: c.by ?? null } : null,
+        };
+      }),
+      ...history.map((h) => ({
+        batchIndex: h.batchIndex,
+        height: h.submitHeight ?? h.height,
+        status: "rejected",
+        postFrom: h.inboxStart !== null ? h.inboxStart + 1 : null,
+        postTo: h.inboxEnd,
+        tx: h.submitTx,
+        // Only the Arus sequencer submits to arus-1, and it publishes a wrong root only in a drill.
+        lie: h.submitter === PUBLIC.sequencer.qor,
+        receiptVerified: false,
+        check: { verdict: "fraud", tx: h.challengeTx, upheld: true, by: h.challenger },
+      })),
+    ].sort((a, b) => b.height - a.height);
     return {
       byArus,
       view: {
@@ -229,24 +262,9 @@ async function nativeSummary(j: ReturnType<typeof journal>) {
         createTx: create.createRollup ?? null,
         inboxHead: inbox.headSequence,
         inboxConsumed: inbox.consumedSequence,
-        batches: batches
-          .slice(-12)
-          .reverse()
-          .map((b) => {
-            const m = mirrored.find((n) => Number(n.batchIndex) === b.batchIndex);
-            const c = checks.find((x) => x.batchIndex === b.batchIndex);
-            return {
-              batchIndex: b.batchIndex,
-              status: b.status,
-              inboxStart: b.inboxStart,
-              inboxEnd: b.inboxEnd,
-              stateRoot: b.stateRoot,
-              tx: m?.tx ?? null,
-              lie: m?.lie ?? false,
-              receiptVerified: m?.receipt?.verified ?? false,
-              check: c ? { verdict: c.verdict, tx: c.tx ?? null, upheld: c.upheld ?? null, by: c.by ?? null } : null,
-            };
-          }),
+        bondQor: Number(bondUqor) / 1e6,
+        minBondQor: Number(ARUS.native?.submitterBondQor ?? 1000),
+        batches: rows.slice(0, 12),
       },
     };
   } catch {

@@ -258,12 +258,12 @@ function renderNative() {
           : `<span class="ok-t">${esc(t("native.check.sound"))}</span>`
         : `<span class="sub">${esc(t("native.check.waiting"))}</span>`;
       return `<li><b>${esc(t("native.batch", { i: b.batchIndex }))}</b> <span class="chip ${b.status === "rejected" ? "Rejected" : b.status === "finalized" ? "Finalized" : "Pending"}">${esc(t(`native.status.${b.status}`))}</span>${b.lie ? ` <span class="b-lie">${esc(t("native.drill"))}</span>` : ""}
-        <div class="sub">${esc(t("native.inbox", { from: b.inboxStart, to: b.inboxEnd }))}${txLink(b.tx)}${b.receiptVerified ? ` · ${esc(t("step.native.receipt"))}` : ""}</div><div>${check}</div></li>`;
+        <div class="sub">${b.postFrom ? esc(t("native.inbox", { from: b.postFrom, to: b.postTo })) : ""}${txLink(b.tx)}${b.receiptVerified ? ` · ${esc(t("step.native.receipt"))}` : ""}</div><div>${check}</div></li>`;
     })
     .join("");
   el.innerHTML = `
     <p>${esc(t("native.lede", { id: nv.rollupId, escrow: fmt(nv.escrowQor), window: Math.round((nv.challengeWindowSec ?? 3600) / 60) }))}${nv.createTx ? txLink(nv.createTx) : ""}</p>
-    <p class="sub">${esc(t("native.inboxState", { head: nv.inboxHead, consumed: nv.inboxConsumed }))}</p>
+    <p class="sub">${esc(t("native.inboxState", { head: nv.inboxHead, consumed: nv.inboxConsumed }))} ${esc(t(nv.bondQor >= nv.minBondQor ? "native.bond" : "native.bondShort", { bond: fmt(nv.bondQor), min: fmt(nv.minBondQor) }))}</p>
     ${rows ? `<ol class="native-list">${rows}</ol>` : `<p class="empty">${esc(t("native.none"))}</p>`}`;
 }
 

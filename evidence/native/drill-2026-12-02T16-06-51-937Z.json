@@ -1,0 +1,44 @@
+{
+  "at": "2026-12-02T16:06:51.937Z",
+  "rollupId": "arus-1",
+  "batchIndex": 1,
+  "publishedRoot": "f28eb86838b7dddd07daf78d67abe71cee7b70d86c5c0adbf2674743fb28c8ac",
+  "honestRoot": "ff51bb4bc870040363b3db566d324c5b4aba906fd0c0511ba6131b4f2a3b4536",
+  "inboxPosts": "7..7",
+  "submit": {
+    "tx": "88124BC24B86F75F5F2B98E0BB928D99C1B27308340F0086A8FD906C2427AB81",
+    "height": 11155438,
+    "code": 0,
+    "gasPrice": "2 uqor"
+  },
+  "challenge": {
+    "tx": "C8161BAD8E3E89813B210DA49FC9DDAA5198A0B1FDE046DCB32D28CDB3D993DB",
+    "height": 11155439,
+    "code": 0,
+    "challenger": "qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+    "gasPrice": "1 uqor",
+    "tries": [
+      {
+        "tx": "C8161BAD8E3E89813B210DA49FC9DDAA5198A0B1FDE046DCB32D28CDB3D993DB",
+        "at": 1973
+      }
+    ]
+  },
+  "fraudUpheld": {
+    "rollup_id": "arus-1",
+    "batch_index": "1",
+    "submitter": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+    "challenger": "qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+    "slashed": "1000000000uqor",
+    "challenger_reward": "500000000uqor",
+    "burned": "500000000uqor",
+    "msg_index": "0"
+  },
+  "creditedTo": {
+    "tx": "C8161BAD8E3E89813B210DA49FC9DDAA5198A0B1FDE046DCB32D28CDB3D993DB",
+    "height": 11155439,
+    "challenger": "qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p"
+  },
+  "arusWatchtowerFirst": true,
+  "batchStatus": "rejected"
+}

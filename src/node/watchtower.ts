@@ -12,7 +12,7 @@ import { checkBatch, checkRevealed, type FraudProof, type Verdict } from "../cor
 import { attestMessage, type Leaf } from "../core/messages.js";
 import { publicClient } from "../../scripts/lib-evm.js";
 import { ABI, batchOf, call, ctx, ensureWindow, meterKey, PERIOD_SECONDS, read, SETTLEMENT } from "./chain.js";
-import { challengeNative, checkNativeBatch, rdk, ROLLUP } from "./native.js";
+import { allBatches, challengeNative, checkNativeBatch, rdk, ROLLUP } from "./native.js";
 import { NET } from "../../scripts/lib-chain.js";
 
 const DATA_DIR = process.env.ARUS_TOWER_DATA ?? new URL("../../state/tower", import.meta.url).pathname;
@@ -83,7 +83,7 @@ export async function watchOnce(tower: UnifiedAccount, keys: SealKeyPair): Promi
       const [, leafIndex, deadline, open] = await read<[Address, number, bigint, boolean]>("challengeOf", [i]);
       if (open && now > deadline) {
         // No answer in time: the batch dies, and the bond plus the reward come back to the watchtower.
-        await ensureWindow(tower, 4, 600_000n);
+        await ensureWindow(tower, 1, 600_000n);
         const tx = (await call(tower, "rejectUnanswered", [i], 600_000n)).hash;
         add({ index: i.toString(), checkedAt: new Date().toISOString(), verdict: "unanswered", detail: `no answer for leaf ${leafIndex} in time`, code: "unanswered", vars: { house: leafIndex + 1 }, leafIndex, tx, ms: Date.now() - t0 });
       } else if (!open) {
@@ -127,7 +127,7 @@ export async function watchOnce(tower: UnifiedAccount, keys: SealKeyPair): Promi
     } else if (verdict.leafIndex !== undefined && !(await read<boolean>("isChallengeOpen", [i]))) {
       // Something the contract cannot judge without the readings: ask for them, with a bond.
       const bondWei = await read<bigint>("challengeBond");
-      await ensureWindow(tower, 4, 400_000n);
+      await ensureWindow(tower, 1, 400_000n, bondWei);
       const tx = (await call(tower, "challengeLeaf", [i, verdict.leafIndex], 400_000n, bondWei)).hash;
       add({ index: i.toString(), checkedAt: new Date().toISOString(), verdict: "challenge", detail: verdict.why, code: "challenge", vars: { house: verdict.leafIndex + 1 }, leafIndex: verdict.leafIndex, tx, ms: Date.now() - t0 });
     } else if (!mine.some((x) => x.verdict === "alarm" && x.detail === verdict.why)) {
@@ -141,6 +141,8 @@ const NATIVE_FILE = join(DATA_DIR, "native-watch.json");
 
 export interface NativeCheck {
   batchIndex: number;
+  /** The block the batch was submitted at. A rejected batch's index is used again by the next batch, so the pair is the key. */
+  submittedAt?: number;
   checkedAt: string;
   verdict: "sound" | "fraud";
   publishedRoot: string;
@@ -151,11 +153,15 @@ export interface NativeCheck {
   by?: string;
 }
 
-/** The transaction and the challenger of the upheld fraud on native batch `i`, read from the chain's events. */
-async function upheldBy(i: number): Promise<{ tx: string; challenger: string } | null> {
-  const q = encodeURIComponent(`rdk_fraud_upheld.rollup_id='${ROLLUP}' AND rdk_fraud_upheld.batch_index='${i}'`);
+/**
+ * The transaction and the challenger of the upheld fraud on native batch `i` submitted at block `from`, read from the
+ * chain's events. The first upheld challenge at or after that block: an earlier one belongs to an earlier batch that
+ * held the same index.
+ */
+async function upheldBy(i: number, from: number): Promise<{ tx: string; challenger: string } | null> {
+  const q = encodeURIComponent(`rdk_fraud_upheld.rollup_id='${ROLLUP}' AND rdk_fraud_upheld.batch_index='${i}' AND tx.height>=${from}`);
   try {
-    const r = await fetch(`${NET.rest}/cosmos/tx/v1beta1/txs?query=${q}&pagination.limit=1`, { signal: AbortSignal.timeout(15_000) });
+    const r = await fetch(`${NET.rest}/cosmos/tx/v1beta1/txs?query=${q}&pagination.limit=1&order_by=ORDER_BY_ASC`, { signal: AbortSignal.timeout(15_000) });
     const d = (await r.json()) as { tx_responses?: { txhash: string; events: { type: string; attributes: { key: string; value: string }[] }[] }[] };
     const t = d.tx_responses?.[0];
     if (!t) return null;
@@ -176,16 +182,23 @@ export function nativeWatchJournal(): NativeCheck[] {
  */
 export async function watchNativeOnce(tower: UnifiedAccount): Promise<NativeCheck[]> {
   const j = nativeWatchJournal();
-  const seen = new Set(j.map((x) => x.batchIndex));
+  // A batch is one submission: index and block. A rejected index is used again by the next batch.
+  const key = (i: number, h: number | undefined, root: string) => (h ? `${i}@${h}` : `${i}:${root}`);
+  const seen = new Set(j.map((x) => key(Number(x.batchIndex), x.submittedAt, x.publishedRoot)));
+  const settled = new Set(j.filter((x) => x.verdict === "sound").map((x) => Number(x.batchIndex)));
   const fresh: NativeCheck[] = [];
-  const batches = await rdk.rest.listBatches(ROLLUP).catch(() => []);
+  let from = 0;
+  while (settled.has(from)) from++;
+  const batches = await allBatches(from).catch(() => []);
   for (const b of batches) {
-    if (seen.has(b.batchIndex) || !["submitted", "challenged", "rejected"].includes(b.status)) continue;
+    if (seen.has(key(b.batchIndex, b.submittedAt, b.stateRoot)) || seen.has(`${b.batchIndex}:${b.stateRoot}`)) continue;
+    if (!["submitted", "challenged", "rejected"].includes(b.status)) continue;
     const { fraud, proof, honestRoot } = await checkNativeBatch(b);
-    const entry: NativeCheck = { batchIndex: b.batchIndex, checkedAt: new Date().toISOString(), verdict: fraud ? "fraud" : "sound", publishedRoot: b.stateRoot, honestRoot };
+    const entry: NativeCheck = { batchIndex: b.batchIndex, submittedAt: b.submittedAt, checkedAt: new Date().toISOString(), verdict: fraud ? "fraud" : "sound", publishedRoot: b.stateRoot, honestRoot };
     if (b.status === "rejected") {
-      // Another account challenged first; record the chain's decision and who filed it.
-      const u = await upheldBy(b.batchIndex);
+      // Challenged before this pass saw it (by this watchtower in the same flow as the batch, or by any other account):
+      // record the chain's decision and who filed it.
+      const u = await upheldBy(b.batchIndex, b.submittedAt);
       entry.upheld = true;
       if (u) {
         entry.tx = u.tx;
@@ -207,12 +220,12 @@ export async function watchNativeOnce(tower: UnifiedAccount): Promise<NativeChec
 
 async function attest(tower: UnifiedAccount, i: bigint, headerHash: Hex): Promise<Hex> {
   const sig = bytesToHex(pqcSign(tower.pqc.secretKey, hexToBytes(attestMessage(ctx, i, headerHash))));
-  await ensureWindow(tower, 4, 1_500_000n);
+  await ensureWindow(tower, 1, 1_500_000n);
   return (await call(tower, "attest", [i, sig], 1_500_000n)).hash;
 }
 
 async function prove(tower: UnifiedAccount, i: bigint, p: FraudProof, t0: number): Promise<TowerEntry> {
-  await ensureWindow(tower, 4, 3_000_000n);
+  await ensureWindow(tower, 1, 3_000_000n);
   const tx =
     p.kind === "BadTotal"
       ? (await call(tower, "proveBadTotal", [i, p.leaf, p.path, p.readings], 3_000_000n)).hash

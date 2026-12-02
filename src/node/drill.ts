@@ -1,6 +1,7 @@
 // The classical-key drill: what an attacker can do with the sequencer's secp256k1 key alone, the key a quantum computer
-// would recover first. Four attempts, each answered by the chain or the contract in its own words; nothing is spent
-// because every attempt is refused before inclusion. Used by scripts/classical-drill.ts and the page's drill button.
+// would recover first. Five attempts, each answered by the chain or the contract in its own words. The sequencer opens
+// an EVM window only for the transactions it is about to send (src/node/chain.ts ensureWindow), so between its actions
+// the EVM lane is closed to that key too. Used by scripts/classical-drill.ts and the page's drill button.
 import { msg, openEvmWindowMsg, type UnifiedAccount } from "@qorechain/sdk";
 import { formatEther, getAddress, parseEther, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -54,6 +55,7 @@ export async function classicalDrill(seq: UnifiedAccount): Promise<DrillResult> 
   }
 
   // 4. A forged batch: a header the sequencer never signed with ML-DSA-87; the secp256k1 key cannot make that signature.
+  // Simulated as the sequencer, so the answer is the contract's own check (a sent transaction would stop at the window).
   try {
     const h: Header = {
       index: await read<bigint>("batchCount"),
@@ -65,10 +67,19 @@ export async function classicalDrill(seq: UnifiedAccount): Promise<DrillResult> 
       leafCount: 1,
       readingCount: 1,
     };
-      await publicClient.simulateContract({ account: getAddress(seq.evm), address: SETTLEMENT, abi: ABI, functionName: "submitBatch", args: [h, `0x${"00".repeat(4627)}`] } as never);
+    await publicClient.simulateContract({ account: getAddress(seq.evm), address: SETTLEMENT, abi: ABI, functionName: "submitBatch", args: [h, `0x${"00".repeat(4627)}`] } as never);
     tries.push({ attempt: "settle a forged batch in ArusSettlement", refused: false, chainSaid: "simulation passed" });
   } catch (e) {
     tries.push({ attempt: "settle a forged batch in ArusSettlement", refused: true, chainSaid: revertName(e) });
+  }
+
+  // 5. Pay into ArusSettlement, the one contract the sequencer's windows ever allow, signed with secp256k1 only.
+  try {
+    const hash = await walletOf(seq).writeContract({ address: SETTLEMENT, abi: ABI, functionName: "fundPool", args: [], value: 1_000_000_000_000n, gas: 100_000n } as never);
+    const rc = await publicClient.waitForTransactionReceipt({ hash, timeout: 60_000 }).catch(() => null);
+    tries.push({ attempt: "pay into ArusSettlement (fundPool)", refused: rc?.status !== "success", chainSaid: rc ? `included with status ${rc.status} (a window of the sequencer's was open): ${hash}` : `sent ${hash}, never included` });
+  } catch (e) {
+    tries.push({ attempt: "pay into ArusSettlement (fundPool)", refused: true, chainSaid: said(e) });
   }
 
   await new Promise((r) => setTimeout(r, 6000));

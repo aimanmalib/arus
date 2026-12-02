@@ -39,6 +39,7 @@ const REGISTRY = createRdkRegistry();
 const ENV = { chainId: NET.chainId, rollupId: ROLLUP };
 const POST_FEE = { amount: [{ denom: "uqor", amount: "60000" }], gas: "600000" };
 const BATCH_FEE = { amount: [{ denom: "uqor", amount: "250000" }], gas: "2500000" };
+const MIN_BOND_UQOR = BigInt(Math.round(Number(ARUS.native?.submitterBondQor ?? 1000) * 1e6));
 const json = (v: unknown) => JSON.stringify(v, (_k, x) => (typeof x === "bigint" ? x.toString() : x instanceof Uint8Array ? bytesToHex(x) : x));
 
 /** What one settled Arus batch puts in the native inbox. Fixed key order, so the bytes are reproducible. */
@@ -80,6 +81,9 @@ export interface NativeBatch {
  * Returns null when nothing can be submitted yet.
  */
 export async function mirrorDue(seq: UnifiedAccount, opts: { lie?: boolean } = {}): Promise<NativeBatch | null> {
+  // Without the submitter bond the chain refuses the batch after charging its fee: wait for a bond instead.
+  const bond = await rdk.rest.getSubmitterBond(ROLLUP, seq.cosmos).catch(() => null);
+  if (!bond || BigInt(bond.amount ?? "0") < MIN_BOND_UQOR) return null;
   let plan;
   try {
     plan = await planQledgerBatch(rdk.rest, { chainId: NET.chainId, rollupId: ROLLUP, submitter: seq.cosmos, ledger: new QledgerLedger() });
@@ -137,11 +141,91 @@ export async function nativeReceipt(batchIndex: number) {
   return { receipt, verification };
 }
 
+/**
+ * Every batch from `from` on, in index order. The chain's list query leaves out rejected batches, so the gaps it leaves
+ * and the indices after the last listed one are read one by one until the chain has none.
+ */
+export async function allBatches(from = 0): Promise<BatchView[]> {
+  const listed = await rdk.rest.listBatches(ROLLUP, { startIndex: from }).catch(() => [] as BatchView[]);
+  const byIndex = new Map(listed.map((b) => [Number(b.batchIndex), b]));
+  const last = listed.length ? Math.max(...byIndex.keys()) : from - 1;
+  const out: BatchView[] = [];
+  for (let i = from; ; i++) {
+    const b = byIndex.get(i) ?? (await rdk.rest.getBatch(ROLLUP, i).catch(() => null));
+    if (b) out.push(b);
+    else if (i > last) break;
+  }
+  return out;
+}
+
+type TxR = { txhash: string; height: string; timestamp: string; events: { type: string; attributes: { key: string; value: string }[] }[] };
+
+async function txsWhere(query: string, order: "ORDER_BY_ASC" | "ORDER_BY_DESC", limit: number): Promise<TxR[]> {
+  const r = await fetch(`${NET.rest}/cosmos/tx/v1beta1/txs?query=${encodeURIComponent(query)}&pagination.limit=${limit}&order_by=${order}`, { signal: AbortSignal.timeout(15_000) });
+  if (!r.ok) throw new Error(`tx search ${r.status}`);
+  return ((await r.json()) as { tx_responses?: TxR[] }).tx_responses ?? [];
+}
+
+const attrsOf = (t: TxR, type: string) => Object.fromEntries((t.events.find((e) => e.type === type)?.attributes ?? []).map((a) => [a.key, a.value]));
+
+export interface RejectedBatch {
+  batchIndex: number;
+  submitter: string;
+  submitTx: string | null;
+  submitHeight: number | null;
+  inboxStart: number | null;
+  inboxEnd: number | null;
+  challengeTx: string;
+  height: number;
+  time: string;
+  challenger: string;
+  slashed: string;
+}
+
+let fraudMemo: { at: number; rows: RejectedBatch[] } | null = null;
+
+/**
+ * Every batch the chain rejected for fraud, read from its events: the upheld challenge, and the submission it undid
+ * (the last batch with that index before it). The chain gives a rejected batch's index to the next batch, so a
+ * rejected batch is named by its transactions, not by its index. Read at most once a minute.
+ */
+export async function fraudHistory(): Promise<RejectedBatch[]> {
+  if (fraudMemo && Date.now() - fraudMemo.at < 60_000) return fraudMemo.rows;
+  const rows: RejectedBatch[] = [];
+  for (const t of await txsWhere(`rdk_fraud_upheld.rollup_id='${ROLLUP}'`, "ORDER_BY_ASC", 100)) {
+    const known = fraudMemo?.rows.find((r) => r.challengeTx === t.txhash);
+    if (known) {
+      rows.push(known);
+      continue;
+    }
+    const a = attrsOf(t, "rdk_fraud_upheld");
+    const sub = (await txsWhere(`rdk_inbox_consumed.rollup_id='${ROLLUP}' AND rdk_inbox_consumed.batch_index='${a.batch_index}' AND tx.height<=${t.height}`, "ORDER_BY_DESC", 1))[0];
+    const c = sub ? attrsOf(sub, "rdk_inbox_consumed") : {};
+    rows.push({
+      batchIndex: Number(a.batch_index),
+      submitter: a.submitter ?? "",
+      submitTx: sub?.txhash ?? null,
+      submitHeight: sub ? Number(sub.height) : null,
+      inboxStart: c.inbox_start !== undefined ? Number(c.inbox_start) : null,
+      inboxEnd: c.inbox_end !== undefined ? Number(c.inbox_end) : null,
+      challengeTx: t.txhash,
+      height: Number(t.height),
+      time: t.timestamp,
+      challenger: a.challenger ?? "",
+      slashed: a.slashed ?? "",
+    });
+  }
+  fraudMemo = { at: Date.now(), rows };
+  return rows;
+}
+
 export async function nativeState() {
   const r = await rdk.rest.getRollup(ROLLUP);
   const inbox = await rdk.rest.getInbox(ROLLUP);
-  const batches = await rdk.rest.listBatches(ROLLUP).catch(() => [] as BatchView[]);
-  return { rollup: r, inbox, batches };
+  const batches = await allBatches();
+  const history = await fraudHistory().catch(() => [] as RejectedBatch[]);
+  const bond = await rdk.rest.getSubmitterBond(ROLLUP, r.creator).catch(() => null);
+  return { rollup: r, inbox, batches, history, bondUqor: bond ? String(bond.amount ?? "0") : "0" };
 }
 
 export const nativeJson = json;

@@ -3,72 +3,89 @@ batch 0 Rejected
   ok   published data hashes to the data hash 0x9482a4e197…
   ok   its leaf hashes make the state root
   ok   header hash = hash of the rebuilt header (links to the previous batch)
-  ok   sequencer's ML-DSA-87 signature in 0x88b110ca8d… verifies against its registered key
+  ok   sequencer's ML-DSA-87 signature in 0x88b110ca8d… verifies against its registered key (@qorechain/pqc)
   note rejected (Unanswered) in 0x3ffb22229b2de880964dbde7840fe8f6caca417a6336148225e1280150f544fd
 batch 1 Finalized, attested by the watchtower
   ok   published data hashes to the data hash 0x5f9265edf8…
   ok   its leaf hashes make the state root
   ok   header hash = hash of the rebuilt header (links to the previous batch)
-  ok   sequencer's ML-DSA-87 signature in 0x1279405fd2… verifies against its registered key
+  ok   sequencer's ML-DSA-87 signature in 0x1279405fd2… verifies against its registered key (@qorechain/pqc)
   ok   receipt id 0x8714a0be16… recomputed from its fields
   ok   verifyReceipt on chain
 batch 2 Finalized, attested by the watchtower
   ok   published data hashes to the data hash 0x99e7839864…
   ok   its leaf hashes make the state root
   ok   header hash = hash of the rebuilt header (links to the previous batch)
-  ok   sequencer's ML-DSA-87 signature in 0x0c8b66455f… verifies against its registered key
+  ok   sequencer's ML-DSA-87 signature in 0x0c8b66455f… verifies against its registered key (@qorechain/pqc)
   ok   receipt id 0x0f343cc591… recomputed from its fields
   ok   verifyReceipt on chain
 batch 3 Rejected
   ok   published data hashes to the data hash 0x66116f2447…
   ok   its leaf hashes make the state root
   ok   header hash = hash of the rebuilt header (links to the previous batch)
-  ok   sequencer's ML-DSA-87 signature in 0xc61c8ced4a… verifies against its registered key
+  ok   sequencer's ML-DSA-87 signature in 0xc61c8ced4a… verifies against its registered key (@qorechain/pqc)
   note rejected (BadTotal) in 0x38fefd60e0af8916b806816f020b3cb3bd0090bf68698e2920f3c35525c1ccef
 batch 4 Rejected
   ok   published data hashes to the data hash 0x6f5746fe8f…
   ok   its leaf hashes make the state root
   ok   header hash = hash of the rebuilt header (links to the previous batch)
-  ok   sequencer's ML-DSA-87 signature in 0x6ad6c0ff6e… verifies against its registered key
+  ok   sequencer's ML-DSA-87 signature in 0x6ad6c0ff6e… verifies against its registered key (@qorechain/pqc)
   note rejected (BadSignature) in 0xeb7cffcbc15803e41e0ffdf9adf2288540153ccb1980fa67828c8f5fdf54f7cc
 batch 5 Rejected
   ok   published data hashes to the data hash 0x3e03f78ad7…
   ok   its leaf hashes make the state root
   ok   header hash = hash of the rebuilt header (links to the previous batch)
-  ok   sequencer's ML-DSA-87 signature in 0x76ceabbaf7… verifies against its registered key
+  ok   sequencer's ML-DSA-87 signature in 0x76ceabbaf7… verifies against its registered key (@qorechain/pqc)
   note rejected (Unanswered) in 0x7095828ddcba94437857f9649b36015d44ad9c8c9caebcf507f9d33d13516b7f
 batch 6 Finalized, attested by the watchtower
   ok   published data hashes to the data hash 0x42dac250ca…
   ok   its leaf hashes make the state root
   ok   header hash = hash of the rebuilt header (links to the previous batch)
-  ok   sequencer's ML-DSA-87 signature in 0x1535985d52… verifies against its registered key
+  ok   sequencer's ML-DSA-87 signature in 0x1535985d52… verifies against its registered key (@qorechain/pqc)
   ok   receipt id 0xe2f5114b48… recomputed from its fields
   ok   verifyReceipt on chain
 batch 7 Rejected
   ok   published data hashes to the data hash 0xd6159c84ca…
   ok   its leaf hashes make the state root
   ok   header hash = hash of the rebuilt header (links to the previous batch)
-  ok   sequencer's ML-DSA-87 signature in 0x4329ab043d… verifies against its registered key
+  ok   sequencer's ML-DSA-87 signature in 0x4329ab043d… verifies against its registered key (@qorechain/pqc)
   note rejected (BadSignature) in 0xeec3c1b5858559e864f1c44e6084eeee21f1df3b3e62fba6da72ad363c396cb2
 batch 8 Finalized, attested by the watchtower
   ok   published data hashes to the data hash 0x4ed67e6205…
   ok   its leaf hashes make the state root
   ok   header hash = hash of the rebuilt header (links to the previous batch)
-  ok   sequencer's ML-DSA-87 signature in 0xddb4c10acd… verifies against its registered key
+  ok   sequencer's ML-DSA-87 signature in 0xddb4c10acd… verifies against its registered key (@qorechain/pqc)
   ok   receipt id 0xf97cb97899… recomputed from its fields
   ok   verifyReceipt on chain
 batch 9 Finalized, attested by the watchtower
   ok   published data hashes to the data hash 0x85e91c0175…
   ok   its leaf hashes make the state root
   ok   header hash = hash of the rebuilt header (links to the previous batch)
-  ok   sequencer's ML-DSA-87 signature in 0x32126b2468… verifies against its registered key
+  ok   sequencer's ML-DSA-87 signature in 0x32126b2468… verifies against its registered key (@qorechain/pqc)
   ok   receipt id 0x0435738293… recomputed from its fields
   ok   verifyReceipt on chain
 batch 10 Finalized, attested by the watchtower
   ok   published data hashes to the data hash 0x4bae6565cd…
   ok   its leaf hashes make the state root
   ok   header hash = hash of the rebuilt header (links to the previous batch)
-  ok   sequencer's ML-DSA-87 signature in 0x57f9317147… verifies against its registered key
+  ok   sequencer's ML-DSA-87 signature in 0x57f9317147… verifies against its registered key (@qorechain/pqc)
   ok   receipt id 0xa918a57f2b… recomputed from its fields
   ok   verifyReceipt on chain
+batch 11 Finalized, attested by the watchtower
+  ok   published data hashes to the data hash 0x199a9b654b…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x2d90039792… verifies against its registered key (@qorechain/pqc)
+  ok   receipt id 0xcd9a87349a… recomputed from its fields
+  ok   verifyReceipt on chain
+native rollup arus-1: active, optimistic, qledger-v1, based sequencing, escrow 9900 QOR
+native batch 0 submitted (inbox posts 1..6)
+  ok   re-executing inbox posts 1..6 gives the published state root
+  ok   settlement receipt: anchored under the creator's ML-DSA-87 key, verified against chain state
+  ok   inbox commitment of Arus batch 2: its receipt 0x0f343cc591… verifies in the settlement contract
+  ok   inbox commitment of Arus batch 1: its receipt 0x8714a0be16… verifies in the settlement contract
+  ok   inbox commitment of Arus batch 6: its receipt 0xe2f5114b48… verifies in the settlement contract
+  ok   inbox commitment of Arus batch 8: its receipt 0xf97cb97899… verifies in the settlement contract
+  ok   inbox commitment of Arus batch 9: its receipt 0x0435738293… verifies in the settlement contract
+  ok   inbox commitment of Arus batch 10: its receipt 0xa918a57f2b… verifies in the settlement contract
 every check passed

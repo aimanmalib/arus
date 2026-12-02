@@ -47,6 +47,7 @@ export async function feeCap(): Promise<bigint> {
 export async function openWindow(
   acc: UnifiedAccount,
   o: { blocks: number; maxTxs: number; targets: string[]; gasPerTx: bigint; valueWei?: bigint },
+  fee?: { amount: { denom: string; amount: string }[]; gas: string },
 ) {
   const cap = await feeCap();
   const weiBudget = o.gasPerTx * cap * BigInt(o.maxTxs) + (o.valueWei ?? 0n);
@@ -58,7 +59,7 @@ export async function openWindow(
     maxValue,
     ...(o.targets.length ? { allowedTargets: o.targets } : {}),
   });
-  const tx = await broadcastUnified(acc, "hybrid", [msg]);
+  const tx = await broadcastUnified(acc, "hybrid", [msg], fee);
   await new Promise((r) => setTimeout(r, 7000));
   return tx;
 }

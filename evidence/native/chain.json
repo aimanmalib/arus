@@ -1,0 +1,255 @@
+{
+  "rollupId": "arus-1",
+  "readAt": "2026-12-02T16:10:03.397Z",
+  "source": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs?query=<event>.rollup_id='arus-1'",
+  "transactions": [
+    {
+      "kind": "create",
+      "tx": "677A9E995BF17CCC67C07FD20EE2B824E76B05B0D2FC0F1DDAD38C1281DD40D8",
+      "height": 11153529,
+      "time": "2026-12-02T15:20:19Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "sequencing": "based",
+        "set_by": "creator"
+      }
+    },
+    {
+      "kind": "post",
+      "tx": "A0687040BD9B8D38593F69FB20D25AB3A47FD752399A5D0E07D83EA00996B20D",
+      "height": 11153684,
+      "time": "2026-12-02T15:24:05Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "sequence": "1",
+        "data_hash": "e41a70913e9117452d22b2f93bfcc7e53a7645f6bfc4ece1094e770613a9c58d",
+        "size": "444",
+        "billable_bytes": "1024",
+        "fee": "10240uqor",
+        "poster": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+        "inbox_acc": "49a2d3c139f28aaa22eec6534adf848d7675886ae37cdc193afe86d017ec2188"
+      }
+    },
+    {
+      "kind": "post",
+      "tx": "861CC1387D659535BB9D0B9E22402B115390EEB448C30BFCFB82E0D5FB213144",
+      "height": 11153904,
+      "time": "2026-12-02T15:29:24Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "sequence": "2",
+        "data_hash": "790f49e487f6d204bbbb019ec6194b63693517f0f8935adfd8af67b23a21bd86",
+        "size": "444",
+        "billable_bytes": "1024",
+        "fee": "10240uqor",
+        "poster": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+        "inbox_acc": "bf37a2047d268a5e91b3ece75e9c181c9a52b04919b60f9fbda141e4c24bc59a"
+      }
+    },
+    {
+      "kind": "post",
+      "tx": "C7BAD22F6A26F62CF4BF8E40BC267FC0B01093B56D3754B48423E5F7EF020C83",
+      "height": 11153914,
+      "time": "2026-12-02T15:29:39Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "sequence": "3",
+        "data_hash": "96ec249f9f03789803ed5768c336e7966e63cb36bafdacab05536adfa3912512",
+        "size": "444",
+        "billable_bytes": "1024",
+        "fee": "10240uqor",
+        "poster": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+        "inbox_acc": "7eda6021491cc4ecee51ae86feec50566f539156a547416159eacea3d8a65d42"
+      }
+    },
+    {
+      "kind": "post",
+      "tx": "AE7AFB8D6F79F103A66FC111A2C2FDD53FDDBD766037FDDC1514DE105D252616",
+      "height": 11153921,
+      "time": "2026-12-02T15:29:49Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "sequence": "4",
+        "data_hash": "1878a4266df6c90aa90f79817fe4a15c46a5907e41e9b354345baf0d5678c8a5",
+        "size": "444",
+        "billable_bytes": "1024",
+        "fee": "10240uqor",
+        "poster": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+        "inbox_acc": "0cc152802a3ffb50ddf68dad62154bba400bc8cdd0d86ca77db454b14b2ca410"
+      }
+    },
+    {
+      "kind": "post",
+      "tx": "30AE1D8202FB687021230B11ADE31388FC679F50C86E94BA789E108927CEC981",
+      "height": 11153929,
+      "time": "2026-12-02T15:30:02Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "sequence": "5",
+        "data_hash": "620ac73d03f5dd3a5f4802e02bae62b77c4e0de1d89bc8f8782631bc7c5d81cd",
+        "size": "444",
+        "billable_bytes": "1024",
+        "fee": "10240uqor",
+        "poster": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+        "inbox_acc": "f6116a20a66dd70ac35c3bf3e06f7f1fc1ae94c7b853ea7ec2ebce57ab7cf317"
+      }
+    },
+    {
+      "kind": "post",
+      "tx": "35DB6D3FDF7F17E64AC4E5A1ABC2A9B938A400C52AD1E19DDC46E557E8060570",
+      "height": 11153937,
+      "time": "2026-12-02T15:30:14Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "sequence": "6",
+        "data_hash": "52792c38cfc6b22f4b895ed00f5866e70a4858e23eeeee6b07dcc019183089a4",
+        "size": "445",
+        "billable_bytes": "1024",
+        "fee": "10240uqor",
+        "poster": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+        "inbox_acc": "90f880e443da6f22b6b5bc4db9e425079edd894b0befc55ca563778d513d5e86"
+      }
+    },
+    {
+      "kind": "bond",
+      "tx": "FCB20A851B24E83796719449318642793A41BD33782C30994C12503077DC6316",
+      "height": 11154374,
+      "time": "2026-12-02T15:40:53Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "submitter": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+        "bond": "1000000000uqor"
+      }
+    },
+    {
+      "kind": "batch",
+      "tx": "D8B161C37053CB57986F1DC81D834C7C297F7EA8326B2D74F39A7A2AD56ABC05",
+      "height": 11154379,
+      "time": "2026-12-02T15:41:00Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "batch_index": "0",
+        "inbox_start": "0",
+        "inbox_end": "6"
+      }
+    },
+    {
+      "kind": "post",
+      "tx": "33417B9A244CB33219E15830B9533ABFD716B60CB21E8FF1297BBE6540E8D963",
+      "height": 11154623,
+      "time": "2026-12-02T15:46:58Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "sequence": "7",
+        "data_hash": "5997ad344c202fc7b20a4cd7205b577cebfe93c7ae4e39551567665414a45500",
+        "size": "445",
+        "billable_bytes": "1024",
+        "fee": "10240uqor",
+        "poster": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+        "inbox_acc": "0f00b7bb5ef3b079197722ab7115622fe3707c2090c1364119b6d4d926a86f61"
+      }
+    },
+    {
+      "kind": "batch",
+      "tx": "429E691D495EA4361E91B3FCD631D916F4AD9A9B14B88D1A457F3316D6B9BCDE",
+      "height": 11154640,
+      "time": "2026-12-02T15:47:24Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "batch_index": "1",
+        "inbox_start": "6",
+        "inbox_end": "7"
+      }
+    },
+    {
+      "kind": "fraud upheld",
+      "tx": "84C7A04F6C69F66310F715158B21A4D042BB0FD4E0527152F1669717A9E7DEE8",
+      "height": 11154641,
+      "time": "2026-12-02T15:47:25Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "batch_index": "1",
+        "submitter": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+        "challenger": "qor1ratyegj6gxuvdaqjzh7f7x2ufs5f5rgmpu79vw",
+        "slashed": "1000000000uqor",
+        "challenger_reward": "500000000uqor",
+        "burned": "500000000uqor"
+      }
+    },
+    {
+      "kind": "inbox rolled back",
+      "tx": "84C7A04F6C69F66310F715158B21A4D042BB0FD4E0527152F1669717A9E7DEE8",
+      "height": 11154641,
+      "time": "2026-12-02T15:47:25Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "consumed_sequence": "6"
+      }
+    },
+    {
+      "kind": "bond",
+      "tx": "15928242D6DAD537967D52426C380407B666CBFEA2FF221D9E84BD1BCC095485",
+      "height": 11155084,
+      "time": "2026-12-02T15:58:13Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "submitter": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+        "bond": "1000000000uqor"
+      }
+    },
+    {
+      "kind": "batch",
+      "tx": "88124BC24B86F75F5F2B98E0BB928D99C1B27308340F0086A8FD906C2427AB81",
+      "height": 11155438,
+      "time": "2026-12-02T16:06:52Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "batch_index": "1",
+        "inbox_start": "6",
+        "inbox_end": "7"
+      }
+    },
+    {
+      "kind": "fraud upheld",
+      "tx": "C8161BAD8E3E89813B210DA49FC9DDAA5198A0B1FDE046DCB32D28CDB3D993DB",
+      "height": 11155439,
+      "time": "2026-12-02T16:06:54Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "batch_index": "1",
+        "submitter": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+        "challenger": "qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+        "slashed": "1000000000uqor",
+        "challenger_reward": "500000000uqor",
+        "burned": "500000000uqor"
+      }
+    },
+    {
+      "kind": "inbox rolled back",
+      "tx": "C8161BAD8E3E89813B210DA49FC9DDAA5198A0B1FDE046DCB32D28CDB3D993DB",
+      "height": 11155439,
+      "time": "2026-12-02T16:06:54Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "consumed_sequence": "6"
+      }
+    }
+  ]
+}

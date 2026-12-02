@@ -4,10 +4,13 @@ import { fetchPqcStatus, evmToQor, type UnifiedAccount } from "@qorechain/sdk";
 import { getAddress, type Abi, type Address, type Hex } from "viem";
 import type { Ctx } from "../core/messages.js";
 import { NET } from "../../scripts/lib-chain.js";
-import { openWindow, publicClient, send, windowStatus } from "../../scripts/lib-evm.js";
+import { feeCap, openWindow, publicClient, send, windowStatus } from "../../scripts/lib-evm.js";
 
 const root = new URL("../../", import.meta.url);
 export const ARUS = JSON.parse(readFileSync(new URL("config/arus.json", root), "utf8"));
+// A window lives this many blocks (about a second each) and costs one hybrid-signed transaction (~190k gas) to open.
+const WINDOW_BLOCKS = Number(ARUS.window?.blocks ?? 300);
+const WINDOW_FEE = { amount: [{ denom: "uqor", amount: String(ARUS.window?.feeUqor ?? 37_500) }], gas: String(ARUS.window?.gas ?? 300_000) };
 export const CHAIN = JSON.parse(readFileSync(new URL("config/chain.json", root), "utf8"));
 const abiPath = new URL("config/ArusSettlement.abi.json", root);
 const outPath = new URL("contracts/out/ArusSettlement.sol/ArusSettlement.json", root);
@@ -59,13 +62,19 @@ export async function meterKey(meter: Address): Promise<Uint8Array | null> {
   return bytes.length === 2592 ? new Uint8Array(bytes) : null;
 }
 
-/** Make sure `acc` has a live window scoped to the settlement contract with room for `txs` more transactions. */
-export async function ensureWindow(acc: UnifiedAccount, txs: number, gasPerTx: bigint): Promise<string | null> {
+/**
+ * Open an EVM window for the transactions about to be sent and nothing more: `txs` of them, to the settlement contract
+ * only, with a budget for their gas and `valueWei`, for `window.blocks` blocks (config). Between actions no window is
+ * open, so the account's secp256k1 key alone can send nothing; a window that is still open admits only what is left of
+ * that budget. `open` > `txs` sizes one window for a loop of calls (each call then asks for 1).
+ */
+export async function ensureWindow(acc: UnifiedAccount, txs: number, gasPerTx: bigint, valueWei = 0n, open = txs): Promise<string | null> {
   const w = await windowStatus(acc);
   const scoped = w.allowedTargets.length === 1 && w.allowedTargets[0].toLowerCase() === SETTLEMENT.toLowerCase();
-  const room = w.remainingTxs >= BigInt(txs) && w.remainingBlocks > 60n && w.remainingValue > 2_000_000n;
+  const needUqor = (gasPerTx * (await feeCap()) * BigInt(txs) + valueWei + 999_999_999_999n) / 1_000_000_000_000n;
+  const room = w.remainingTxs >= BigInt(txs) && w.remainingBlocks > 30n && w.remainingValue >= needUqor;
   if (w.live && scoped && room) return null;
-  return openWindow(acc, { blocks: 17_000, maxTxs: 400, targets: [SETTLEMENT], gasPerTx });
+  return openWindow(acc, { blocks: WINDOW_BLOCKS, maxTxs: Math.max(open, txs), targets: [SETTLEMENT], gasPerTx, valueWei }, WINDOW_FEE);
 }
 
 export async function call(acc: UnifiedAccount, functionName: string, args: unknown[], gas: bigint, value?: bigint) {

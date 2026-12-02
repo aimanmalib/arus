@@ -68,5 +68,11 @@
     "submitterBondQor": 1000,
     "batchMinPosts": 4,
     "batchMaxWaitMinutes": 120
+  },
+  "window": {
+    "$comment": "EVM windows: opened for exactly the transactions about to be sent (count, gas, value), scoped to the settlement contract, alive this many blocks. Between actions none is open, so a stolen secp256k1 key alone sends nothing.",
+    "blocks": 300,
+    "gas": 300000,
+    "feeUqor": 37500
   }
 }

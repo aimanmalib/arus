@@ -107,10 +107,11 @@ export async function runHour(a: Actors, tamper: Tamper = { kind: "none" }): Pro
     { mode: 0o600 },
   );
   const sig = bytesToHex(pqcSign(a.sequencer.pqc.secretKey, hexToBytes(headerMessage(ctx, built.header))));
-  await ensureWindow(a.sequencer, 8, 1_500_000n);
   // Keep at least two slashes in the bond, so a lie is always worth proving.
   const slash = BigInt(ARUS.contract.slashWei);
-  if ((await read<bigint>("bond")) < 2n * slash) await call(a.sequencer, "postBond", [], 150_000n, BigInt(ARUS.contract.bondWei));
+  const topUp = (await read<bigint>("bond")) < 2n * slash;
+  await ensureWindow(a.sequencer, topUp ? 2 : 1, 1_500_000n, topUp ? BigInt(ARUS.contract.bondWei) : 0n);
+  if (topUp) await call(a.sequencer, "postBond", [], 150_000n, BigInt(ARUS.contract.bondWei));
   const { hash } = await call(a.sequencer, "submitBatch", [built.header, sig], 1_500_000n);
   const entry: JournalEntry = {
     index: index.toString(),
@@ -142,7 +143,7 @@ export async function settleDue(a: Actors): Promise<string[]> {
       continue;
     }
     if (b.status === 1 && !open && now >= b.windowEnd + 5n) {
-      await ensureWindow(a.sequencer, 6, 400_000n);
+      await ensureWindow(a.sequencer, 1, 400_000n);
       e.finalizeTx = (await call(a.sequencer, "finalize", [index], 400_000n)).hash;
       done.push(`finalized ${index}`);
       saveJournal(j);
@@ -242,7 +243,7 @@ async function answer(a: Actors, index: bigint, leafIndex: number): Promise<NonN
   const readings = { slots: rs.map((r) => BigInt(r.slot)), whs: rs.map((r) => r.wh), sigHashes: rs.map((r) => keccak256(r.sig)) };
   const hashes = readings.slots.map((slot, j) => readingHash(ctx, leaf.meter, slot, readings.whs[j], readings.sigHashes[j]));
   if (readingsHash(hashes) !== leaf.readingsHash) return { leafIndex, unanswerable: true };
-  await ensureWindow(a.sequencer, 4, 2_500_000n);
+  await ensureWindow(a.sequencer, 1, 2_500_000n);
   const { hash } = await call(a.sequencer, "answerChallenge", [index, leaf, pathOf(plain.leafHashes, leafIndex), readings, rs.map((r) => r.sig)], 2_500_000n);
   return { leafIndex, answerTx: hash };
 }
@@ -268,7 +269,7 @@ async function withdrawAll(a: Actors, index: bigint, dataHash: Hex) {
       leaf = { ...p, wh: BigInt(p.wh) };
     }
     if ((await read<boolean>("withdrawn", [index, leaf.leafIndex])) || leaf.wh === 0n) continue;
-    await ensureWindow(a.sequencer, 4, 400_000n);
+    await ensureWindow(a.sequencer, 1, 400_000n, 0n, listed.length - i);
     const { hash } = await call(a.sequencer, "withdraw", [index, leaf, pathOf(listed, i)], 400_000n);
     out.push({ household: leaf.household, wh: leaf.wh.toString(), tx: hash });
   }

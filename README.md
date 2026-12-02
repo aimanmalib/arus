@@ -109,6 +109,14 @@ rollup module ([`src/node/native.ts`](src/node/native.ts), built on `@qorechain/
   sequencer's submitter bond: [`FCB20A85…6316`](https://explore.qore.network/tx/FCB20A851B24E83796719449318642793A41BD33782C30994C12503077DC6316?network=testnet).
 - The watchtower re-executes every native batch from the inbox (`buildQledgerFraudProof`, `checkQledgerFraud`) and
   files `MsgChallengeBatch` against one whose state root the inbox does not produce; the chain re-executes and decides.
+- Fraud drill: batch 1 published a state root its inbox does not produce
+  ([`429E691D…BCDE`](https://explore.qore.network/tx/429E691D495EA4361E91B3FCD631D916F4AD9A9B14B88D1A457F3316D6B9BCDE?network=testnet)).
+  In the same block another account on the network challenged it, and the chain re-executed the inbox and upheld the
+  fraud: `rdk_fraud_upheld`, the sequencer's 1,000 QOR bond slashed, the inbox rolled back
+  ([`84C7A04F…DEE8`](https://explore.qore.network/tx/84C7A04F6C69F66310F715158B21A4D042BB0FD4E0527152F1669717A9E7DEE8?network=testnet);
+  [`evidence/native/drill-2026-12-02.json`](evidence/native/drill-2026-12-02.json)). The Arus watchtower's own
+  re-execution reached the same verdict seconds later. Any account may challenge, and on diana some do it for the
+  reward: a lie on the native layer does not wait for our watchtower.
 - The commitments are not ledger transactions, so an honest native batch publishes the empty qledger state root:
   household Wh and withdrawals live in the settlement contract, and the native rollup anchors their receipts.
 
