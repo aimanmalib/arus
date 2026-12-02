@@ -37,6 +37,7 @@ const run: RunState = { busy: false };
 let runsToday = { day: "", n: 0 };
 // A run, the settlement loop and the drill take turns with the sequencer key (src/node/gate.ts).
 const gate = new Gate();
+let runWaiting = false;
 let lastRunAt = Date.now(); // no automatic run right after a restart
 
 const TYPES: Record<string, string> = {
@@ -75,14 +76,24 @@ async function startRun(kind: Tamper["kind"]): Promise<{ ok: boolean; why?: stri
   const now = Date.now();
   const today = new Date().toISOString().slice(0, 10);
   if (runsToday.day !== today) runsToday = { day: today, n: 0 };
-  if (run.busy || gate.heldBy !== null) return { ok: false, why: "busy" };
+  if (run.busy || drill.busy || drill.waiting || gate.heldBy === "drill") return { ok: false, why: "busy" };
   if (now < (run.cooldownUntil ?? 0) * 1000) return { ok: false, why: "cooldown" };
   if (runsToday.n >= RUN.maxRunsPerDay) return { ok: false, why: "daily-limit" };
   const bal = Number(formatEther(await publicClient.getBalance({ address: getAddress(actors.sequencer.evm) })));
   const tower = Number(formatEther(await publicClient.getBalance({ address: getAddress(PUBLIC.watchtower.evm) })));
   if (bal < RUN.minSequencerQor || tower < RUN.minWatchtowerQor) return { ok: false, why: "budget" };
-  // The sequencer key is shared with the settlement loop and the drill: take turns.
-  if (!gate.take("run")) return { ok: false, why: "busy" };
+  // The sequencer key is shared with the settlement loop and the drill: take turns. A settlement pass lasts seconds, so
+  // wait for it (no new pass starts meanwhile); a drill or another run means busy.
+  let mine = false;
+  runWaiting = true;
+  try {
+    for (const end = Date.now() + 20_000; !(mine = gate.take("run")) && Date.now() < end && gate.heldBy === "settle"; ) {
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  } finally {
+    runWaiting = false;
+  }
+  if (!mine) return { ok: false, why: "busy" };
   runsToday.n++;
   Object.assign(run, { busy: true, kind, startedAt: new Date().toISOString(), error: undefined });
   const tamper: Tamper =
@@ -172,7 +183,19 @@ const server = createServer(async (req, res) => {
       // One at a time, at most once a minute, and never while a run or the settlement loop is using the sequencer key:
       // their EVM windows would let the stolen key send, and their fees would show up in the drill's balance.
       if (Date.now() - drill.at < 60_000) return json(res, 429, { ok: false, why: "cooldown", last: drill.last });
-      if (run.busy || !gate.take("drill")) return json(res, 429, { ok: false, why: "busy", last: drill.last });
+      if (run.busy || drill.busy || drill.waiting) return json(res, 429, { ok: false, why: "busy", last: drill.last });
+      // The settlement loop holds the key for a few seconds every 15 s: wait for it (the loop starts no new pass while the
+      // drill waits). A run holds it much longer: refuse at once.
+      drill.waiting = true;
+      let mine = false;
+      try {
+        for (const end = Date.now() + 30_000; !(mine = gate.take("drill")) && Date.now() < end && !run.busy && gate.heldBy !== "run"; ) {
+          await new Promise((r) => setTimeout(r, 250));
+        }
+      } finally {
+        drill.waiting = false;
+      }
+      if (!mine) return json(res, 429, { ok: false, why: "busy", last: drill.last });
       drill.busy = true;
       try {
         drill.last = await classicalDrill(actors.sequencer);
@@ -214,10 +237,10 @@ server.listen(PORT, process.env.HOST ?? "127.0.0.1", () => console.log(`arus on 
 
 // Settlement loop: finalize after the window, then relay withdrawals.
 let settling = false;
-const drill: { busy: boolean; at: number; last: DrillResult | null } = { busy: false, at: 0, last: null };
+const drill: { busy: boolean; waiting: boolean; at: number; last: DrillResult | null } = { busy: false, waiting: false, at: 0, last: null };
 let settlePass = 0;
 setInterval(async () => {
-  if (settling || run.busy || !gate.take("settle")) return;
+  if (settling || run.busy || runWaiting || drill.waiting || !gate.take("settle")) return;
   settling = true;
   try {
     const done = [...(await settleDue(actors)), ...(NATIVE_ON && ++settlePass % 4 === 0 ? await nativeReceipts() : [])];
