@@ -25,12 +25,14 @@ test.describe("the Arus page", () => {
     expect(errors).toEqual([]);
   });
 
-  test("a household opens its own readings, each with a valid meter signature", async ({ page }) => {
+  test("a household opens its own readings, each signature checked in this browser against the chain's key", async ({ page }) => {
     await page.goto("/?lang=en");
     await page.locator('[data-view="1"]').click();
     await expect(page.locator("#strip .bar").first()).toBeVisible({ timeout: 60_000 });
     await expect(page.locator(".pane.own .readings li")).toHaveCount(4);
     await expect(page.locator(".pane.own .readings .ok")).toHaveCount(4);
+    // The browser's own check (key from the chain's x/pqc registry, bytes rebuilt here), not the server's verdict.
+    await expect(page.locator(".pane.own .readings .ok", { hasText: "checked in this browser" })).toHaveCount(4, { timeout: 30_000 });
     await expect(page.locator(".pane.pub .cipher")).toContainText(/[0-9a-f]{64}/);
   });
 
