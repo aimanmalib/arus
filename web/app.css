@@ -95,7 +95,8 @@ h1 {
   margin: 0 0 20px -4px;
 }
 .lede { font-size: 1.1875rem; line-height: 1.5; margin: 0 0 10px; max-width: 34em; }
-.source { margin: 0 0 24px; font-size: 0.875rem; color: var(--muted); }
+.source { margin: 0 0 8px; font-size: 0.875rem; color: var(--muted); }
+.film { margin: 0 0 24px; font-weight: 650; font-stretch: 85%; }
 .actions { display: grid; gap: 14px; }
 .btn {
   font: inherit; font-weight: 650; font-stretch: 85%; cursor: pointer; border-radius: 10px; min-height: 48px;

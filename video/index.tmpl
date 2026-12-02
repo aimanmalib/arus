@@ -22,6 +22,8 @@
       .frame img { display: block; width: 100%; }
       .side { position: absolute; left: 120px; top: 250px; width: 560px; }
       .side .note { margin-top: 24px; }
+      .head { position: absolute; left: 150px; right: 150px; top: 120px; }
+      .head .note { margin-top: 16px; max-width: 1500px; }
       .tag { display: inline-block; border-radius: 14px; padding: 14px 24px; font: 650 36px/1 var(--f); font-stretch: 85%; margin: 0 16px 16px 0; color: #fff; }
       .tag.sig { background: var(--ink); } .tag.kem { background: var(--cipher); } .tag.ok { background: var(--ok); } .tag.bad { background: var(--bad); }
       .flow { display: grid; grid-template-columns: 1fr 90px 1fr 90px 1fr; align-items: center; gap: 0; margin-top: 50px; }
@@ -74,20 +76,20 @@
         </div>
       </div>
       <div id="s5" class="clip scene" data-start="35.1" data-duration="8.3" data-track-index="1" data-track-kind="graphics">
-        <div class="side"><div class="mid">Run the next hour</div><p class="note">12 meter signatures checked by the watchtower, then attested on chain.</p></div>
-        <div id="s5f" class="frame" style="left:740px;top:150px;width:1060px"><img src="assets/shots/batch-attested.png" alt=""></div>
+        <div class="head"><div class="mid">Run the next hour</div><p class="note">12 meter signatures checked by the watchtower, then attested on chain.</p></div>
+        <div id="s5f" class="frame" style="left:150px;top:380px;width:1620px"><img src="assets/shots/batch-attested.png" alt=""></div>
       </div>
       <div id="s6" class="clip scene" data-start="43.4" data-duration="7.4" data-track-index="1" data-track-kind="graphics">
-        <div class="side"><div class="mid">Receipt, then withdrawals</div><p class="note">After the challenge window. Every row links its testnet transaction.</p></div>
-        <div id="s6f" class="frame" style="left:740px;top:140px;width:1060px"><img src="assets/shots/batch-settled.png" alt=""></div>
+        <div class="head"><div class="mid">Receipt, then withdrawals</div><p class="note">After the challenge window. Every row links its testnet transaction.</p></div>
+        <div id="s6f" class="frame" style="left:150px;top:330px;width:1620px"><img src="assets/shots/batch-settled.png" alt=""></div>
       </div>
       <div id="s7" class="clip scene" data-start="50.8" data-duration="9.3" data-track-index="1" data-track-kind="graphics">
-        <div class="side"><div class="mid" style="color:var(--bad)">Lie: +2,500 Wh</div><p class="note">The watchtower sends proveBadTotal. The contract rejects the batch and pays the watchtower from the bond.</p></div>
-        <div id="s7f" class="frame" style="left:740px;top:180px;width:1060px"><img src="assets/shots/lie-inflate.png" alt=""></div>
+        <div class="head"><div class="mid" style="color:var(--bad)">Lie: +2,500 Wh</div><p class="note">The watchtower sends proveBadTotal. The contract rejects the batch and pays the watchtower from the bond.</p></div>
+        <div id="s7f" class="frame" style="left:150px;top:380px;width:1620px"><img src="assets/shots/lie-inflate.png" alt=""></div>
       </div>
       <div id="s8" class="clip scene" data-start="60.1" data-duration="8.6" data-track-index="1" data-track-kind="graphics">
-        <div class="side"><div class="mid" style="color:var(--bad)">Lie: a reading tripled</div><p class="note">proveBadSignature: pqcVerify runs inside the contract against the meter's key.</p></div>
-        <div id="s8f" class="frame" style="left:740px;top:180px;width:1060px"><img src="assets/shots/lie-forge.png" alt=""></div>
+        <div class="head"><div class="mid" style="color:var(--bad)">Lie: a reading tripled</div><p class="note">proveBadSignature: pqcVerify runs inside the contract against the meter's key.</p></div>
+        <div id="s8f" class="frame" style="left:150px;top:380px;width:1620px"><img src="assets/shots/lie-forge.png" alt=""></div>
       </div>
       <div id="s9" class="clip scene" data-start="68.7" data-duration="6.4" data-track-index="1" data-track-kind="graphics">
         <div id="s9f" class="frame" style="left:110px;top:120px;width:1700px"><img src="assets/shots/da.png" alt=""></div>

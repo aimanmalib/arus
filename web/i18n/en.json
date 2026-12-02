@@ -7,7 +7,7 @@
   "nav.code": "Source",
   "nav.switch": "BM",
   "nav.switchLabel": "Baca dalam Bahasa Melayu",
-  "hero.lede": "A smart meter reports every 15 minutes, and those readings show when a family wakes, cooks and leaves the house. Arus is a rollup for that data: each reading stays sealed with ML-KEM-1024, each hour settles on QoreChain under the sequencer's ML-DSA-87 signature, and an independent watchtower can prove any lie on chain.",
+  "hero.lede": "A smart meter reports every 15 minutes, and detailed meter data shows when a home is empty, when people sleep and when they eat. Arus is a rollup for that data: each reading stays sealed with ML-KEM-1024, each hour settles on QoreChain under the sequencer's ML-DSA-87 signature, and an independent watchtower can prove any lie on chain.",
   "hero.source": "Why it matters: Molina-Markham et al., Private memoirs of a smart meter, BuildSys 2010.",
   "act.honest": "Run the next hour",
   "act.badTitle": "Or make the sequencer lie",
@@ -101,5 +101,6 @@
   "why.meter": "House {house}'s leaf names a meter that is not enrolled to it",
   "why.count": "House {house}'s leaf counts a different number of readings",
   "why.slot": "House {house}'s reading {j} falls outside the hour",
-  "why.repeat": "House {house}'s reading {j} repeats a 15-minute slot"
+  "why.repeat": "House {house}'s reading {j} repeats a 15-minute slot",
+  "hero.film": "Watch the 90-second film"
 }

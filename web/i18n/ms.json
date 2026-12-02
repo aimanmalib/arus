@@ -7,7 +7,7 @@
   "nav.code": "Kod sumber",
   "nav.switch": "EN",
   "nav.switchLabel": "Read in English",
-  "hero.lede": "Meter pintar melapor setiap 15 minit, dan bacaan itu menunjukkan bila sesebuah keluarga bangun, memasak dan keluar rumah. Arus ialah rollup untuk data itu: setiap bacaan kekal bersegel dengan ML-KEM-1024, setiap jam diselesaikan di QoreChain di bawah tandatangan ML-DSA-87 penyusun (sequencer), dan watchtower bebas boleh membuktikan sebarang penipuan di rantai.",
+  "hero.lede": "Meter pintar melapor setiap 15 minit, dan data meter yang terperinci menunjukkan bila rumah kosong, bila penghuni tidur dan bila mereka makan. Arus ialah rollup untuk data itu: setiap bacaan kekal bersegel dengan ML-KEM-1024, setiap jam diselesaikan di QoreChain di bawah tandatangan ML-DSA-87 penyusun (sequencer), dan watchtower bebas boleh membuktikan sebarang penipuan di rantai.",
   "hero.source": "Mengapa penting: Molina-Markham et al., Private memoirs of a smart meter, BuildSys 2010.",
   "act.honest": "Jalankan jam seterusnya",
   "act.badTitle": "Atau suruh sequencer menipu",
@@ -101,5 +101,6 @@
   "why.meter": "Daun Rumah {house} menamakan meter yang tidak didaftar kepadanya",
   "why.count": "Daun Rumah {house} mengira bilangan bacaan yang berbeza",
   "why.slot": "Bacaan {j} Rumah {house} terletak di luar jam itu",
-  "why.repeat": "Bacaan {j} Rumah {house} mengulang slot 15 minit"
+  "why.repeat": "Bacaan {j} Rumah {house} mengulang slot 15 minit",
+  "hero.film": "Tonton filem 90 saat"
 }
