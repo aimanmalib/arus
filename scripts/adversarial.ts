@@ -12,7 +12,7 @@ import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { decodeFunctionData, getAddress, keccak256, toHex, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { ABI, CHAIN, read, SETTLEMENT } from "../src/node/chain.js";
+import { ABI, CHAIN, SETTLEMENT } from "../src/node/chain.js";
 import { publicClient, revertName } from "./lib-evm.js";
 
 const arg = (name: string) => {
@@ -80,14 +80,17 @@ const decode = async (hash: Hex) => decodeFunctionData({ abi: ABI, data: (await 
 
 const block = await publicClient.getBlockNumber();
 const now = BigInt(Math.floor(Date.now() / 1000));
-const batchCount = await read<bigint>("batchCount");
-const lastHeaderHash = await read<Hex>("lastHeaderHash");
-const operator = getAddress(await read<Address>("operator"));
-const sequencer = getAddress(await read<Address>("sequencer"));
-const challengeBond = await read<bigint>("challengeBond");
+// Every read and every call at the same block: a batch the live page submits meanwhile cannot change the expected reason.
+const at = <T>(functionName: string, args: unknown[] = []) =>
+  publicClient.readContract({ address: SETTLEMENT, abi: ABI, functionName: functionName as never, args: args as never, blockNumber: block }) as Promise<T>;
+const batchCount = await at<bigint>("batchCount");
+const lastHeaderHash = await at<Hex>("lastHeaderHash");
+const operator = getAddress(await at<Address>("operator"));
+const sequencer = getAddress(await at<Address>("sequencer"));
+const challengeBond = await at<bigint>("challengeBond");
 // A free hour long past: nobody holds it, so only the signature can refuse the header.
 let free = 490_000n;
-while ((await read<bigint>("periodHolder", [free])) !== 0n) free++;
+while ((await at<bigint>("periodHolder", [free])) !== 0n) free++;
 
 type Header = { index: bigint; prevHeaderHash: Hex; stateRoot: Hex; dataHash: Hex; period: bigint; totalWh: bigint; leafCount: number; readingCount: number };
 type Leaf = { household: Address; meter: Address; wh: bigint; readingCount: number; readingsHash: Hex; envelopeHash: Hex; leafIndex: number };

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1, 2 December 2026 (UTC)
+
+- The hostile-call script reads the contract's state at the same block it calls, so a batch the live page submits during
+  a run cannot change the expected reason (a false CI failure, not a false pass).
+
 ## 0.6.0, 2 December 2026 (UTC)
 
 - 898 hostile calls against the live contract v3 at block 11162428, 0 accepted: forged and one-byte-altered ML-DSA-87
