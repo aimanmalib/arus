@@ -14,6 +14,12 @@ test.describe("the Arus page", () => {
     // at least one batch settled with a receipt, and one lie rejected
     await expect(page.locator(".chip.Finalized").first()).toBeVisible();
     await expect(page.locator(".chip.Rejected").first()).toBeVisible();
+    // three ways to make the sequencer lie
+    await expect(page.locator("[data-run=inflate], [data-run=forge], [data-run=hide]")).toHaveCount(3);
+    // a batch whose readings nobody could show: challenged, unanswered, rejected
+    const hidden = page.locator(".batch", { hasText: "the sequencer committed readings it cannot show" }).first();
+    await expect(hidden.getByText(/Watchtower asked for House \d's readings on chain/)).toBeVisible();
+    await expect(hidden.getByText(/No answer within 60 s: rejected/)).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);

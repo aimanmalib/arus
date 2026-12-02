@@ -1,14 +1,14 @@
 {
  "enjin": "pakej-juri",
  "versi": "e30d642d4b43",
- "masa": "2026-12-02T14:02:52Z",
+ "masa": "2026-12-02T14:50:27Z",
  "mp4": "video/demo.mp4",
- "sha256_mp4": "659504ef119e9de699ddd6c746a7df9e245d018ba5783877e632bdcb6fb23d11",
- "bait_mp4": 15721229,
+ "sha256_mp4": "c6be8934e2b57ae597975cdfcf319495d4e67dfb1fd9ad9d6dca4703b96c3d8a",
+ "bait_mp4": 15685308,
  "ukur": {
   "fail": "video/demo.mp4",
-  "tempoh_video": 90.0,
-  "tempoh_audio": 89.984,
+  "tempoh_video": 98.0,
+  "tempoh_audio": 97.984,
   "lufs": -16.5,
   "puncak_dbtp": -3.6,
   "lebar": 1920,
@@ -21,8 +21,8 @@
   "lulus": true
  },
  "sebelum": {
-  "lufs": -14.3,
-  "puncak_dbtp": -1.4
+  "lufs": -14.2,
+  "puncak_dbtp": -1.2
  },
  "suara": {
   "penjana": "vp",
@@ -63,6 +63,10 @@
     "sha256": "72a8410be3144ec6119b492d093d53e2fa26acec918124c1bd9faea710d6728f"
    },
    {
+    "id": "tipu3",
+    "sha256": "87cb105df071354ea521f04f8bc95a97dd8a419a866604e7c38c9e1d596ba750"
+   },
+   {
     "id": "sulit",
     "sha256": "90814e854d4f80985d15e99570f625fcb24bc317acc4583a71cec671081bae24"
    },
@@ -79,7 +83,7 @@
  "hyperframes": "0.9.52",
  "filem": {
   "fail": "video/filem.json",
-  "sha256": "a393d35604e2e916e318b2bb057c4c7e8823ec213338262c3a6fb8789d189a89"
+  "sha256": "d6a9a2621903629447eee301de86b08a962aef22151e0185b5e39aeebc328e7d"
  },
  "tema": {
   "fail": [],
