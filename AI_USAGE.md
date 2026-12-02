@@ -17,6 +17,9 @@ session, inside a pipeline he set up for hackathons.
    against the checkpoints, built the next part, ran the tests, committed and pushed, and wrote progress to a report
    for the coordinator. It found QoreChain's native rollup module in the SDK, read its parameters on diana (a
    10,000 QOR stake), and kept the contract design from the brief, with a header that mirrors `MsgSubmitBatch`.
+   Later the same day it found that its own threat model listed withheld data as unpunished, and the pipeline's rule is
+   to fix a known weakness while time remains: it added leaf challenges, deployed version 2 of the contract, and kept
+   version 1 on chain as history.
 3. **Checks outside the model.** Foundry unit, fuzz and invariant tests; Vitest with real ML-DSA-87 keys and real
    ML-KEM-1024 sealing; full cycles on the testnet, including two lying batches that the contract rejected;
    `pnpm verify`, which re-checks every batch from public data; Playwright in Chromium and WebKit (iPhone 13);

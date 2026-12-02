@@ -80,7 +80,7 @@ for (let i = 0n; i < count; i++) {
       check(id === b.receiptId, `receipt id ${id.slice(0, 12)}… recomputed from its fields`);
       check(await read<boolean>("verifyReceipt", [i, b.receiptId]), "verifyReceipt on chain");
     }
-    if (b.status === 3) lines.push(`  note rejected by a ${FRAUD[b.fraud]} proof in ${ev.rejected.get(i) ?? "?"}`);
+    if (b.status === 3) lines.push(`  note rejected (${FRAUD[b.fraud]}) in ${ev.rejected.get(i) ?? "?"}`);
     console.log(`batch ${i} ${STATUS[b.status]}${b.attested ? ", attested by the watchtower" : ""}`);
     for (const l of lines) console.log(l);
   }

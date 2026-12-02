@@ -1,5 +1,5 @@
 // node video/tangkap.mjs: the film's captures, from the live site. It presses the real buttons (testnet transactions):
-// one honest hour, then each of the two lies, and photographs each batch once the watchtower has acted on it.
+// one honest hour, then each of the three lies, and photographs each batch once the watchtower has acted on it.
 // assets/shots/log.json records what each press returned and which batch each picture shows.
 import { chromium } from "@playwright/test";
 import { writeFileSync } from "node:fs";
@@ -55,6 +55,8 @@ const lie1 = await press("inflate", (t) => t.status === "Rejected");
 await shootBatch(lie1, "lie-inflate.png");
 const lie2 = await press("forge", (t) => t.status === "Rejected");
 await shootBatch(lie2, "lie-forge.png");
+const lie3 = await press("hide", (t) => t.status === "Rejected");
+await shootBatch(lie3, "lie-hide.png");
 // the honest batch: wait for its receipt and withdrawals
 for (;;) {
   const s = await state();

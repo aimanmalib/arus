@@ -1,0 +1,40 @@
+$ tsx scripts/verify.ts
+batch 0 Rejected
+  ok   published data hashes to the data hash 0x9482a4e197…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x88b110ca8d… verifies against its registered key
+  note rejected (Unanswered) in 0x3ffb22229b2de880964dbde7840fe8f6caca417a6336148225e1280150f544fd
+batch 1 Finalized, attested by the watchtower
+  ok   published data hashes to the data hash 0x5f9265edf8…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x1279405fd2… verifies against its registered key
+  ok   receipt id 0x8714a0be16… recomputed from its fields
+  ok   verifyReceipt on chain
+batch 2 Finalized, attested by the watchtower
+  ok   published data hashes to the data hash 0x99e7839864…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x0c8b66455f… verifies against its registered key
+  ok   receipt id 0x0f343cc591… recomputed from its fields
+  ok   verifyReceipt on chain
+batch 3 Rejected
+  ok   published data hashes to the data hash 0x66116f2447…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0xc61c8ced4a… verifies against its registered key
+  note rejected (BadTotal) in 0x38fefd60e0af8916b806816f020b3cb3bd0090bf68698e2920f3c35525c1ccef
+batch 4 Rejected
+  ok   published data hashes to the data hash 0x6f5746fe8f…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x6ad6c0ff6e… verifies against its registered key
+  note rejected (BadSignature) in 0xeb7cffcbc15803e41e0ffdf9adf2288540153ccb1980fa67828c8f5fdf54f7cc
+batch 5 Rejected
+  ok   published data hashes to the data hash 0x3e03f78ad7…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x76ceabbaf7… verifies against its registered key
+  note rejected (Unanswered) in 0x7095828ddcba94437857f9649b36015d44ad9c8c9caebcf507f9d33d13516b7f
+every check passed

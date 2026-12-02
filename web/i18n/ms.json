@@ -74,7 +74,7 @@
   "how.3.t": "Kepala diselesaikan di rantai",
   "how.3.d": "ArusSettlement menyemak tandatangan ML-DSA-87 kepala dengan prakompil pqcVerify terhadap kunci berdaftar sequencer. Kunci klasik tidak boleh menghantar batch.",
   "how.4.t": "Watchtower menyemak atau membuktikan",
-  "how.4.d": "Proses berasingan membuka setiap sampul, mengesahkan semula setiap tandatangan meter dan mengira semula akar. Ia memberi atestasi, atau menghantar bukti penipuan yang kontrak semak sendiri, termasuk tandatangan meter melalui pqcVerify.",
+  "how.4.d": "Proses berasingan membuka setiap sampul, mengesahkan semula setiap tandatangan meter dan mengira semula akar. Ia memberi atestasi, atau menghantar bukti penipuan yang kontrak semak sendiri, termasuk tandatangan meter melalui pqcVerify. Bila data hilang atau tidak sepadan, ia mencabar daun itu dengan bon; sequencer mesti mendedahkan bacaan di rantai dalam masa, atau batch ditolak.",
   "how.5.t": "Resit, kemudian pengeluaran",
   "how.5.d": "Selepas tempoh cabaran, finalize mengeluarkan resit penyelesaian yang sesiapa boleh kira semula. Isi rumah kemudian mengeluarkan Wh terbukti dengan laluan Merkle dan dibayar dari kolam.",
   "how.threat": "Baca model ancaman",

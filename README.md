@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/arus/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/arus/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/arus/blob/main/LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-2f5a8f" alt="Licence: Apache-2.0"></a> <img src="https://img.shields.io/badge/QoreChain-Diana%20testnet-17231c" alt="QoreChain Diana testnet"> <img src="https://img.shields.io/badge/category-Protocol%20Builders-c98200" alt="Category: Protocol Builders"></p>
 
 <p align="center"><b>A post-quantum rollup for smart-meter data.</b> · <i>Rollup pasca-kuantum untuk data meter pintar.</i><br>
-<a href="https://arus.sasateguh.com"><b>live demo</b></a> · <a href="https://arus.sasateguh.com/video/arus.mp4">demo video</a> · <a href="#try-it-in-two-minutes">try it</a> · <a href="#on-the-testnet">on the testnet</a> · <a href="docs/threat-model.md">threat model</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://arus.sasateguh.com/video/arus.mp4"><b>▶︎ demo video (1:38)</b></a> · <a href="https://arus.sasateguh.com"><b>live demo</b></a> · <a href="#try-it-in-two-minutes">try it</a> · <a href="#on-the-testnet">on the testnet</a> · <a href="docs/threat-model.md">threat model</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by Aiman Malib and Hana</p>
 
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="760" alt="The Arus page: the replay day as a grid of hourly batches for three homes, the buttons to run an honest hour or make the sequencer lie, and the list of batches with their testnet transactions."></p>
@@ -21,7 +21,7 @@ Arus is an application rollup for that data on the QoreChain testnet:
 |---|---|
 | ML-DSA-signed batches | Each hourly batch header is signed with the sequencer's ML-DSA-87 key. `ArusSettlement.submitBatch` checks it on chain with the `pqcVerify` precompile against the key in the chain's registry (`pqcKeyStatus`). |
 | ML-KEM data protection | Each household's readings, with the meter's ML-DSA-87 signatures, are sealed with ML-KEM-1024 (QoreSeal) to that household and the watchtower, using the keys they registered in the chain's KEM registry. The published data is ciphertext and hashes. |
-| Watchtower | A separate process with its own key opens every envelope, re-verifies every meter signature and recomputes every leaf and the root. It attests with an ML-DSA-87 signature the contract checks, or sends a fraud proof the contract judges itself. |
+| Watchtower | A separate process with its own key opens every envelope, re-verifies every meter signature and recomputes every leaf and the root. It attests with an ML-DSA-87 signature the contract checks, or sends a fraud proof the contract judges itself. When data is missing or does not match its leaf, it challenges the leaf with a bond: the sequencer must reveal the readings on chain in time, or the batch is rejected. |
 | Verified settlement receipt | After the challenge window, `finalize` emits a `SettlementReceipt` whose id anyone can recompute; `verifyReceipt` checks it on chain, and `pnpm verify` rebuilds every receipt from public data with no key. |
 | Withdrawal | A household proves its leaf in a finalized batch with a Merkle path; `withdraw` credits the Wh and pays the feed-in credit from the pool. Anyone may send it; the money goes to the household in the leaf. |
 | Threat model | [`docs/threat-model.md`](docs/threat-model.md) |
@@ -36,6 +36,8 @@ No wallet. Open **<https://arus.sasateguh.com>**.
 2. Press **Add 2,500 Wh to a house** or **Triple one meter reading**. The sequencer signs a lying batch, and the
    watchtower proves the lie on chain: a wrong total, or a meter signature that `pqcVerify` rejects inside the contract.
    The batch is rejected, the watchtower is paid from the sequencer's bond, and the next honest run re-settles the hour.
+   **Hide one house's readings** commits a leaf no signed readings can back: the watchtower challenges it, the
+   sequencer cannot answer within 60 seconds, and the batch is rejected.
 3. Switch the replay day to **House 2 opens its data**. The cells turn into that home's 15-minute readings, opened with
    House 2's ML-KEM key; the other homes stay sealed. Below, the published data for the same batch is ciphertext.
 
@@ -54,11 +56,13 @@ meter ──ML-DSA-87 signed reading (every 15 min)──▶ sequencer
 watchtower ◀── published data, envelopes it can open ───────────┘
    │ re-verify every meter signature against the meter's registered key, recompute leaves and root
    ├── sound ──▶ attest(index, ML-DSA-87 signature)                 (checked on chain)
-   └── lie   ──▶ proveBadTotal / proveBadSignature                  (judged on chain, pqcVerify for the meter)
+   ├── lie   ──▶ proveBadTotal / proveBadSignature                  (judged on chain, pqcVerify for the meter)
+   └── data missing or not matching ──▶ challengeLeaf (bond) ──▶ sequencer answerChallenge: readings revealed on chain
+                                                                 └─ no answer in time ──▶ rejectUnanswered
 after the challenge window: finalize ──▶ SettlementReceipt ──▶ withdraw(leaf, Merkle path) per household
 ```
 
-- **Contract:** [`contracts/src/ArusSettlement.sol`](contracts/src/ArusSettlement.sol). No owner, no pause, no upgrade.
+- **Contract:** [`contracts/src/ArusSettlement.sol`](contracts/src/ArusSettlement.sol), version 2. No owner, no pause, no upgrade.
   The operator only enrols each household with its meter, and a meter must already hold a registered ML-DSA-87 key with
   a proof of possession.
 - **Sequencer and simulated meters:** [`src/core/batch.ts`](src/core/batch.ts), [`src/node/sequencer.ts`](src/node/sequencer.ts),
@@ -83,7 +87,8 @@ Chain `qorechain-diana`, EVM chain id 9800. Explorer links use <https://explore.
 
 | What | Address or transaction |
 |---|---|
-| ArusSettlement | [`0xbcf7c50dd15f05bd19e1c3a02365562eeedb5ee3`](https://explore.qore.network/address/0xbcf7c50dd15f05bd19e1c3a02365562eeedb5ee3?network=testnet), deployed in [`0x68290b83…a0a2`](https://explore.qore.network/tx/0x68290b837bcfdc4da8376ab1fbe96348db90ddf1890f53ce1d61b22ec549a0a2?network=testnet) |
+| ArusSettlement v2 | [`0xb3e997ceb3d1317c4d12dbebb1927166b685607e`](https://explore.qore.network/address/0xb3e997ceb3d1317c4d12dbebb1927166b685607e?network=testnet), deployed in [`0x5232278c…7337`](https://explore.qore.network/tx/0x5232278c1491de1974d223ef3c2deaa2346f4497f0f94c27ec5f3b3156947337?network=testnet) |
+| ArusSettlement v1 (history) | [`0xbcf7c50dd15f05bd19e1c3a02365562eeedb5ee3`](https://explore.qore.network/address/0xbcf7c50dd15f05bd19e1c3a02365562eeedb5ee3?network=testnet), deployed in [`0x68290b83…a0a2`](https://explore.qore.network/tx/0x68290b837bcfdc4da8376ab1fbe96348db90ddf1890f53ce1d61b22ec549a0a2?network=testnet); v2 adds leaf challenges |
 | Sequencer (operator) | [`qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x`](https://explore.qore.network/address/qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x?network=testnet) |
 | Watchtower | [`qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p`](https://explore.qore.network/address/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p?network=testnet) |
 | Households | `qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7`, `qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc`, `qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp` |
@@ -94,16 +99,25 @@ ML-DSA-87 keys with proof of possession (sequencer `F22D89BA…C1C7`, watchtower
 households) and four ML-KEM-1024 keys (households `AADEEB5C…9783`, `964B250D…1159`, `1E2BF282…1D30`, watchtower
 `2EF48164…48BA`).
 
-First runs ([`evidence/`](evidence/)):
+Runs on v2 ([`evidence/journal-v2.json`](evidence/journal-v2.json), [`evidence/verify-v2.txt`](evidence/verify-v2.txt)).
+Batches 2 to 5 were sent from the live page by the film's capture script; 0 and 1 by `scripts/cycle.ts`.
 
 | Batch | What happened | Transactions |
 |---|---|---|
-| 0, 07:00 to 08:00 | honest: 12 meter signatures checked, attested, settled, 3 withdrawals | submit [`0x34f291c9…fc82`](https://explore.qore.network/tx/0x34f291c9a1aef525fa4a5dad6880fb20279161e7f46dcaba631e2706a436fc82?network=testnet), attest [`0xe7b2741b…4721`](https://explore.qore.network/tx/0xe7b2741bec77c534f3b4a4ca23c93541cf80926d7350354565b1d699defd4721?network=testnet), receipt [`0x05822b8a…09e2`](https://explore.qore.network/tx/0x05822b8ad4973c83beeb9c782e9062fdc9b43418c89e0c9861f27d056ece09e2?network=testnet), withdraw [`0x04fbf755…2474`](https://explore.qore.network/tx/0x04fbf755a30a5051fb2597a10c6a1cdba097c2f9c99fc80265a86d4bc43e2474?network=testnet) |
-| 1, 08:00 to 09:00 | the sequencer added 2,500 Wh to House 2; rejected by `proveBadTotal` 19 s later | submit [`0x31373320…dc87`](https://explore.qore.network/tx/0x313733208e84876df269a80ffd5662b1a1a0d53cd15dd625d82d8b059209dc87?network=testnet), proof [`0x81e5ba47…69f0`](https://explore.qore.network/tx/0x81e5ba47f0675fb7d62cc0c7c1adf63f9c1f749eb997786b64fdb2db259b69f0?network=testnet) |
-| 2, 08:00 to 09:00 | the sequencer tripled one of House 1's readings and kept the old signature; rejected by `proveBadSignature`, where `pqcVerify` ran on chain | submit [`0x3efe2f17…3a0a`](https://explore.qore.network/tx/0x3efe2f17762795e7224abe612f8d158fc7e233383a0c15ed80295ddf23eb3a0a?network=testnet), proof [`0x004aa5dd…34ca`](https://explore.qore.network/tx/0x004aa5dd55ee6b0372de5396d5cefeb1e0002ffb6abf2d27181734b2159734ca?network=testnet) |
-| 3, 08:00 to 09:00 | honest re-settlement of the hour, sent from the live page; the watchtower container fetched the data from the public URL | submit [`0x21bc178a…5c26`](https://explore.qore.network/tx/0x21bc178a365cc5c3fe543c9d0c271c50442b4bdacbfa3c4553a3a23bb22f5c26?network=testnet), attest [`0xccd7f051…ad82`](https://explore.qore.network/tx/0xccd7f051a0892d575d1a704ad68cc3f99fa724db501fd2925487880d868bad82?network=testnet) |
+| 2 | honest: 12 meter signatures checked, attested, settled, three withdrawals | submit [`0x0c8b6645…ff57`](https://explore.qore.network/tx/0x0c8b66455fd91947f0b1be8527a838748438f9d5d5a0717bdd5cf0fa168aff57?network=testnet), attest [`0x1e303361…ded2`](https://explore.qore.network/tx/0x1e3033617857c7f038222bf39fd7202dc4cbbad599e5d011d4312f1703b8ded2?network=testnet), receipt [`0xea5f8812…2f0f`](https://explore.qore.network/tx/0xea5f8812f9f2402459a5fbbbe72aa80810b4b97af51354f34fa91147eb5e2f0f?network=testnet), withdraw [`0xda9c81df…21fb`](https://explore.qore.network/tx/0xda9c81df62c603eca8b92c21a29abfb54320f9f84fe2ee4872daf41b461b21fb?network=testnet) |
+| 3 | 2,500 Wh added to House 2: rejected by `proveBadTotal` | submit [`0xc61c8ced…5d65`](https://explore.qore.network/tx/0xc61c8ced4a91c48e1f593e71792d5b734cfb9380e9b2898592c22d786e515d65?network=testnet), proof [`0x38fefd60…ccef`](https://explore.qore.network/tx/0x38fefd60e0af8916b806816f020b3cb3bd0090bf68698e2920f3c35525c1ccef?network=testnet) |
+| 4 | one of House 1's readings tripled under its old signature: rejected by `proveBadSignature`, `pqcVerify` on chain | submit [`0x6ad6c0ff…869b`](https://explore.qore.network/tx/0x6ad6c0ff6e824ed7001e4f0176874e04954c7e66418d9a847228bc4a3190869b?network=testnet), proof [`0xeb7cffcb…f7cc`](https://explore.qore.network/tx/0xeb7cffcbc15803e41e0ffdf9adf2288540153ccb1980fa67828c8f5fdf54f7cc?network=testnet) |
+| 5 | House 3's leaf commits readings nobody can show: challenged, no answer in 60 s, rejected | submit [`0x76ceabba…83a0`](https://explore.qore.network/tx/0x76ceabbaf7beab82735a1ea3bbd1da5fca8e38249ca69bf1b299127a789683a0?network=testnet), challenge [`0xdb5eeac8…8cb4`](https://explore.qore.network/tx/0xdb5eeac8a11ac3860d3f2dd6b7a70271b8b05bbc7d2be2b0bb1a1ee5e3658cb4?network=testnet), rejected [`0x7095828d…6b7f`](https://explore.qore.network/tx/0x7095828ddcba94437857f9649b36015d44ad9c8c9caebcf507f9d33d13516b7f?network=testnet) |
+| 1 | House 2's envelope sealed to nobody: challenged; the sequencer revealed honest readings on chain; checked, attested, settled | challenge [`0x93f6bafd…d6fb`](https://explore.qore.network/tx/0x93f6bafdfe6d490381b6953d135e5cd6c4d445c25181ba7f5e929514418ad6fb?network=testnet), answer [`0x3ce1566e…9804`](https://explore.qore.network/tx/0x3ce1566e09021ed25f685cd931324860ed76f8a154b5b2ada4c7793b04d19804?network=testnet), attest [`0x7175b618…df57`](https://explore.qore.network/tx/0x7175b6189b1c638b56ac3d712ee3e6edf38f6ecf86629d84a12f7cfc03b5df57?network=testnet), receipt [`0xc2d71e86…ad77`](https://explore.qore.network/tx/0xc2d71e869b492f1f0962928659ebc1d66651153ee43dca69627d4a0ee494ad77?network=testnet) |
 
-The live page keeps settling hours; [`evidence/verify.txt`](evidence/verify.txt) is a `pnpm verify` run over every batch.
+On v1 ([`evidence/v1/`](evidence/v1/)): batch 0 settled with a receipt (finalize
+[`0x05822b8a…09e2`](https://explore.qore.network/tx/0x05822b8ad4973c83beeb9c782e9062fdc9b43418c89e0c9861f27d056ece09e2?network=testnet)),
+batch 1 rejected by `proveBadTotal`
+([`0x81e5ba47…69f0`](https://explore.qore.network/tx/0x81e5ba47f0675fb7d62cc0c7c1adf63f9c1f749eb997786b64fdb2db259b69f0?network=testnet))
+and batch 2 by `proveBadSignature`
+([`0x004aa5dd…34ca`](https://explore.qore.network/tx/0x004aa5dd55ee6b0372de5396d5cefeb1e0002ffb6abf2d27181734b2159734ca?network=testnet)).
+
+The live page keeps settling hours; `pnpm verify` re-checks all of them.
 
 ## Run it yourself
 
@@ -117,21 +131,25 @@ pnpm verify                         # check the deployed contract from public da
 ```
 
 With your own testnet accounts: `pnpm accounts` (writes `state/accounts.json`, mode 600, never printed), fund the
-sequencer, then `tsx scripts/register.ts`, `tsx scripts/deploy.ts` and `tsx scripts/cycle.ts none|inflate|forge`.
+sequencer, then `pnpm exec tsx scripts/register.ts`, `pnpm exec tsx scripts/deploy.ts` and
+`pnpm exec tsx scripts/cycle.ts none|inflate|forge|hide|withhold`.
 `deploy/` runs the page and the watchtower as two containers.
 
 ## Tests
 
-- Foundry: 26 unit and fuzz tests and 4 invariants (256 runs × 64 calls) in `contracts/test/`. A stand-in for the two
-  precompiles lets the tests run off chain; the real ones run on the testnet (`evidence/`).
-- Vitest: 13 tests in `test/`, with real ML-DSA-87 keys and real ML-KEM-1024 sealing: an outsider and the other
-  households cannot open an envelope; the watchtower finds an honest batch sound and catches both kinds of lie.
+- Foundry: 31 unit and fuzz tests and 5 invariants (256 runs × 64 calls) in `contracts/test/`: the contract always
+  holds exactly the bond, the pool and the open challenge bonds; paid QOR is credited Wh times the tariff; a rejected
+  batch never pays; a leaf nobody can show never settles once challenged. A stand-in for the two precompiles lets the
+  tests run off chain; the real ones run on the testnet (`evidence/`).
+- Vitest: 16 tests in `test/`, with real ML-DSA-87 keys and real ML-KEM-1024 sealing: an outsider and the other
+  households cannot open an envelope; the watchtower finds an honest batch sound, catches every kind of lie, and
+  judges readings revealed on chain; every transaction hash in this README is in `evidence/`.
 - `pnpm verify` against the testnet, and Playwright in Chromium and WebKit (iPhone 13) against the live page.
 
 ## Limits
 
-- Data withheld or not matching its hash is caught by the watchtower (no attestation, an alarm), but a batch can still
-  finalize: no data-availability challenge is built. See the [threat model](docs/threat-model.md).
+- A challenged leaf's readings become public on chain: that is the price of settling a dispute without trusting
+  anyone. See the [threat model](docs/threat-model.md).
 - Meters and households are simulated, and the demo server plays the households to show what one of them sees.
 - The challenge window is 120 seconds so the demo moves; a real rollup waits days.
 - Hourly totals become public when a household withdraws; a longer period makes them coarser.
@@ -165,6 +183,12 @@ fest entries and is credited below.
 ## Licence
 
 Apache-2.0, see [LICENSE](LICENSE).
+
+## Work with Sasa Teguh
+
+Aiman runs [Sasa Teguh](https://sasateguh.com), a studio in Malaysia that builds websites found on Google and in AI answers, and sets up systems like this one for businesses.
+
+[Book a call](https://sasateguh.com/book) · hello@sasateguh.com · [More from Sasa Teguh](https://github.com/sasateguh)
 
 ## Bahasa Melayu
 

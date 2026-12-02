@@ -87,31 +87,37 @@
         <div class="head"><div class="mid" style="color:var(--bad)">Lie: +2,500 Wh</div><p class="note">The watchtower sends proveBadTotal. The contract rejects the batch and pays the watchtower from the bond.</p></div>
         <div id="s7f" class="frame" style="left:150px;top:380px;width:1620px"><img src="assets/shots/lie-inflate.png" alt=""></div>
       </div>
-      <div id="s8" class="clip scene" data-start="60.1" data-duration="8.6" data-track-index="1" data-track-kind="graphics">
+      <div id="s8" class="clip scene" data-start="60.1" data-duration="8.7" data-track-index="1" data-track-kind="graphics">
         <div class="head"><div class="mid" style="color:var(--bad)">Lie: a reading tripled</div><p class="note">proveBadSignature: pqcVerify runs inside the contract against the meter's key.</p></div>
         <div id="s8f" class="frame" style="left:150px;top:380px;width:1620px"><img src="assets/shots/lie-forge.png" alt=""></div>
       </div>
-      <div id="s9" class="clip scene" data-start="68.7" data-duration="6.4" data-track-index="1" data-track-kind="graphics">
+      <div id="s8b" class="clip scene" data-start="68.8" data-duration="7.8" data-track-index="1" data-track-kind="graphics">
+        <div class="head"><div class="mid" style="color:var(--bad)">Lie: readings nobody can show</div><p class="note">challengeLeaf with a 0.05 QOR bond. No answer within 60 seconds: rejectUnanswered, and the watchtower is paid from the bond.</p></div>
+        <div id="s8bf" class="frame" style="left:150px;top:380px;width:1620px"><img src="assets/shots/lie-hide.png" alt=""></div>
+      </div>
+      <div id="s9" class="clip scene" data-start="76.6" data-duration="6.4" data-track-index="1" data-track-kind="graphics">
         <div id="s9f" class="frame" style="left:110px;top:120px;width:1700px"><img src="assets/shots/da.png" alt=""></div>
       </div>
-      <div id="s10" class="clip scene" data-start="75.1" data-duration="8.9" data-track-index="1" data-track-kind="graphics">
+      <div id="s10" class="clip scene" data-start="83.0" data-duration="8.9" data-track-index="1" data-track-kind="graphics">
         <div id="s10t" class="term"><span class="pr">$ pnpm verify</span>
-batch 0 Finalized, attested by the watchtower
-<span class="ok">  ok</span>   published data hashes to the data hash 0x5dde353fdb…
+batch 2 Finalized, attested by the watchtower
+<span class="ok">  ok</span>   published data hashes to the data hash 0x99e7839864…
 <span class="ok">  ok</span>   its leaf hashes make the state root
 <span class="ok">  ok</span>   header hash = hash of the rebuilt header
-<span class="ok">  ok</span>   sequencer's ML-DSA-87 signature in 0x34f291c9a1…
+<span class="ok">  ok</span>   sequencer's ML-DSA-87 signature in 0x0c8b66455f…
        verifies against its registered key
-<span class="ok">  ok</span>   receipt id 0xdb55fb2cab… recomputed from its fields
+<span class="ok">  ok</span>   receipt id 0x0f343cc591… recomputed from its fields
 <span class="ok">  ok</span>   verifyReceipt on chain
-batch 1 Rejected
-  note rejected by a BadTotal proof in 0x81e5ba47…
-batch 2 Rejected
-  note rejected by a BadSignature proof in 0x004aa5dd…
+batch 3 Rejected
+  note rejected (BadTotal) in 0x38fefd60…
+batch 4 Rejected
+  note rejected (BadSignature) in 0xeb7cffcb…
+batch 5 Rejected
+  note rejected (Unanswered) in 0x7095828d…
 <span class="ok">every check passed</span></div>
-        <div class="side" style="left:1290px;top:220px;width:520px"><div class="mid">No key needed</div><p class="note">Foundry: 26 unit and fuzz tests, 4 invariants. The contract always holds exactly the bond plus the pool.</p></div>
+        <div class="side" style="left:1290px;top:220px;width:520px"><div class="mid">No key needed</div><p class="note">Foundry: 31 unit and fuzz tests, 5 invariants. The contract always holds exactly the bond, the pool and the open challenge bonds.</p></div>
       </div>
-      <div id="s11" class="clip scene" data-start="84.0" data-duration="6.0" data-track-index="1" data-track-kind="graphics">
+      <div id="s11" class="clip scene" data-start="91.9" data-duration="6.1" data-track-index="1" data-track-kind="graphics">
         <div class="end"><div class="pad">
           <div id="e1" class="big">Arus</div>
           <div id="e2" class="url">{{url}}</div>
@@ -143,10 +149,11 @@ batch 2 Rejected
       tl.fromTo("#s6f", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 43.4);
       tl.fromTo("#s7f", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 50.8);
       tl.fromTo("#s8f", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 60.1);
-      tl.fromTo("#s9f", { scale: 1.0 }, { scale: 1.03, duration: 6.4, ease: "none" }, 68.7);
-      tl.fromTo("#s10t", { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 2.2, ease: "none" }, 75.3);
-      tl.fromTo("#e1", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, 84.1);
-      tl.fromTo("#e2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 84.7);
+      tl.fromTo("#s8bf", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 68.8);
+      tl.fromTo("#s9f", { scale: 1.0 }, { scale: 1.03, duration: 6.4, ease: "none" }, 76.6);
+      tl.fromTo("#s10t", { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 2.2, ease: "none" }, 83.2);
+      tl.fromTo("#e1", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, 92.0);
+      tl.fromTo("#e2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 92.6);
       document.querySelectorAll(".cap span").forEach((s) => {
         const c = s.parentElement, st = +c.dataset.start, du = +c.dataset.duration;
         tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, st);

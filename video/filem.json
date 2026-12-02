@@ -1,6 +1,6 @@
 {
  "_nota": "Nilai filem Arus: masa mula setiap baris suara (saat, dari tempoh mp3 vp), had sari kata, teks {{kunci}}. Lepas ubah: python3 -P -E ~/hackathon/pakej video bina ~/arus",
- "tempoh": 90,
+ "tempoh": 98,
  "sari": {
   "maks_perkataan": 7,
   "tanpa": [
@@ -41,16 +41,20 @@
    "mula": 60.4
   },
   {
-   "id": "sulit",
+   "id": "tipu3",
    "mula": 69.0
   },
   {
+   "id": "sulit",
+   "mula": 76.8
+  },
+  {
    "id": "sahkan",
-   "mula": 75.3
+   "mula": 83.1
   },
   {
    "id": "tutup",
-   "mula": 84.4
+   "mula": 92.2
   }
  ],
  "teks": {
@@ -58,6 +62,6 @@
   "slogan": "A post-quantum rollup for smart-meter data, on the QoreChain testnet.",
   "url": "arus.sasateguh.com",
   "label_ai": "Narration: AI clone of the author's own voice (ElevenLabs). Every screen is the live site on the QoreChain testnet.",
-  "kontrak": "0xbcf7c50d\u20265ee3"
+  "kontrak": "v2 0xb3e997ce…607e"
  }
 }

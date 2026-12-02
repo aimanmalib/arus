@@ -1,0 +1,12 @@
+# Evidence
+
+Everything here was written by a script run against the QoreChain testnet (`qorechain-diana`); no hash is typed by hand.
+
+- `register-*.json`: the eight ML-DSA-87 and four ML-KEM-1024 key registrations (`scripts/register.ts`).
+- `v1/`: the first contract, `0xbcf7c50dd15f05bd19e1c3a02365562eeedb5ee3`: an honest batch with its receipt and
+  withdrawals, a batch with an inflated total and a batch with a forged reading, both rejected on chain
+  (`scripts/cycle.ts`), and a `pnpm verify` run over its batches.
+- The current contract, `0xb3e997ceb3d1317c4d12dbebb1927166b685607e` (v2, adds leaf challenges):
+  `cycle-*-hide.json` (a leaf whose readings nobody can show, rejected after an unanswered challenge),
+  `journal-v2.json` (every batch the live page settled or rejected, with its transactions, exported from the page's
+  public API by `scripts/export-evidence.ts`) and `verify-v2.txt` (`pnpm verify` over every v2 batch, no key).

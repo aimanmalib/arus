@@ -61,13 +61,20 @@ A proven lie rejects the batch, frees its hour for an honest batch, and pays the
 
 ### Data that is withheld or does not match
 
-If the published data is missing, does not hash to the header's data hash, or an envelope does not match its leaf, the
-watchtower cannot build a proof the contract can check. It records an alarm and does not attest, so the receipt of that
-batch says `attested = false`.
+If the published data is missing, does not hash to the header's data hash, an envelope cannot be opened, or the readings
+inside it do not match the leaf, the watchtower cannot build a fraud proof yet. It challenges the leaf instead
+(`challengeLeaf`, with a 0.05 QOR bond):
 
-**Not enforced on chain.** Such a batch can still finalize after the window. Closing this needs a data-availability
-challenge (the sequencer must post the data on chain or lose the batch) or a rule that only attested batches finalize.
-Neither is built; see Limits.
+- The sequencer must reveal that leaf's readings and full meter signatures on chain (`answerChallenge`) within the
+  response time (60 seconds in the demo). The contract checks them against the leaf and the root, pays the bond to the
+  answerer, and reopens the window so anyone can prove fraud with what was revealed. The watchtower then judges the
+  revealed readings like any others (batch 1 on v2: an envelope sealed to nobody, honest readings revealed, settled).
+- Without an answer, anyone may call `rejectUnanswered`: the batch is rejected, its hour is freed, and the challenger
+  gets the bond back plus the reward from the sequencer's bond (batch 5 on v2).
+- While a challenge is open the batch cannot finalize.
+
+The bond makes challenges cost something: a challenge on an honest leaf pays the sequencer for publishing. A challenger
+can still delay finalization by one response time plus one window per challenge, one challenge at a time.
 
 ### A lying or lazy watchtower
 
@@ -86,7 +93,8 @@ the household committed in the leaf.
 - Public: the envelopes (ciphertext), their hashes, the leaf hashes, the household addresses, how many households and
   readings each batch has, and the sum of all households' Wh in the header.
 - On chain after a withdrawal: that household's total for that hour (the leaf is calldata).
-- In a fraud proof: the disputed household's readings for that hour (needed for the contract to judge).
+- In a fraud proof or an answered challenge: the disputed household's readings for that hour (needed for the contract
+  to judge).
 - To the sequencer and the watchtower: every reading in the clear.
 
 A longer period (a day or a billing month instead of an hour) makes the public totals coarser; it is a constructor
@@ -94,7 +102,10 @@ argument (`periodSeconds`).
 
 ## Limits
 
-- Data withholding is detected, not punished on chain (above).
+- A leaf can only be challenged one at a time per batch, and each answered challenge reopens the window: a determined
+  challenger can delay a batch, at the cost of a bond each time.
+- Garbage inside an envelope whose leaf still commits honest readings is settled by revealing those readings, so the
+  household's readings for that hour become public.
 - Meters are simulated. A meter whose key is extracted can sign false readings that no one can tell from real ones.
 - Rotating a meter's key while one of its batches is in the challenge window makes its honest readings fail against the
   new key. Rotate between batches.

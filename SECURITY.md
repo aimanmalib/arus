@@ -11,8 +11,8 @@ the maintainers. Say what you found, how to reproduce it, and what it lets an at
 ## In scope
 
 - `contracts/src/ArusSettlement.sol`: settling a batch without the sequencer's ML-DSA-87 signature, proving fraud
-  against an honest batch, keeping a lying batch from being proven, withdrawing twice or more than a leaf, or finalizing
-  a batch early.
+  against an honest batch, keeping a lying batch from being proven, withdrawing twice or more than a leaf, finalizing
+  a batch early or with a challenge open, or keeping a challenge bond.
 - The sealing and the watchtower's check in `src/core/`: reading a household's readings without its key, or a lie the
   check misses.
 - The demo server (`src/node/`): reading files outside `web/` or the published data, sending transactions other than

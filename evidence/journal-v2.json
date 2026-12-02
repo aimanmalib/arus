@@ -1,0 +1,233 @@
+{
+  "exportedAt": "2026-12-02T14:31:57.445Z",
+  "contract": {
+    "address": "0xb3E997CEB3d1317C4D12dbebb1927166B685607E",
+    "deployTx": "0x5232278c1491de1974d223ef3c2deaa2346f4497f0f94c27ec5f3b3156947337",
+    "deployBlock": 11150808,
+    "challengeWindowSeconds": 120,
+    "responseSeconds": 60,
+    "challengeBondQor": "0.05",
+    "periodSeconds": 3600,
+    "tariffWeiPerWh": "1000000000000",
+    "slashQor": "0.2"
+  },
+  "totals": {
+    "batches": 6,
+    "finalized": 2,
+    "rejected": 4,
+    "bondQor": "0.2",
+    "poolQor": "0.998617",
+    "creditedWh": 1383,
+    "paidQor": "0.001383"
+  },
+  "batches": [
+    {
+      "index": 5,
+      "period": 498913,
+      "status": "Rejected",
+      "fraud": "Unanswered",
+      "tamper": "hide",
+      "attested": false,
+      "receiptId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "submitTx": "0x76ceabbaf7beab82735a1ea3bbd1da5fca8e38249ca69bf1b299127a789683a0",
+      "watchtower": {
+        "verdict": "unanswered",
+        "detail": "no answer for leaf 2 in time",
+        "code": "unanswered",
+        "vars": {
+          "house": 3
+        },
+        "tx": "0x7095828ddcba94437857f9649b36015d44ad9c8c9caebcf507f9d33d13516b7f",
+        "ms": 4210,
+        "proof": null,
+        "leafIndex": 2
+      },
+      "challenge": {
+        "leafIndex": 2,
+        "detail": "leaf 2: readings do not match the leaf",
+        "tx": "0xdb5eeac8a11ac3860d3f2dd6b7a70271b8b05bbc7d2be2b0bb1a1ee5e3658cb4",
+        "open": false,
+        "deadline": 0,
+        "answerTx": null,
+        "unanswerable": true
+      },
+      "finalizeTx": null,
+      "withdrawals": []
+    },
+    {
+      "index": 4,
+      "period": 498913,
+      "status": "Rejected",
+      "fraud": "BadSignature",
+      "tamper": "forge",
+      "attested": false,
+      "receiptId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "submitTx": "0x6ad6c0ff6e824ed7001e4f0176874e04954c7e66418d9a847228bc4a3190869b",
+      "watchtower": {
+        "verdict": "fraud",
+        "detail": "reading 2 (312 Wh) does not carry the meter's ML-DSA-87 signature",
+        "code": "sig",
+        "vars": {
+          "house": 1,
+          "k": 2,
+          "wh": 312
+        },
+        "tx": "0xeb7cffcbc15803e41e0ffdf9adf2288540153ccb1980fa67828c8f5fdf54f7cc",
+        "ms": 4464,
+        "proof": "BadSignature",
+        "leafIndex": 0
+      },
+      "challenge": null,
+      "finalizeTx": null,
+      "withdrawals": []
+    },
+    {
+      "index": 3,
+      "period": 498913,
+      "status": "Rejected",
+      "fraud": "BadTotal",
+      "tamper": "inflate",
+      "attested": false,
+      "receiptId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "submitTx": "0xc61c8ced4a91c48e1f593e71792d5b734cfb9380e9b2898592c22d786e515d65",
+      "watchtower": {
+        "verdict": "fraud",
+        "detail": "readings add up to 761 Wh but the leaf claims 3261 Wh",
+        "code": "sum",
+        "vars": {
+          "house": 2,
+          "sum": 761,
+          "claimed": 3261
+        },
+        "tx": "0x38fefd60e0af8916b806816f020b3cb3bd0090bf68698e2920f3c35525c1ccef",
+        "ms": 5527,
+        "proof": "BadTotal",
+        "leafIndex": 1
+      },
+      "challenge": null,
+      "finalizeTx": null,
+      "withdrawals": []
+    },
+    {
+      "index": 2,
+      "period": 498912,
+      "status": "Finalized",
+      "fraud": "None",
+      "tamper": "none",
+      "attested": true,
+      "receiptId": "0x0f343cc5918e3aab24d9a61ea0c1e6f87229bd884c4a9a2d3af2aacb15d377c4",
+      "submitTx": "0x0c8b66455fd91947f0b1be8527a838748438f9d5d5a0717bdd5cf0fa168aff57",
+      "watchtower": {
+        "verdict": "sound",
+        "detail": "3 households, 12 readings, 12 ML-DSA-87 signatures verified",
+        "code": "sound",
+        "vars": {
+          "leaves": 3,
+          "readings": 12,
+          "sigs": 12
+        },
+        "tx": "0x1e3033617857c7f038222bf39fd7202dc4cbbad599e5d011d4312f1703b8ded2",
+        "ms": 6726,
+        "proof": null,
+        "leafIndex": null
+      },
+      "challenge": null,
+      "finalizeTx": "0xea5f8812f9f2402459a5fbbbe72aa80810b4b97af51354f34fa91147eb5e2f0f",
+      "withdrawals": [
+        {
+          "household": "0x7357D97168a1cdEC488D0f496D085b37BdC96e39",
+          "wh": "367",
+          "tx": "0xda9c81df62c603eca8b92c21a29abfb54320f9f84fe2ee4872daf41b461b21fb"
+        },
+        {
+          "household": "0x305fA310B511Ca87e785D7fE3B1Db9041112eF3d",
+          "wh": "597",
+          "tx": "0xc5c1ef6301ba83ba5efa508d0b210c33dd0d4490e6a74ae410870e70270abc99"
+        },
+        {
+          "household": "0x7F136f43f96e4eD2768A3a6138f87b1c887e935B",
+          "wh": "349",
+          "tx": "0x2fa5bf513d2a6f4b324a61c6df285319ebbd1dc7522ebd81dc037b67b39cba82"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "period": 498911,
+      "status": "Finalized",
+      "fraud": "None",
+      "tamper": "withhold",
+      "attested": true,
+      "receiptId": "0x8714a0be166715a4f7c1fc3f9d83af092bca304bcc5ecc42973c5c019d03f8fe",
+      "submitTx": "0x1279405fd2451f5cb2f3beda1534889a83b84d93012e3c146cd38c5d437c36f9",
+      "watchtower": {
+        "verdict": "sound",
+        "detail": "house 2's readings revealed on chain and checked",
+        "code": "revealed",
+        "vars": {
+          "house": 2,
+          "sigs": 4
+        },
+        "tx": "0x7175b6189b1c638b56ac3d712ee3e6edf38f6ecf86629d84a12f7cfc03b5df57",
+        "ms": 5369,
+        "proof": null,
+        "leafIndex": null
+      },
+      "challenge": {
+        "leafIndex": 1,
+        "detail": "leaf 1: the watchtower cannot open the envelope",
+        "tx": "0x93f6bafdfe6d490381b6953d135e5cd6c4d445c25181ba7f5e929514418ad6fb",
+        "open": false,
+        "deadline": 0,
+        "answerTx": "0x3ce1566e09021ed25f685cd931324860ed76f8a154b5b2ada4c7793b04d19804",
+        "unanswerable": false
+      },
+      "finalizeTx": "0xc2d71e869b492f1f0962928659ebc1d66651153ee43dca69627d4a0ee494ad77",
+      "withdrawals": [
+        {
+          "household": "0x305fA310B511Ca87e785D7fE3B1Db9041112eF3d",
+          "wh": "34",
+          "tx": "0x47447415df0102e9bf3d656d1527d7b0cb33d7fcf077af9af78d5dd22357eda6"
+        },
+        {
+          "household": "0x7F136f43f96e4eD2768A3a6138f87b1c887e935B",
+          "wh": "10",
+          "tx": "0x70b7f00f8df32f62cbf52c060ecc4d5fbbb6ee6ae48c84cdcd44d3562aedf29e"
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "period": 498911,
+      "status": "Rejected",
+      "fraud": "Unanswered",
+      "tamper": "hide",
+      "attested": false,
+      "receiptId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "submitTx": "0x88b110ca8d82c7ebb28ae15d520e1cdaaa9cd550a9ce9c07a9dc81de5c037881",
+      "watchtower": {
+        "verdict": "unanswered",
+        "detail": "no answer for leaf 2 in time",
+        "code": "unanswered",
+        "vars": {
+          "house": 3
+        },
+        "tx": "0x3ffb22229b2de880964dbde7840fe8f6caca417a6336148225e1280150f544fd",
+        "ms": 3816,
+        "proof": null,
+        "leafIndex": 2
+      },
+      "challenge": {
+        "leafIndex": 2,
+        "detail": "leaf 2: readings do not match the leaf",
+        "tx": "0x0369a50fd9f326503f5c73ef2bfaa63bca4813636cb489fcb1fc8e175f343152",
+        "open": false,
+        "deadline": 0,
+        "answerTx": null,
+        "unanswerable": true
+      },
+      "finalizeTx": null,
+      "withdrawals": []
+    }
+  ]
+}

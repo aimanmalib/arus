@@ -74,7 +74,7 @@
   "how.3.t": "The header settles on chain",
   "how.3.d": "ArusSettlement checks the header's ML-DSA-87 signature with the pqcVerify precompile against the sequencer's registered key. Classical keys cannot submit a batch.",
   "how.4.t": "The watchtower checks or proves",
-  "how.4.d": "A separate process opens every envelope, re-verifies every meter signature and recomputes the root. It attests, or sends a fraud proof the contract checks itself, including the meter's signature through pqcVerify.",
+  "how.4.d": "A separate process opens every envelope, re-verifies every meter signature and recomputes the root. It attests, or sends a fraud proof the contract checks itself, including the meter's signature through pqcVerify. When data is missing or does not match, it challenges the leaf with a bond; the sequencer must reveal the readings on chain in time, or the batch is rejected.",
   "how.5.t": "Receipt, then withdrawal",
   "how.5.d": "After the challenge window, finalize emits a settlement receipt anyone can recompute. Households then withdraw their proven Wh with a Merkle path and are paid from the pool.",
   "how.threat": "Read the threat model",
