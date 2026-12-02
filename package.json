@@ -14,7 +14,9 @@
     "typecheck": "tsc --noEmit",
     "start": "node --import tsx src/node/server.ts",
     "tower": "node --import tsx src/node/tower-main.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "verify": "tsx scripts/verify.ts",
+    "gate": "bash scripts/gerbang-ujian.sh"
   },
   "dependencies": {
     "@cosmjs/amino": "0.39.0",

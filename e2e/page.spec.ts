@@ -1,0 +1,49 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("the Arus page", () => {
+  test("shows the replay day, the batches with their transactions, and no sideways scroll", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await page.goto("/?lang=en");
+    await expect(page.locator("h1")).toHaveText("Arus");
+    await expect(page.locator(".batch").first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator("#strip .cell")).toHaveCount(36);
+    // every batch links its submit transaction on the explorer
+    const links = page.locator('.batch a[href^="https://explore.qore.network/tx/"]');
+    expect(await links.count()).toBeGreaterThan(3);
+    // at least one batch settled with a receipt, and one lie rejected
+    await expect(page.locator(".chip.Finalized").first()).toBeVisible();
+    await expect(page.locator(".chip.Rejected").first()).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("a household opens its own readings, each with a valid meter signature", async ({ page }) => {
+    await page.goto("/?lang=en");
+    await page.locator('[data-view="1"]').click();
+    await expect(page.locator("#strip .bar").first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator(".pane.own .readings li")).toHaveCount(4);
+    await expect(page.locator(".pane.own .readings .ok")).toHaveCount(4);
+    await expect(page.locator(".pane.pub .cipher")).toContainText(/[0-9a-f]{64}/);
+  });
+
+  test("reads in Malay", async ({ page }) => {
+    await page.goto("/?lang=ms");
+    await expect(page.locator("[data-run=none]")).toHaveText("Jalankan jam seterusnya");
+    await expect(page.locator("#lang")).toHaveText("EN");
+    await page.locator("#lang").click();
+    await expect(page.locator("[data-run=none]")).toHaveText("Run the next hour");
+  });
+
+  test("run the next hour: the watchtower checks it on the testnet", async ({ page }) => {
+    test.skip(!process.env.ARUS_E2E_WRITE, "sends testnet transactions; set ARUS_E2E_WRITE=1");
+    await page.goto("/?lang=en");
+    const button = page.locator("[data-run=none]");
+    await expect(button).toBeEnabled({ timeout: 120_000 });
+    const before = await page.locator(".batch h3").first().textContent();
+    await button.click();
+    await expect(page.locator(".batch h3").first()).not.toHaveText(before ?? "", { timeout: 120_000 });
+    await expect(page.locator(".batch").first().getByText(/attested with ML-DSA-87/)).toBeVisible({ timeout: 120_000 });
+  });
+});

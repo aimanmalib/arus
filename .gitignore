@@ -31,3 +31,4 @@ coverage/
 !/video/README.md
 deploy/hos.env
 deploy/*_TAG
+.tools/

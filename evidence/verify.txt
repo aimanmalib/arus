@@ -1,0 +1,43 @@
+$ tsx scripts/verify.ts
+batch 0 Finalized, attested by the watchtower
+  ok   published data hashes to the data hash 0x5dde353fdb…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x34f291c9a1… verifies against its registered key
+  ok   receipt id 0xdb55fb2cab… recomputed from its fields
+  ok   verifyReceipt on chain
+batch 1 Rejected
+  ok   published data hashes to the data hash 0x53c4317f38…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x313733208e… verifies against its registered key
+  note rejected by a BadTotal proof in 0x81e5ba47f0675fb7d62cc0c7c1adf63f9c1f749eb997786b64fdb2db259b69f0
+batch 2 Rejected
+  ok   published data hashes to the data hash 0x3553627417…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x3efe2f1776… verifies against its registered key
+  note rejected by a BadSignature proof in 0x004aa5dd55ee6b0372de5396d5cefeb1e0002ffb6abf2d27181734b2159734ca
+batch 3 Finalized, attested by the watchtower
+  ok   published data hashes to the data hash 0x87ac9863e5…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x21bc178a36… verifies against its registered key
+  ok   receipt id 0xfd9b7f4a6f… recomputed from its fields
+  ok   verifyReceipt on chain
+batch 4 Pending, attested by the watchtower
+  ok   published data hashes to the data hash 0xe11b6b9fb1…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0xefa186fddc… verifies against its registered key
+batch 5 Pending, attested by the watchtower
+  ok   published data hashes to the data hash 0x0ac38c8fd1…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x69e5d0531b… verifies against its registered key
+batch 6 Pending, attested by the watchtower
+  ok   published data hashes to the data hash 0x8def9a63e2…
+  ok   its leaf hashes make the state root
+  ok   header hash = hash of the rebuilt header (links to the previous batch)
+  ok   sequencer's ML-DSA-87 signature in 0x6db44a20f3… verifies against its registered key
+every check passed
