@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0, 2 December 2026 (UTC)
+
+- Contract v3 (`0x9bf6bc44571a701032e4e1e487510fc63b618a18`, live since 16:55 UTC) fixes the five findings of the
+  independent review of v2: payouts credited and claimed, a leaf revealed at most once with the answered bond to the
+  sequencer, every slot of the hour must carry a reading, meter keys pinned at enrolment, half of each slash to the
+  withdrawal pool. v1 and v2 stay on chain as history.
+- The watchtower proves a leaf that leaves out a reading, sends the pinned meter key with a signature proof, and claims
+  what it is owed; the sequencer claims answered bonds.
+- Foundry 34 unit and fuzz tests and 5 invariants (the balance now includes what the contract owes).
+
 ## 0.4.0, 2 December 2026 (UTC)
 
 - Second native fraud drill: the Arus watchtower built its proof before the lying batch was sent and challenged in the

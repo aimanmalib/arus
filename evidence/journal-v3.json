@@ -1,0 +1,199 @@
+{
+  "exportedAt": "2026-12-02T17:12:25.545Z",
+  "contract": {
+    "address": "0x9bf6bC44571A701032E4E1e487510FC63b618A18",
+    "chainId": 9800,
+    "deployTx": "0x637f2d899f2c454d01dd9bc538f5e976e013af44b6dd6eba1605537c4e715188",
+    "deployBlock": 11157352,
+    "challengeWindowSeconds": 120,
+    "responseSeconds": 60,
+    "challengeBondQor": "0.05",
+    "periodSeconds": 3600,
+    "tariffWeiPerWh": "1000000000000",
+    "slashQor": "0.2"
+  },
+  "totals": {
+    "batches": 5,
+    "finalized": 2,
+    "rejected": 3,
+    "bondQor": "0.4",
+    "poolQor": "1.798617",
+    "creditedWh": 1383,
+    "paidQor": "0.001383"
+  },
+  "batches": [
+    {
+      "index": 4,
+      "period": 498912,
+      "status": "Finalized",
+      "fraud": "None",
+      "tamper": "none",
+      "attested": true,
+      "receiptId": "0x9852844dbb7baa91f417847c145b1daf870c54e59a12e72ea687f6690b23fac1",
+      "submitTx": "0xfd7fdba4e2de14d6b840d04992850e2b5e85969968fc978ac4da294b09bd04b8",
+      "watchtower": {
+        "verdict": "sound",
+        "detail": "3 households, 12 readings, 12 ML-DSA-87 signatures verified",
+        "code": "sound",
+        "vars": {
+          "leaves": 3,
+          "readings": 12,
+          "sigs": 12
+        },
+        "tx": "0xf9774bfa390ef07a8e3cf867544d678fe0b0520d53ae453deec98ae6deca9cf0",
+        "ms": 18164,
+        "proof": null,
+        "leafIndex": null
+      },
+      "challenge": null,
+      "finalizeTx": "0x8f159f6d9316d1c9bcf2e32aee7e51dada9ed1b0ef048a441fed1acfee483bf9",
+      "withdrawals": [
+        {
+          "household": "0x7357D97168a1cdEC488D0f496D085b37BdC96e39",
+          "wh": "367",
+          "tx": "0xbfe060c1ab9e62505b4762c1de3c197a3812117cb8cba25d5de86dffaac9d448"
+        },
+        {
+          "household": "0x305fA310B511Ca87e785D7fE3B1Db9041112eF3d",
+          "wh": "597",
+          "tx": "0xd0a0e91a5aa1ce29f74f35839ebef2b9610bcd91ffd564a4b10e0df01b784436"
+        },
+        {
+          "household": "0x7F136f43f96e4eD2768A3a6138f87b1c887e935B",
+          "wh": "349",
+          "tx": "0x9ed8c177752546d24bdaead10cd6e3fd0d2ea646acc5214ee0089fbcab814fb4"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "period": 498912,
+      "status": "Rejected",
+      "fraud": "Unanswered",
+      "tamper": "hide",
+      "attested": false,
+      "receiptId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "submitTx": "0x834beb820b192a84713f76e9b48e5f7e1af8756d9e60e9d36901b81a9fdc0217",
+      "watchtower": {
+        "verdict": "unanswered",
+        "detail": "no answer for leaf 2 in time",
+        "code": "unanswered",
+        "vars": {
+          "house": 3
+        },
+        "tx": "0xf813d9ec432eb1af6ea60708b3674cdd40715c03b3ecee70706e40806877a814",
+        "ms": 32391,
+        "proof": null,
+        "leafIndex": 2
+      },
+      "challenge": {
+        "leafIndex": 2,
+        "detail": "leaf 2: readings do not match the leaf",
+        "tx": "0x4ba9bc29329896e74ab99dfd2280b7dc0088493dda1384f05e624cd1497ddb9d",
+        "open": false,
+        "deadline": 0,
+        "answerTx": null,
+        "unanswerable": true
+      },
+      "finalizeTx": null,
+      "withdrawals": []
+    },
+    {
+      "index": 2,
+      "period": 498912,
+      "status": "Rejected",
+      "fraud": "BadSignature",
+      "tamper": "forge",
+      "attested": false,
+      "receiptId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "submitTx": "0x76a49b9399ed0d7919d263950bbac9a868f6409413e14df6990435546d39c647",
+      "watchtower": {
+        "verdict": "fraud",
+        "detail": "reading 2 (366 Wh) does not carry the meter's ML-DSA-87 signature",
+        "code": "sig",
+        "vars": {
+          "house": 1,
+          "k": 2,
+          "wh": 366
+        },
+        "tx": "0xe29fc4a4b7d3a27e586675e673b7069e38582189d3de3272f74487eb12b21d62",
+        "ms": 32531,
+        "proof": "BadSignature",
+        "leafIndex": 0
+      },
+      "challenge": null,
+      "finalizeTx": null,
+      "withdrawals": []
+    },
+    {
+      "index": 1,
+      "period": 498912,
+      "status": "Rejected",
+      "fraud": "BadTotal",
+      "tamper": "inflate",
+      "attested": false,
+      "receiptId": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "submitTx": "0x9f812b79d4964a1c97c9cfa96fd960e1612d450ad10d38a2e63c1655fd11202b",
+      "watchtower": {
+        "verdict": "fraud",
+        "detail": "readings add up to 597 Wh but the leaf claims 3097 Wh",
+        "code": "sum",
+        "vars": {
+          "house": 2,
+          "sum": 597,
+          "claimed": 3097
+        },
+        "tx": "0x9a114d835d7776d4529a73b8ebbc3a040684c61e52a91f8b0b87fa9d75591c2a",
+        "ms": 32742,
+        "proof": "BadTotal",
+        "leafIndex": 1
+      },
+      "challenge": null,
+      "finalizeTx": null,
+      "withdrawals": []
+    },
+    {
+      "index": 0,
+      "period": 498911,
+      "status": "Finalized",
+      "fraud": "None",
+      "tamper": "none",
+      "attested": true,
+      "receiptId": "0xf1f237cc625b5087799cf8915eef47eb6899e77dd9b336586fe145f3cd2bd76a",
+      "submitTx": "0xdae76ee9c5a2bdd2f9cd89d37883282a314c93c94fe20566e07d9ca9629d4d83",
+      "watchtower": {
+        "verdict": "sound",
+        "detail": "3 households, 12 readings, 12 ML-DSA-87 signatures verified",
+        "code": "sound",
+        "vars": {
+          "leaves": 3,
+          "readings": 12,
+          "sigs": 12
+        },
+        "tx": "0xede8961351609954a0c77ea971453cef947362567adc623b5e185cdb4edc735b",
+        "ms": 18946,
+        "proof": null,
+        "leafIndex": null
+      },
+      "challenge": null,
+      "finalizeTx": "0x2d6c79f93b0416dde96929354ebad738c01c53ed9cece2a8c3a23fbdb8498ec6",
+      "withdrawals": [
+        {
+          "household": "0x7357D97168a1cdEC488D0f496D085b37BdC96e39",
+          "wh": "26",
+          "tx": "0x367bf237c3b576f277b5938593a9da6860a45faf1c2e371a5c242752e3e95a32"
+        },
+        {
+          "household": "0x305fA310B511Ca87e785D7fE3B1Db9041112eF3d",
+          "wh": "34",
+          "tx": "0x4e71d91d7c4c6d3673402b12e0b97501254a14549988788a1ceeadacadc6ee27"
+        },
+        {
+          "household": "0x7F136f43f96e4eD2768A3a6138f87b1c887e935B",
+          "wh": "10",
+          "tx": "0x2ad7258c6f8739e3875597514d22576365d0f702977b3b1bd0dc2651847a7818"
+        }
+      ]
+    }
+  ]
+}

@@ -18,7 +18,7 @@ protects, from whom, how, and where it stops. Every mechanism named here is in `
 | Party | Trusted for | Not trusted for |
 |---|---|---|
 | Meter | Measuring and signing honestly (sealed hardware in real life) | Nothing else |
-| Sequencer | Liveness, and seeing plaintext readings while it batches them | Integrity: the lies listed below are provable on chain, and the two that v2 cannot prove stop the watchtower's attestation |
+| Sequencer | Liveness, and seeing plaintext readings while it batches them | Integrity: the lies listed below are provable on chain; a wrong header total, which pays nothing, stops the watchtower's attestation |
 | Watchtower | Being online and checking within the window; it reads every envelope | Integrity: the contract re-checks every proof it sends |
 | Household | Its own data | Nothing about other households (it cannot open their envelopes) |
 | Chain | Running the contract, the precompiles and the key registries correctly | |
@@ -36,8 +36,9 @@ An attacker recovers secp256k1 private keys from public keys.
   against the key the sequencer registered (`pqcKeyStatus`: registered, ML-DSA-87, proof of possession). A secp256k1
   signature, or any key other than the registered one, is refused (`BadSignature`, `NotQuantumReady`).
 - **Attestations.** Same check against the watchtower's registered key.
-- **Fraud proofs.** The contract re-runs the meter's ML-DSA-87 verification itself (`proveBadSignature`), so a forged
-  reading cannot be passed off as signed, and an honest reading cannot be made to look forged.
+- **Fraud proofs.** The contract re-runs the meter's ML-DSA-87 verification itself (`proveBadSignature`) against the key
+  it pinned when the meter was enrolled (v3), so a forged reading cannot be passed off as signed, and an honest reading
+  cannot be made to look forged, even after the meter's key rotates.
 - **Sending EVM transactions at all.** On QoreChain an EVM transaction is admitted only from an account with a
   registered ML-DSA-87 key and a live authorisation window, opened by a hybrid-signed (secp256k1 + ML-DSA-87) message.
   An EVM transaction itself carries only a secp256k1 signature, so the sequencer and the watchtower open a window only
@@ -58,16 +59,18 @@ An attacker recovers secp256k1 private keys from public keys.
 | Changes a reading and keeps the meter's old signature | `proveBadSignature`: `pqcVerify` fails on chain for that reading (batch 4 on v2) |
 | Puts another meter's readings under a household | `proveBadTotal`: the leaf's meter is not the household's enrolled meter |
 | Repeats a slot, or uses a slot outside the hour | `proveBadTotal` |
+| Leaves out some of the hour's readings (totals consistent, just low) | `proveBadTotal` (v3): meters sign every 15-minute slot, 0 Wh included, so a leaf needs all four |
 | Settles the same hour twice | `periodHolder`: one live batch per period |
 | Rewrites or reorders history | Batches are numbered and each header carries the previous header's hash |
 | Replays a header or a reading on another chain or contract | Every signed message starts with a domain tag, the chain id and the contract address |
 
-A proven lie rejects the batch, frees its hour for an honest batch, and pays the prover from the sequencer's bond.
+A proven lie rejects the batch and frees its hour for an honest batch. The slash from the sequencer's bond goes half
+to the prover and half to the withdrawal pool (v3), so a sequencer that proves its own lie from another address still
+loses half. Payouts are credited and claimed (v3), so a prover or challenger that cannot take QOR cannot block a
+rejection.
 
-Two lies v2 cannot prove on chain: a leaf that leaves out some of its hour's readings (the totals stay consistent, just
-low), and a header total that is not the sum of the leaves (informational: nothing is paid from it). The watchtower
-checks both, withholds its attestation and raises an alarm (`src/core/check.ts`); the contract fix for the first is on
-the v3 branch below.
+The contract does not judge the header's total Wh: it is informational and nothing is paid from it. When the leaves do
+not add up to it, the watchtower withholds its attestation and raises an alarm (`src/core/check.ts`).
 
 ### Data that is withheld or does not match
 
@@ -76,15 +79,17 @@ inside it do not match the leaf, the watchtower cannot build a fraud proof yet. 
 (`challengeLeaf`, with a 0.05 QOR bond):
 
 - The sequencer must reveal that leaf's readings and full meter signatures on chain (`answerChallenge`) within the
-  response time (60 seconds in the demo). The contract checks them against the leaf and the root, pays the bond to the
-  answerer, and reopens the window so anyone can prove fraud with what was revealed. The watchtower then judges the
+  response time (60 seconds in the demo). The contract checks them against the leaf and the root, credits the bond to
+  the sequencer (v3: whoever sends the answer, the sequencer paid for publishing), marks the leaf as revealed, and
+  reopens the window so anyone can prove fraud with what was revealed. The watchtower then judges the
   revealed readings like any others (batch 1 on v2: an envelope sealed to nobody, honest readings revealed, settled).
 - Without an answer, anyone may call `rejectUnanswered`: the batch is rejected, its hour is freed, and the challenger
-  gets the bond back plus the reward from the sequencer's bond (batch 5 on v2).
+  gets the bond back plus half the slash from the sequencer's bond, credited and claimed (batch 3 on v3; batch 5 on v2).
 - While a challenge is open the batch cannot finalize.
 
-The bond makes challenges cost something: a challenge on an honest leaf pays the sequencer for publishing. A challenger
-can still delay finalization by one response time plus one window per challenge, one challenge at a time.
+The bond makes challenges cost something: a challenge on an honest leaf pays the sequencer for publishing. A revealed
+leaf cannot be challenged again (v3), so the delay a challenger can cause is bounded: at most one response time plus
+one window per leaf.
 
 ### A lying or lazy watchtower
 
@@ -115,13 +120,13 @@ argument (`periodSeconds`).
 
 ## Limits
 
-- A leaf can only be challenged one at a time per batch, and each answered challenge reopens the window: a determined
-  challenger can delay a batch, at the cost of a bond each time.
+- A leaf can only be challenged one at a time per batch, and each answered challenge reopens the window: a challenger
+  can delay a batch by up to one response time plus one window per leaf, at the cost of a bond each time.
 - Garbage inside an envelope whose leaf still commits honest readings is settled by revealing those readings, so the
   household's readings for that hour become public.
 - Meters are simulated. A meter whose key is extracted can sign false readings that no one can tell from real ones.
-- Rotating a meter's key while one of its batches is in the challenge window makes its honest readings fail against the
-  new key. Rotate between batches.
+- A meter's key is pinned at enrolment (v3). A meter that rotates its key needs a new enrolment, which this demo
+  does not build.
 - The challenge window is 120 seconds so the demo moves; a real rollup waits days.
 - The bond is 1 QOR and each proven lie takes 0.2 QOR; several lies outstanding at once can exhaust it.
 - No forced inclusion: a sequencer can leave a household out. The household sees no leaf for itself, but cannot force one.
@@ -147,14 +152,13 @@ ledger transactions; it catches a batch that lies about its inbox, not one that 
 layer does that). A rejected batch's index is given to the next batch, so rejected batches are named by their
 transactions (`fraudHistory` in `src/node/native.ts`). Each drill burns 500 QOR of testnet funds.
 
-## Found by an independent review (2 December 2026, contract v2)
+## Found by an independent review (2 December 2026, contract v2), fixed in contract v3
 
 A separate review session read `ArusSettlement.sol` with fresh eyes and confirmed each finding below with a throwaway
-Foundry test. They are open in the deployed v2 contract. The fixes are designed and written for the contract on the
-branch `v3-review-fixes` (tests not yet updated, not deployed: the live contract path was frozen while the native mirror
-was built).
+Foundry test. Contract v3 (`0x9bf6bc44571a701032e4e1e487510fc63b618a18`, live since 16:55 UTC) fixes all five, each
+with a test in `contracts/test/`; v2 stays on chain as history.
 
-| Finding | Severity | Fix |
+| Finding | Severity | Fix in v3 |
 |---|---|---|
 | A challenger that is a contract without a way to receive QOR makes every later payout to it fail, which blocks `proveBad*` and `rejectUnanswered` on that batch for good. | high | Pull payments: credit amounts, let recipients `claim`. |
 | Anyone can challenge a leaf and answer it themselves in one transaction, getting the bond back, so finalization can be pushed back again and again for the cost of gas. | high (liveness) | Reveal a leaf at most once; the bond goes to the sequencer. |

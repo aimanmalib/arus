@@ -22,10 +22,11 @@ session with two review sessions beside it, inside a pipeline he set up for hack
    Later the same day it found that its own threat model listed withheld data as unpunished, and the pipeline's rule is
    to fix a known weakness while time remains: it added leaf challenges, deployed version 2 of the contract, and kept
    version 1 on chain as history.
-3. **Reviews.** Two separate review sessions read the work with fresh eyes: one reviewed contract v2 (its findings are
-   in the threat model), and one judged the whole entry as a judge would, against the live page and the chain. The
-   builder fixed what the second found that could be fixed before the freeze (the EVM windows, the browser's signature
-   check, overclaims in the text, evidence that had been written by hand); the rest is in the README's limits.
+3. **Reviews.** Two separate review sessions read the work with fresh eyes: one reviewed contract v2, and one judged
+   the whole entry as a judge would, against the live page and the chain. The builder fixed what they found: contract
+   v3 carries the first review's five fixes, and the second led to the sized EVM windows, the browser's check against
+   the chain's keys, plainer claims in the text, and evidence read from the chain instead of written by hand. What is
+   still open is in the README's limits.
 4. **Checks outside the model.** Foundry unit, fuzz and invariant tests; Vitest with real ML-DSA-87 keys and real
    ML-KEM-1024 sealing; full cycles on the testnet, including lying batches of each kind that the contract rejected;
    `pnpm verify`, which re-checks every batch from public data; Playwright in Chromium and WebKit (iPhone 13);

@@ -10,6 +10,9 @@ Everything here was written by a script run against the QoreChain testnet (`qore
   `cycle-*-hide.json` (a leaf whose readings nobody can show, rejected after an unanswered challenge),
   `journal-v2.json` (every batch the live page settled or rejected, with its transactions, exported from the page's
   public API by `scripts/export-evidence.ts`) and `verify-v2.txt` (`pnpm verify` over every v2 batch, no key).
+- Contract v3, `0x9bf6bc44571a701032e4e1e487510fc63b618a18` (the fixes from the review of v2; the live page settles
+  here): `journal-v3.json` (exported by `scripts/export-evidence.ts`) and `verify-v3.txt` (`pnpm verify`, no key). Its
+  deployment, enrolments, bond and pool are in `config/chain.json`.
 - `classical-drill-*.json`: the classical-key drill (`scripts/classical-drill.ts`, `src/node/drill.ts`): the
   sequencer's secp256k1 key alone against the chain and the contract. The 15:33 run has four attempts; the 16:20 run
   has five, after EVM windows were sized to each action.

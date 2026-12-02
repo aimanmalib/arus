@@ -120,9 +120,14 @@ if (only === null) {
           try {
             const c = JSON.parse(new TextDecoder().decode(e.payload));
             if (c.arus !== "settled-v1") continue;
-            const same = String(c.settlement).toLowerCase() === SETTLEMENT.toLowerCase();
-            const ok = same && (await read<boolean>("verifyReceipt", [BigInt(c.index), c.receiptId]));
-            check(ok, `inbox commitment of Arus batch ${c.index}: its receipt ${String(c.receiptId).slice(0, 12)}… verifies in the settlement contract`);
+            // A commitment names the settlement contract its batch settled in: this one or an earlier Arus deployment.
+            const named = String(c.settlement).toLowerCase();
+            const known = [SETTLEMENT, ...(CHAIN.previous ?? []).map((x: { settlement: { address: string } }) => x.settlement.address)].map((a) => a.toLowerCase());
+            const version = named === SETTLEMENT.toLowerCase() ? `v${CHAIN.settlement.version ?? ""}` : `v${(CHAIN.previous ?? []).find((x: { settlement: { address: string; version?: number } }) => x.settlement.address.toLowerCase() === named)?.settlement.version ?? "?"}`;
+            const ok =
+              known.includes(named) &&
+              ((await publicClient.readContract({ address: named as Hex, abi: ABI, functionName: "verifyReceipt", args: [BigInt(c.index), c.receiptId] })) as boolean);
+            check(ok, `inbox commitment of Arus batch ${c.index} (contract ${version}): its receipt ${String(c.receiptId).slice(0, 12)}… verifies in that settlement contract`);
           } catch {
             // not an Arus commitment
           }

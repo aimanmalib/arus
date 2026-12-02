@@ -36,7 +36,8 @@ No wallet. Open **<https://arus.sasateguh.com>**.
    explorer.
 2. Press **Add 2,500 Wh to a house** or **Triple one meter reading**. The sequencer signs a lying batch, and the
    watchtower proves the lie on chain: a wrong total, or a meter signature that `pqcVerify` rejects inside the contract.
-   The batch is rejected, the watchtower is paid from the sequencer's bond, and the next honest run re-settles the hour.
+   The batch is rejected, the sequencer's bond pays the watchtower and the withdrawal pool half each, and the next
+   honest run re-settles the hour.
    **Hide one house's readings** commits a leaf no signed readings can back: the watchtower challenges it, the
    sequencer cannot answer within 60 seconds, and the batch is rejected.
 3. Switch the replay day to **House 2 opens its data**. The cells turn into that home's 15-minute readings, opened with
@@ -67,7 +68,10 @@ watchtower ◀── published data, envelopes it can open ───────
 after the challenge window: finalize ──▶ SettlementReceipt ──▶ withdraw(leaf, Merkle path) per household
 ```
 
-- **Contract:** [`contracts/src/ArusSettlement.sol`](contracts/src/ArusSettlement.sol), version 2. No owner, no pause, no upgrade.
+- **Contract:** [`contracts/src/ArusSettlement.sol`](contracts/src/ArusSettlement.sol), version 3. No owner, no pause, no upgrade.
+  Version 3 carries the fixes from an independent review of version 2: payouts are credited and claimed, a leaf is
+  revealed at most once, every 15-minute slot of the hour must carry a reading, meter keys are pinned at enrolment, and
+  half of each slash goes to the withdrawal pool.
   The operator only enrols each household with its meter, and a meter must already hold a registered ML-DSA-87 key with
   a proof of possession.
 - **Sequencer and simulated meters:** [`src/core/batch.ts`](src/core/batch.ts), [`src/node/sequencer.ts`](src/node/sequencer.ts),
@@ -162,7 +166,8 @@ Chain `qorechain-diana`, EVM chain id 9800. Explorer links use <https://explore.
 
 | What | Address or transaction |
 |---|---|
-| ArusSettlement v2 | [`0xb3e997ceb3d1317c4d12dbebb1927166b685607e`](https://explore.qore.network/address/0xb3e997ceb3d1317c4d12dbebb1927166b685607e?network=testnet), deployed in [`0x5232278c…7337`](https://explore.qore.network/tx/0x5232278c1491de1974d223ef3c2deaa2346f4497f0f94c27ec5f3b3156947337?network=testnet) |
+| ArusSettlement v3 | [`0x9bf6bc44571a701032e4e1e487510fc63b618a18`](https://explore.qore.network/address/0x9bf6bc44571a701032e4e1e487510fc63b618a18?network=testnet), deployed in [`0x637f2d89…5188`](https://explore.qore.network/tx/0x637f2d899f2c454d01dd9bc538f5e976e013af44b6dd6eba1605537c4e715188?network=testnet); the live page settles here |
+| ArusSettlement v2 (history) | [`0xb3e997ceb3d1317c4d12dbebb1927166b685607e`](https://explore.qore.network/address/0xb3e997ceb3d1317c4d12dbebb1927166b685607e?network=testnet), deployed in [`0x5232278c…7337`](https://explore.qore.network/tx/0x5232278c1491de1974d223ef3c2deaa2346f4497f0f94c27ec5f3b3156947337?network=testnet) |
 | ArusSettlement v1 (history) | [`0xbcf7c50dd15f05bd19e1c3a02365562eeedb5ee3`](https://explore.qore.network/address/0xbcf7c50dd15f05bd19e1c3a02365562eeedb5ee3?network=testnet), deployed in [`0x68290b83…a0a2`](https://explore.qore.network/tx/0x68290b837bcfdc4da8376ab1fbe96348db90ddf1890f53ce1d61b22ec549a0a2?network=testnet); v2 adds leaf challenges |
 | Sequencer (operator) | [`qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x`](https://explore.qore.network/address/qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x?network=testnet) |
 | Watchtower | [`qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p`](https://explore.qore.network/address/qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p?network=testnet) |
@@ -176,7 +181,18 @@ households) and four ML-KEM-1024 keys (households `AADEEB5C…9783`, `964B250D�
 EVM transaction as carrying no post-quantum signature, which is true of the transaction itself: it is admitted only
 inside a window that the account opened with a hybrid ML-DSA-87 signature.
 
-Runs on v2 ([`evidence/journal-v2.json`](evidence/journal-v2.json), [`evidence/verify-v2.txt`](evidence/verify-v2.txt)).
+Runs on v3, the live contract ([`evidence/journal-v3.json`](evidence/journal-v3.json),
+[`evidence/verify-v3.txt`](evidence/verify-v3.txt)), sent from the live page between 17:00 and 17:11 UTC on 2 December:
+
+| Batch | What happened | Transactions |
+|---|---|---|
+| 0 | honest: 12 meter signatures checked, attested, settled, a withdrawal for each house that exported power | submit [`0xdae76ee9…4d83`](https://explore.qore.network/tx/0xdae76ee9c5a2bdd2f9cd89d37883282a314c93c94fe20566e07d9ca9629d4d83?network=testnet), attest [`0xede89613…735b`](https://explore.qore.network/tx/0xede8961351609954a0c77ea971453cef947362567adc623b5e185cdb4edc735b?network=testnet), receipt [`0x2d6c79f9…8ec6`](https://explore.qore.network/tx/0x2d6c79f93b0416dde96929354ebad738c01c53ed9cece2a8c3a23fbdb8498ec6?network=testnet), withdraw [`0x367bf237…5a32`](https://explore.qore.network/tx/0x367bf237c3b576f277b5938593a9da6860a45faf1c2e371a5c242752e3e95a32?network=testnet) |
+| 1 | 2,500 Wh added to a house: rejected by `proveBadTotal`; the watchtower claims half the slash, half goes to the pool | submit [`0x9f812b79…202b`](https://explore.qore.network/tx/0x9f812b79d4964a1c97c9cfa96fd960e1612d450ad10d38a2e63c1655fd11202b?network=testnet), proof [`0x9a114d83…1c2a`](https://explore.qore.network/tx/0x9a114d835d7776d4529a73b8ebbc3a040684c61e52a91f8b0b87fa9d75591c2a?network=testnet) |
+| 2 | one reading tripled under its old signature: rejected by `proveBadSignature`, checked against the meter key pinned at enrolment | submit [`0x76a49b93…c647`](https://explore.qore.network/tx/0x76a49b9399ed0d7919d263950bbac9a868f6409413e14df6990435546d39c647?network=testnet), proof [`0xe29fc4a4…1d62`](https://explore.qore.network/tx/0xe29fc4a4b7d3a27e586675e673b7069e38582189d3de3272f74487eb12b21d62?network=testnet) |
+| 3 | a leaf commits readings nobody can show: challenged, no answer in 60 s, rejected; the challenger claims its bond and reward | submit [`0x834beb82…0217`](https://explore.qore.network/tx/0x834beb820b192a84713f76e9b48e5f7e1af8756d9e60e9d36901b81a9fdc0217?network=testnet), challenge [`0x4ba9bc29…db9d`](https://explore.qore.network/tx/0x4ba9bc29329896e74ab99dfd2280b7dc0088493dda1384f05e624cd1497ddb9d?network=testnet), rejected [`0xf813d9ec…a814`](https://explore.qore.network/tx/0xf813d9ec432eb1af6ea60708b3674cdd40715c03b3ecee70706e40806877a814?network=testnet) |
+| 4 | honest: 12 meter signatures checked, attested, settled, a withdrawal for each house that exported power | submit [`0xfd7fdba4…04b8`](https://explore.qore.network/tx/0xfd7fdba4e2de14d6b840d04992850e2b5e85969968fc978ac4da294b09bd04b8?network=testnet), attest [`0xf9774bfa…9cf0`](https://explore.qore.network/tx/0xf9774bfa390ef07a8e3cf867544d678fe0b0520d53ae453deec98ae6deca9cf0?network=testnet), receipt [`0x8f159f6d…3bf9`](https://explore.qore.network/tx/0x8f159f6d9316d1c9bcf2e32aee7e51dada9ed1b0ef048a441fed1acfee483bf9?network=testnet), withdraw [`0xbfe060c1…d448`](https://explore.qore.network/tx/0xbfe060c1ab9e62505b4762c1de3c197a3812117cb8cba25d5de86dffaac9d448?network=testnet) |
+
+Runs on v2, now history ([`evidence/journal-v2.json`](evidence/journal-v2.json), [`evidence/verify-v2.txt`](evidence/verify-v2.txt)).
 Batches 2 to 5 were sent from the live page by the film's capture script; 0 and 1 by `scripts/cycle.ts`.
 
 | Batch | What happened | Transactions |
@@ -214,13 +230,15 @@ sequencer, then `pnpm exec tsx scripts/register.ts`, `pnpm exec tsx scripts/depl
 
 ## Tests
 
-- Foundry: 31 unit and fuzz tests and 5 invariants (256 runs × 64 calls) in `contracts/test/`: the contract always
-  holds exactly the bond, the pool and the open challenge bonds; paid QOR is credited Wh times the tariff; a rejected
-  batch never pays; a leaf nobody can show never settles once challenged. A stand-in for the two precompiles lets the
+- Foundry: 34 unit and fuzz tests and 5 invariants (256 runs × 64 calls) in `contracts/test/`: the contract always
+  holds exactly the bond, the pool, the open challenge bonds and what it owes; paid QOR is credited Wh times the
+  tariff; a rejected batch never pays; a leaf nobody can show never settles once challenged; a leaf missing a reading
+  is provable; a challenger that refuses QOR cannot block a rejection; a meter key rotated after enrolment cannot fake
+  a forgery. A stand-in for the two precompiles lets the
   tests run off chain; the real ones run on the testnet (`evidence/`).
 - Vitest: 21 tests in `test/`, with real ML-DSA-87 keys and real ML-KEM-1024 sealing: an outsider and the other
-  households cannot open an envelope; the watchtower finds an honest batch sound, proves each lie the contract can judge,
-  raises an alarm for the two it cannot, and judges readings revealed on chain; every transaction hash in this README is
+  households cannot open an envelope; the watchtower finds an honest batch sound, proves each lie the contract can judge
+  (a leaf missing a reading included), raises an alarm for a wrong header total, and judges readings revealed on chain; every transaction hash in this README is
   in `evidence/`; the QoreScan CBOM finds ML-DSA-87 at both precompiles and every account's keys.
 - `pnpm verify` against the testnet, and Playwright in Chromium and WebKit (iPhone 13) against the live page.
 
@@ -231,10 +249,9 @@ sequencer, then `pnpm exec tsx scripts/register.ts`, `pnpm exec tsx scripts/depl
 - Envelopes are sealed to the household and the watchtower: the watchtower reads every reading too.
 - Meters and households are simulated. The demo server holds the three households' ML-KEM keys so the page can show
   what one of them sees; a real household keeps its own key.
-- Contract v2 proves a wrong leaf total, a reading the meter never signed, and a leaf nobody can show. It cannot prove a
-  leaf that leaves out some of its hour's readings, or a header total that is not the sum of the leaves (nothing is
-  paid from it): the watchtower withholds its attestation and raises an alarm for both, and the v3 branch below adds
-  the missing-reading check to the contract.
+- The contract proves a wrong leaf total, a leaf missing a reading, a reading the meter never signed, and a leaf
+  nobody can show. It does not judge the header's total Wh, which pays nothing: when the leaves do not add up to it,
+  the watchtower withholds its attestation and raises an alarm.
 - The challenge window is 120 seconds so the demo moves; a real rollup waits days.
 - Hourly totals become public when a household withdraws; a longer period makes them coarser.
 - No forced inclusion, one sequencer, one watchtower, no external audit.
@@ -244,8 +261,8 @@ sequencer, then `pnpm exec tsx scripts/register.ts`, `pnpm exec tsx scripts/depl
 - Each native fraud drill cost the sequencer its 1,000 QOR submitter bond; the testnet funds behind it come from the
   fest's QOR.
 - An independent review of contract v2 found five issues, two of them high (a challenger that cannot receive QOR, and
-  self-answered challenges). They are listed with their fixes in the [threat model](docs/threat-model.md); the fixes
-  are on the branch `v3-review-fixes` and not deployed.
+  self-answered challenges). Contract v3, live since 16:55 UTC on 2 December, fixes all five; they are listed in the
+  [threat model](docs/threat-model.md). Versions 1 and 2 stay on chain as history.
 
 ## AI disclosure
 

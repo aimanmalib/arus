@@ -1,6 +1,7 @@
-// pnpm tsx scripts/export-evidence.ts: save the live page's public view of every batch (status, watchtower verdicts,
-// transactions) to evidence/journal-v2.json. Reads only the public API; holds no key.
-import { writeFileSync } from "node:fs";
+// pnpm tsx scripts/export-evidence.ts [version]: save the live page's public view of every batch (status, watchtower
+// verdicts, transactions) to evidence/journal-v<version>.json (default: the version in config/chain.json). Reads only
+// the public API; holds no key.
+import { readFileSync, writeFileSync } from "node:fs";
 
 const base = process.env.ARUS_PUBLIC ?? "https://arus.sasateguh.com";
 const s = await (await fetch(`${base}/api/state`)).json();
@@ -23,5 +24,7 @@ const out = {
     withdrawals: b.withdrawals,
   })),
 };
-writeFileSync("evidence/journal-v2.json", JSON.stringify(out, null, 2) + "\n");
+const version = process.argv[2] ?? JSON.parse(readFileSync("config/chain.json", "utf8")).settlement.version;
+writeFileSync(`evidence/journal-v${version}.json`, JSON.stringify(out, null, 2) + "\n");
+console.log(`evidence/journal-v${version}.json: ${out.batches.length} batches`);
 console.log(`exported ${out.batches.length} batches`);
