@@ -55,7 +55,9 @@
     "autoRunUntil": "2026-12-16T23:59:00Z",
     "minSequencerQor": 3,
     "maxRunsPerDay": 80,
-    "minWatchtowerQor": 0.5
+    "minWatchtowerQor": 0.5,
+    "autoRunMinutesLater": 90,
+    "autoRunLaterFrom": "2026-12-03T00:00:00Z"
   },
   "native": {
     "$comment": "The x/rdk mirror: a native qledger-v1 rollup that carries Arus's settlement commitments. Stake and bond are module minimums on diana (rdk params).",
@@ -63,6 +65,8 @@
     "profile": "custom",
     "vmType": "custom",
     "stakeQor": 10000,
-    "submitterBondQor": 1000
+    "submitterBondQor": 1000,
+    "batchMinPosts": 4,
+    "batchMaxWaitMinutes": 120
   }
 }

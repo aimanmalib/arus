@@ -177,7 +177,13 @@ export async function settleDue(a: Actors): Promise<string[]> {
       // inbox does not produce, and the watchtower should get it rejected. It costs the sequencer its submitter bond.
       const drillFlag = join(DATA_DIR, "native-drill");
       const lie = existsSync(drillFlag);
-      const nb = await mirrorDue(a.sequencer, { lie });
+      // Batch the commitments: one native batch per few posts (or after a while) keeps the fees small.
+      const inbox = await rdk.rest.getInbox(ROLLUP);
+      const waiting = inbox.headSequence - inbox.consumedSequence;
+      const last = nativeJournal().at(-1);
+      const stale = !last || Date.now() - Date.parse(last.submittedAt) > Number(ARUS.native?.batchMaxWaitMinutes ?? 120) * 60_000;
+      const due = waiting > 0 && (lie || stale || waiting >= Number(ARUS.native?.batchMinPosts ?? 4));
+      const nb = due ? await mirrorDue(a.sequencer, { lie }) : null;
       if (nb && lie) unlinkSync(drillFlag);
       if (nb) {
         const list = nativeJournal();

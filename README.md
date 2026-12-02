@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/arus/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/arus/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/arus/blob/main/LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-2f5a8f" alt="Licence: Apache-2.0"></a> <img src="https://img.shields.io/badge/QoreChain-Diana%20testnet-17231c" alt="QoreChain Diana testnet"> <img src="https://img.shields.io/badge/category-Protocol%20Builders-c98200" alt="Category: Protocol Builders"></p>
 
 <p align="center"><b>A post-quantum rollup for smart-meter data.</b> · <i>Rollup pasca-kuantum untuk data meter pintar.</i><br>
-<a href="https://arus.sasateguh.com/video/arus.mp4"><b>▶︎ demo video (1:38)</b></a> · <a href="https://arus.sasateguh.com"><b>live demo</b></a> · <a href="#try-it-in-two-minutes">try it</a> · <a href="#on-the-testnet">on the testnet</a> · <a href="docs/threat-model.md">threat model</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://arus.sasateguh.com/video/arus.mp4"><b>▶︎ demo video, 98 s</b></a> · <a href="https://arus.sasateguh.com"><b>live demo</b></a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#on-the-testnet">on the testnet</a> · <a href="docs/threat-model.md">threat model</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by Aiman Malib and Hana</p>
 
 <p align="center"><img src="docs/images/screenshot-desktop.png" width="760" alt="The Arus page: the replay day as a grid of hourly batches for three homes, the buttons to run an honest hour or make the sequencer lie, and the list of batches with their testnet transactions."></p>
@@ -26,7 +26,7 @@ Arus is an application rollup for that data on the QoreChain testnet:
 | Withdrawal | A household proves its leaf in a finalized batch with a Merkle path; `withdraw` credits the Wh and pays the feed-in credit from the pool. Anyone may send it; the money goes to the household in the leaf. |
 | Threat model | [`docs/threat-model.md`](docs/threat-model.md) |
 
-## Try it in two minutes
+## Judges in 2 minutes
 
 No wallet. Open **<https://arus.sasateguh.com>**.
 
@@ -39,9 +39,13 @@ No wallet. Open **<https://arus.sasateguh.com>**.
    **Hide one house's readings** commits a leaf no signed readings can back: the watchtower challenges it, the
    sequencer cannot answer within 60 seconds, and the batch is rejected.
 3. Switch the replay day to **House 2 opens its data**. The cells turn into that home's 15-minute readings, opened with
-   House 2's ML-KEM key; the other homes stay sealed. Below, the published data for the same batch is ciphertext.
+   House 2's ML-KEM key; the other homes stay sealed. Below, the published data for the same batch is ciphertext, and
+   each reading's ML-DSA-87 signature is checked again in your browser.
+4. Press **Try it with the stolen key**: the sequencer's secp256k1 key alone is refused by the chain and the contract,
+   in their own words. Further down, **The native rollup (x/rdk)** lists the `arus-1` batches that carry each settled
+   hour.
 
-To check the chain without trusting the page: `pnpm install && pnpm verify` (no key needed).
+To check both layers without trusting the page: `pnpm install && pnpm verify` (no key needed).
 
 ## How it works
 
@@ -98,7 +102,11 @@ rollup module ([`src/node/native.ts`](src/node/native.ts), built on `@qorechain/
   [`A0687040…B20D`](https://explore.qore.network/tx/A0687040BD9B8D38593F69FB20D25AB3A47FD752399A5D0E07D83EA00996B20D?network=testnet).
 - The sequencer then submits x/rdk batches that consume those posts (`planQledgerBatch`), each anchored with its
   ML-DSA-87 signature (`anchorSignBytesForBatch`), so the chain records the anchor in x/multilayer and a portable
-  settlement receipt can be built and verified (`buildSettlementReceipt`, `verifySettlementReceipt`).
+  settlement receipt can be built and verified (`buildSettlementReceipt`, `verifySettlementReceipt`). Batch 0
+  ([`D8B161C3…BC05`](https://explore.qore.network/tx/D8B161C37053CB57986F1DC81D834C7C297F7EA8326B2D74F39A7A2AD56ABC05?network=testnet))
+  carries Arus batches 2, 1, 6, 8, 9 and 10 (inbox posts 1 to 6); its receipt verifies against chain state on every
+  check (layer binding, state root, anchor on chain, creator authority, ML-DSA-87 signature, chain binding). The
+  sequencer's submitter bond: [`FCB20A85…6316`](https://explore.qore.network/tx/FCB20A851B24E83796719449318642793A41BD33782C30994C12503077DC6316?network=testnet).
 - The watchtower re-executes every native batch from the inbox (`buildQledgerFraudProof`, `checkQledgerFraud`) and
   files `MsgChallengeBatch` against one whose state root the inbox does not produce; the chain re-executes and decides.
 - The commitments are not ledger transactions, so an honest native batch publishes the empty qledger state root:
@@ -243,5 +251,8 @@ kepala batch sejam ditandatangani sequencer dengan ML-DSA-87 dan disahkan di ran
 watchtower bebas memeriksa setiap batch dan membuktikan sebarang penipuan di rantai; selepas tempoh cabaran, kontrak
 mengeluarkan resit penyelesaian dan isi rumah mengeluarkan Wh yang terbukti dengan laluan Merkle.
 
-Cuba tanpa dompet di <https://arus.sasateguh.com>: tekan **Jalankan jam seterusnya**, atau suruh sequencer menipu dan
-lihat watchtower menangkapnya. Laman ini dalam Bahasa Melayu dan Inggeris.
+**Juri dalam 2 minit:** buka <https://arus.sasateguh.com> tanpa dompet. Tekan **Jalankan jam seterusnya** (atestasi
+watchtower dalam beberapa saat, resit dan pengeluaran selepas 120 saat), kemudian salah satu butang yang menyuruh
+sequencer menipu (batch ditolak di rantai), dan **Curi kunci klasik sequencer** (rantai menolak setiap langkah). Untuk
+menyemak tanpa mempercayai laman: `pnpm install && pnpm verify`. Filem demo 98 saat: <https://arus.sasateguh.com/video/arus.mp4>.
+Laman ini dalam Bahasa Melayu dan Inggeris.

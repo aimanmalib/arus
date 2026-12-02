@@ -22,6 +22,8 @@ const WEB = process.env.ARUS_WEB ?? new URL("../../web", import.meta.url).pathna
 const RUN = ARUS.demo as {
   cooldownSeconds: number;
   autoRunMinutes: number;
+  autoRunMinutesLater?: number;
+  autoRunLaterFrom?: string;
   autoRunUntil: string;
   minSequencerQor: number;
   minWatchtowerQor: number;
@@ -225,7 +227,9 @@ setInterval(async () => {
 if (RUN.autoRunMinutes > 0) {
   setInterval(async () => {
     if (Date.now() > Date.parse(RUN.autoRunUntil)) return;
-    if (Date.now() - lastRunAt < RUN.autoRunMinutes * 60_000) return;
+    const later = RUN.autoRunLaterFrom && Date.now() > Date.parse(RUN.autoRunLaterFrom);
+    const every = later && RUN.autoRunMinutesLater ? RUN.autoRunMinutesLater : RUN.autoRunMinutes;
+    if (Date.now() - lastRunAt < every * 60_000) return;
     const r = await startRun("none");
     if (r.ok) console.log("auto run started");
   }, 60_000);

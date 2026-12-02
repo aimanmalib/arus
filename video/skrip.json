@@ -47,9 +47,19 @@
    "baca": "Or hide one house's readings. The watchtower asks for them on chain, with a bond. No answer within a minute: rejected."
   },
   {
+   "id": "klasik",
+   "sari": "Steal the sequencer's classical key, and the chain refuses every move: no transfer, no window, no forged batch.",
+   "baca": "Steal the sequencer's classical key, and the chain refuses every move: no transfer, no window, no forged batch."
+  },
+  {
    "id": "sulit",
    "sari": "Anyone can download a batch, and it is ciphertext. Only the household opens its own readings.",
    "baca": "Anyone can download a batch, and it is ciphertext. Only the household opens its own readings."
+  },
+  {
+   "id": "asli",
+   "sari": "Every settled hour is also carried by arus-1, a native QoreChain rollup. Each batch is anchored with the sequencer's ML-DSA-87 signature, and the watchtower re-executes it.",
+   "baca": "Every settled hour is also carried by arus one, a native Core Chain rollup. Each batch is anchored with the sequencer's M L D S A eighty-seven signature, and the watchtower re-executes it."
   },
   {
    "id": "sahkan",
