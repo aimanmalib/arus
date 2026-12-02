@@ -1,6 +1,6 @@
 {
   "name": "arus",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "license": "Apache-2.0",
   "description": "Arus: a post-quantum rollup for smart-meter data on the QoreChain testnet.",
@@ -16,6 +16,7 @@
     "tower": "node --import tsx src/node/tower-main.ts",
     "e2e": "playwright test",
     "verify": "tsx scripts/verify.ts",
+    "adversarial": "tsx scripts/adversarial.ts",
     "gate": "bash scripts/gerbang-ujian.sh",
     "cbom": "bash scripts/cbom.sh"
   },

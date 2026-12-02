@@ -159,5 +159,8 @@
   "why.missing": "House {house}'s leaf shows {n} readings of the hour's {of}",
   "native.reused": "(its index went to the next batch)",
   "drill.busy": "A batch is using the sequencer's key right now. The drill waits its turn: try again when the run above has settled.",
-  "drill.closed": "A window the sequencer's last action left open was closed first, with its post-quantum signature, before anything was measured or tried."
+  "drill.closed": "A window the sequencer's last action left open was closed first, with its post-quantum signature, before anything was measured or tried.",
+  "drill.hostile": "Beyond this drill: 898 hostile calls against the live contract, 0 accepted. Forged and one-byte-altered signatures, replays, callers without a post-quantum key, wrong recipients, false fraud proofs: each an eth_call simulation at one block, each refused with the reason the threat model expects.",
+  "drill.hostileEvidence": "The 898 calls",
+  "drill.hostileCi": "A random 60 every hour in CI, until 16 December"
 }

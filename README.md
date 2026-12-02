@@ -2,7 +2,7 @@
 
 <h1 align="center">Arus</h1>
 
-<p align="center"><a href="https://github.com/aimanmalib/arus/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/arus/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/arus/blob/main/LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-2f5a8f" alt="Licence: Apache-2.0"></a> <img src="https://img.shields.io/badge/QoreChain-Diana%20testnet-17231c" alt="QoreChain Diana testnet"> <img src="https://img.shields.io/badge/category-Protocol%20Builders-c98200" alt="Category: Protocol Builders"></p>
+<p align="center"><a href="https://github.com/aimanmalib/arus/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/arus/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/arus/actions/workflows/adversarial.yml"><img src="https://github.com/aimanmalib/arus/actions/workflows/adversarial.yml/badge.svg" alt="Hostile calls against the live contract, hourly"></a> <a href="https://github.com/aimanmalib/arus/blob/main/LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-2f5a8f" alt="Licence: Apache-2.0"></a> <img src="https://img.shields.io/badge/QoreChain-Diana%20testnet-17231c" alt="QoreChain Diana testnet"> <img src="https://img.shields.io/badge/category-Protocol%20Builders-c98200" alt="Category: Protocol Builders"></p>
 
 <p align="center"><b>A post-quantum rollup for smart-meter data.</b> · <i>Rollup pasca-kuantum untuk data meter pintar.</i><br>
 <a href="https://arus.sasateguh.com/video/arus.mp4"><b>▶︎ demo video, 121 s</b></a> · <a href="https://arus.sasateguh.com"><b>live demo</b></a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#on-the-testnet">on the testnet</a> · <a href="docs/threat-model.md">threat model</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
@@ -25,6 +25,14 @@ Arus is an application rollup for that data on the QoreChain testnet:
 | Verified settlement receipt | After the challenge window, `finalize` emits a `SettlementReceipt` whose id anyone can recompute; `verifyReceipt` checks it on chain, and `pnpm verify` rebuilds every receipt from public data with no key. |
 | Withdrawal | A household proves its leaf in a finalized batch with a Merkle path; `withdraw` credits the Wh and pays the feed-in credit from the pool. Anyone may send it; the money goes to the household in the leaf. |
 | Threat model | [`docs/threat-model.md`](docs/threat-model.md) |
+
+**898 hostile calls against the live contract, 0 accepted** ([`evidence/adversarial-2026-12-02.json`](evidence/adversarial-2026-12-02.json),
+[`scripts/adversarial.ts`](scripts/adversarial.ts)): forged and one-byte-altered ML-DSA-87 signatures, replays of earlier
+batches, of headers signed for contract v2 and of withdrawals, signatures of classical size, callers and meters without a
+post-quantum key, headers over the limits, wrong recipients and amounts, false fraud proofs and forged receipts, in 25
+classes. Each is an `eth_call` simulation at one block (no key, nothing sent), and each was refused with the reason the
+threat model expects. A random 60 of them run again [every hour in CI](https://github.com/aimanmalib/arus/actions/workflows/adversarial.yml)
+until 16 December (UTC); the job fails if one is accepted.
 
 ## Judges in 2 minutes
 
@@ -320,5 +328,7 @@ mengesahkan penipuan itu.
 watchtower dalam beberapa saat, resit dan pengeluaran selepas 120 saat), kemudian salah satu butang yang menyuruh
 sequencer menipu (batch ditolak di rantai), dan **Cuba dengan kunci yang dicuri** (rantai dan kontrak menolak
 kelima-lima percubaan dengan kunci secp256k1 sahaja). Untuk
-menyemak tanpa mempercayai laman: `pnpm install && pnpm verify`. Filem demo 121 saat: <https://arus.sasateguh.com/video/arus.mp4>.
+menyemak tanpa mempercayai laman: `pnpm install && pnpm verify`. **898 panggilan bermusuh terhadap kontrak hidup, 0 diterima**
+(simulasi `eth_call` tanpa kunci, 25 kelas; 60 daripadanya diulang setiap jam dalam CI hingga 16 Disember UTC):
+[`evidence/adversarial-2026-12-02.json`](evidence/adversarial-2026-12-02.json). Filem demo 121 saat: <https://arus.sasateguh.com/video/arus.mp4>.
 Laman ini dalam Bahasa Melayu dan Inggeris.

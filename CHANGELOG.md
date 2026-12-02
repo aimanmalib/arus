@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0, 2 December 2026 (UTC)
+
+- 898 hostile calls against the live contract v3 at block 11162428, 0 accepted: forged and one-byte-altered ML-DSA-87
+  signatures, replays (earlier batches, headers signed for v2, withdrawals), signatures of classical size, callers and
+  meters without a post-quantum key, headers over the limits, wrong recipients and amounts, false fraud proofs, forged
+  receipts; 25 classes, each an eth_call simulation refused with the expected reason (`scripts/adversarial.ts`,
+  `evidence/adversarial-2026-12-02.json`). A random 60 run every hour in CI until 16 December; the page and the README
+  say so.
+
 ## 0.5.0, 2 December 2026 (UTC)
 
 - Contract v3 (`0x9bf6bc44571a701032e4e1e487510fc63b618a18`, live since 16:55 UTC) fixes the five findings of the

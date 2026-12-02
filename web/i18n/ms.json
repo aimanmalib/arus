@@ -159,5 +159,8 @@
   "why.missing": "Daun House {house} menunjukkan {n} bacaan daripada {of} bacaan jam itu",
   "native.reused": "(indeksnya diberi kepada batch seterusnya)",
   "drill.busy": "Satu batch sedang menggunakan kunci sequencer. Latihan menunggu gilirannya: cuba lagi selepas larian di atas selesai.",
-  "drill.closed": "Tetingkap yang dibiarkan terbuka oleh tindakan terakhir sequencer ditutup dahulu, dengan tandatangan pasca-kuantumnya, sebelum apa-apa diukur atau dicuba."
+  "drill.closed": "Tetingkap yang dibiarkan terbuka oleh tindakan terakhir sequencer ditutup dahulu, dengan tandatangan pasca-kuantumnya, sebelum apa-apa diukur atau dicuba.",
+  "drill.hostile": "Selain latihan ini: 898 panggilan bermusuh terhadap kontrak hidup, 0 diterima. Tandatangan palsu dan yang diubah satu bait, main semula, pemanggil tanpa kunci pasca-kuantum, penerima salah, bukti penipuan palsu: setiap satu simulasi eth_call pada satu blok, setiap satu ditolak dengan sebab yang dijangka model ancaman.",
+  "drill.hostileEvidence": "898 panggilan itu",
+  "drill.hostileCi": "60 rawak setiap jam dalam CI, hingga 16 Disember"
 }

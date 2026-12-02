@@ -230,4 +230,5 @@ h1 {
 .drill-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
 .drill-list li { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 0.9375rem; }
 .drill-list .hex { margin-top: 4px; }
+.drill-hostile { margin-top: 16px; max-width: 70ch; }
 .drill-sum { font-weight: 600; font-stretch: 85%; }

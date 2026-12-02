@@ -1,0 +1,34 @@
+name: hostile calls
+# Every hour until 16 December 2026 (UTC, the end of judging): a random set of hostile calls against the LIVE
+# ArusSettlement contract on diana, each an eth_call simulation (no key, nothing sent; scripts/adversarial.ts).
+# The job fails when the contract accepts one, or refuses one for a reason other than the one expected.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hostile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Judging period
+        id: period
+        run: |
+          if [ "$(date -u +%Y%m%d)" -gt 20261216 ]; then echo "After 16 December 2026 (UTC): nothing to watch."; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.period.outputs.skip != '1'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: steps.period.outputs.skip != '1'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - if: steps.period.outputs.skip != '1'
+        run: corepack enable && pnpm install --frozen-lockfile
+      - if: steps.period.outputs.skip != '1'
+        run: pnpm adversarial --sample 60 --out "$RUNNER_TEMP/adversarial.json"
+      - if: always() && steps.period.outputs.skip != '1'
+        run: '{ echo "\`\`\`json"; cat "$RUNNER_TEMP/adversarial.json"; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY" || true'

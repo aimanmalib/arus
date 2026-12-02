@@ -103,6 +103,14 @@ too, and why a real deployment would run more than one watchtower.
 so a leaf from one batch does not prove anything in another. Anyone may send a withdrawal, and the money always goes to
 the household committed in the leaf.
 
+## Checked against the live contract
+
+`scripts/adversarial.ts` turns the threats above into hostile calls against the deployed contract: 898 at block
+11162428 in 25 classes (`evidence/adversarial-2026-12-02.json`), every one refused with the expected reason. They are
+`eth_call` simulations, so they show what the contract's own checks refuse; what the chain refuses before a contract runs
+(a classical-only transaction, a transaction outside a window) is the classical-key drill's part. A random 60 run every
+hour in CI until 16 December 2026 (UTC).
+
 ## What stays visible
 
 - Public: the envelopes (ciphertext), their hashes, the leaf hashes, the household addresses, how many households and

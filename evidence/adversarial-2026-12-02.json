@@ -1,0 +1,247 @@
+{
+  "what": "Hostile calls against the live ArusSettlement contract, each an eth_call simulation at one block: no key, nothing sent.",
+  "at": "2026-12-02T18:59:09.105Z",
+  "network": {
+    "chainId": "qorechain-diana",
+    "evmChainId": 9800
+  },
+  "contract": "0x9bf6bC44571A701032E4E1e487510FC63b618A18",
+  "version": 3,
+  "block": "11162428",
+  "commit": "00496ff9ac2425a9eec031d0334d98b3c014c535",
+  "seed": 941515510,
+  "total": 898,
+  "rejectedAsExpected": 898,
+  "accepted": 0,
+  "unexpected": 0,
+  "classes": {
+    "forged-signature": {
+      "what": "submitBatch with a random 4,627-byte ML-DSA-87 signature, from a caller with no post-quantum key",
+      "attempts": 100,
+      "rejectedAsExpected": 100,
+      "accepted": 0,
+      "reasons": {
+        "BadSignature": 100
+      }
+    },
+    "real-signature-one-byte": {
+      "what": "submitBatch with a real ML-DSA-87 signature from an earlier batch, one byte changed, on the next header",
+      "attempts": 100,
+      "rejectedAsExpected": 100,
+      "accepted": 0,
+      "reasons": {
+        "BadSignature": 100
+      }
+    },
+    "replay-batch": {
+      "what": "submitBatch replaying an earlier batch's header and signature exactly",
+      "attempts": 10,
+      "rejectedAsExpected": 10,
+      "accepted": 0,
+      "reasons": {
+        "BadIndex": 10
+      }
+    },
+    "replay-from-v2": {
+      "what": "submitBatch replaying a header signed for contract v2, aimed at v3's next index (the domain names the contract)",
+      "attempts": 11,
+      "rejectedAsExpected": 11,
+      "accepted": 0,
+      "reasons": {
+        "BadSignature": 11
+      }
+    },
+    "classical-size-signature": {
+      "what": "submitBatch with a signature of classical size (64, 65 bytes) or one byte off 4,627",
+      "attempts": 10,
+      "rejectedAsExpected": 10,
+      "accepted": 0,
+      "reasons": {
+        "BadSignatureLength": 10
+      }
+    },
+    "header-over-limits": {
+      "what": "submitBatch with no leaves, too many leaves, or more readings than its leaves can hold",
+      "attempts": 18,
+      "rejectedAsExpected": 18,
+      "accepted": 0,
+      "reasons": {
+        "BadHeader": 18
+      }
+    },
+    "period-not-over": {
+      "what": "submitBatch for an hour that has not ended",
+      "attempts": 10,
+      "rejectedAsExpected": 10,
+      "accepted": 0,
+      "reasons": {
+        "PeriodNotOver": 10
+      }
+    },
+    "period-taken": {
+      "what": "submitBatch for an hour a live batch already settled",
+      "attempts": 7,
+      "rejectedAsExpected": 7,
+      "accepted": 0,
+      "reasons": {
+        "PeriodTaken": 7
+      }
+    },
+    "broken-link": {
+      "what": "submitBatch that does not link to the last header",
+      "attempts": 10,
+      "rejectedAsExpected": 10,
+      "accepted": 0,
+      "reasons": {
+        "BadLink": 10
+      }
+    },
+    "attest-forged": {
+      "what": "attest on a batch that is not pending, or that does not exist, with a forged signature",
+      "attempts": 12,
+      "rejectedAsExpected": 12,
+      "accepted": 0,
+      "reasons": {
+        "WrongStatus": 10,
+        "UnknownBatch": 2
+      }
+    },
+    "false-fraud-proof": {
+      "what": "proveBadTotal against an honest settled batch",
+      "attempts": 18,
+      "rejectedAsExpected": 18,
+      "accepted": 0,
+      "reasons": {
+        "WrongStatus": 18
+      }
+    },
+    "challenge-settled": {
+      "what": "challengeLeaf with the bond on a batch that already settled",
+      "attempts": 30,
+      "rejectedAsExpected": 30,
+      "accepted": 0,
+      "reasons": {
+        "WrongStatus": 30
+      }
+    },
+    "answer-without-challenge": {
+      "what": "answerChallenge or rejectUnanswered where no challenge is open",
+      "attempts": 36,
+      "rejectedAsExpected": 36,
+      "accepted": 0,
+      "reasons": {
+        "WrongStatus": 36
+      }
+    },
+    "replay-withdrawal": {
+      "what": "withdraw replaying a household's withdrawal exactly",
+      "attempts": 18,
+      "rejectedAsExpected": 18,
+      "accepted": 0,
+      "reasons": {
+        "AlreadyWithdrawn": 18
+      }
+    },
+    "wrong-recipient": {
+      "what": "withdraw with the leaf's household changed to another address",
+      "attempts": 54,
+      "rejectedAsExpected": 54,
+      "accepted": 0,
+      "reasons": {
+        "NotInBatch": 54
+      }
+    },
+    "inflated-wh": {
+      "what": "withdraw with more Wh than the leaf commits",
+      "attempts": 54,
+      "rejectedAsExpected": 54,
+      "accepted": 0,
+      "reasons": {
+        "NotInBatch": 54
+      }
+    },
+    "path-one-byte": {
+      "what": "withdraw with one byte of the Merkle path changed",
+      "attempts": 72,
+      "rejectedAsExpected": 72,
+      "accepted": 0,
+      "reasons": {
+        "NotInBatch": 72
+      }
+    },
+    "leaf-one-byte": {
+      "what": "withdraw with one byte of the leaf's readings or envelope hash changed",
+      "attempts": 36,
+      "rejectedAsExpected": 36,
+      "accepted": 0,
+      "reasons": {
+        "NotInBatch": 36
+      }
+    },
+    "other-batch": {
+      "what": "withdraw a leaf against another finalized batch",
+      "attempts": 108,
+      "rejectedAsExpected": 108,
+      "accepted": 0,
+      "reasons": {
+        "NotInBatch": 108
+      }
+    },
+    "rejected-batch": {
+      "what": "withdraw from a batch the chain rejected",
+      "attempts": 54,
+      "rejectedAsExpected": 54,
+      "accepted": 0,
+      "reasons": {
+        "WrongStatus": 54
+      }
+    },
+    "not-operator": {
+      "what": "enrol a household from an address that is not the operator",
+      "attempts": 25,
+      "rejectedAsExpected": 25,
+      "accepted": 0,
+      "reasons": {
+        "NotOperator": 25
+      }
+    },
+    "meter-without-pq-key": {
+      "what": "enrol (as the operator, simulated) a meter that has no registered ML-DSA-87 key",
+      "attempts": 25,
+      "rejectedAsExpected": 25,
+      "accepted": 0,
+      "reasons": {
+        "NotQuantumReady": 25
+      }
+    },
+    "claim-nothing": {
+      "what": "claim with nothing owed",
+      "attempts": 25,
+      "rejectedAsExpected": 25,
+      "accepted": 0,
+      "reasons": {
+        "NothingOwed": 25
+      }
+    },
+    "finalize-again": {
+      "what": "finalize a batch that already settled or was rejected, or one that does not exist",
+      "attempts": 13,
+      "rejectedAsExpected": 13,
+      "accepted": 0,
+      "reasons": {
+        "WrongStatus": 10,
+        "UnknownBatch": 3
+      }
+    },
+    "forged-receipt": {
+      "what": "verifyReceipt with one byte of a real receipt id changed (must return false)",
+      "attempts": 42,
+      "rejectedAsExpected": 42,
+      "accepted": 0,
+      "reasons": {
+        "false": 42
+      }
+    }
+  },
+  "unexpectedSamples": []
+}
