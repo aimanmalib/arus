@@ -245,6 +245,8 @@ async function nativeSummary(j: ReturnType<typeof journal>) {
         tx: h.submitTx,
         // Only the Arus sequencer submits to arus-1, and it publishes a wrong root only in a drill.
         lie: h.submitter === PUBLIC.sequencer.qor,
+        // x/rdk gave this index to a later batch.
+        reused: live.some((b) => b.batchIndex === h.batchIndex) || history.some((o) => o.batchIndex === h.batchIndex && o.height > h.height),
         receiptVerified: false,
         check: { verdict: "fraud", tx: h.challengeTx, upheld: true, by: h.challenger },
       })),

@@ -279,7 +279,7 @@ function renderNative() {
           ? `<span class="bad-t">${esc(t(b.check.by && b.check.by !== state.accounts.watchtower.qor ? "native.check.upheldOther" : b.check.upheld ? "native.check.upheld" : "native.check.fraud", { by: b.check.by ? `${b.check.by.slice(0, 10)}…` : "" }))}</span>${txLink(b.check.tx)}`
           : `<span class="ok-t">${esc(t("native.check.sound"))}</span>`
         : `<span class="sub">${esc(t("native.check.waiting"))}</span>`;
-      return `<li><b>${esc(t("native.batch", { i: b.batchIndex }))}</b> <span class="chip ${b.status === "rejected" ? "Rejected" : b.status === "finalized" ? "Finalized" : "Pending"}">${esc(t(`native.status.${b.status}`))}</span>${b.lie ? ` <span class="b-lie">${esc(t("native.drill"))}</span>` : ""}
+      return `<li><b>${esc(t("native.batch", { i: b.batchIndex }))}</b> <span class="chip ${b.status === "rejected" ? "Rejected" : b.status === "finalized" ? "Finalized" : "Pending"}">${esc(t(`native.status.${b.status}`))}</span>${b.lie ? ` <span class="b-lie">${esc(t("native.drill"))}</span>` : ""}${b.reused ? ` <span class="sub">${esc(t("native.reused"))}</span>` : ""}
         <div class="sub">${b.postFrom ? esc(t("native.inbox", { from: b.postFrom, to: b.postTo })) : ""}${txLink(b.tx)}${b.receiptVerified ? ` · ${esc(t("step.native.receipt"))}` : ""}</div><div>${check}</div></li>`;
     })
     .join("");

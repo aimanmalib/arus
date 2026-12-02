@@ -156,5 +156,6 @@
   "native.bondShort": "Bon penghantar: {bond} QOR, kurang daripada {min} QOR yang diperlukan untuk satu batch, jadi hantaran baharu menunggu dalam inbox sehingga sequencer membon semula.",
   "drill.5": "Bayar ke dalam ArusSettlement, satu-satunya kontrak yang dibenarkan tetingkap sequencer",
   "da.demoKeys": "Dalam demo ini pelayan memegang kunci ML-KEM ketiga-tiga isi rumah dan membuka sampul untuk anda, bagi menunjukkan apa yang dilihat isi rumah itu. Isi rumah sebenar menyimpan kuncinya sendiri. Cabaran data yang dijawab sequencer meletakkan bacaan daun itu di rantai tanpa segel.",
-  "why.missing": "Daun House {house} menunjukkan {n} bacaan daripada {of} bacaan jam itu"
+  "why.missing": "Daun House {house} menunjukkan {n} bacaan daripada {of} bacaan jam itu",
+  "native.reused": "(indeksnya diberi kepada batch seterusnya)"
 }

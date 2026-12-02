@@ -42,7 +42,7 @@ No wallet. Open **<https://arus.sasateguh.com>**.
    sequencer cannot answer within 60 seconds, and the batch is rejected.
 3. Switch the replay day to **House 2 opens its data**. The cells turn into that home's 15-minute readings, opened with
    House 2's ML-KEM key; the other homes stay sealed. Below, the published data for the same batch is ciphertext, and
-   each reading's ML-DSA-87 signature is checked again in your browser.
+   each reading's ML-DSA-87 signature is checked again in your browser, against the meter's key read from the chain.
 4. Press **Try it with the stolen key**: five attempts with the sequencer's secp256k1 key alone, each refused by the
    chain or the contract in its own words. Further down, **The native rollup (x/rdk)** lists the `arus-1` batches that
    carry the settled hours, and the two lying batches the chain rejected.
