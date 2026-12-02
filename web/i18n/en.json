@@ -102,7 +102,7 @@
   "why.count": "House {house}'s leaf counts a different number of readings",
   "why.slot": "House {house}'s reading {j} falls outside the hour",
   "why.repeat": "House {house}'s reading {j} repeats a 15-minute slot",
-  "hero.film": "Watch the 90-second film",
+  "hero.film": "Watch the film (1 min 38 s)",
   "act.hide": "Hide one house's readings",
   "batch.lie.hide": "the sequencer committed readings it cannot show",
   "batch.lie.withhold": "the sequencer sealed one house's readings to nobody",
