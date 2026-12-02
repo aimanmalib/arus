@@ -26,22 +26,22 @@ function readings(i: number): Reading[] {
   });
 }
 
-function build(tamper?: Tamper) {
+function build(tamper?: Tamper, keep = 4) {
   return buildBatch({
     ctx,
     index: 7n,
     prevHeaderHash: `0x${"ab".repeat(32)}`,
     period: PERIOD,
-    houses: [0, 1, 2].map((i) => ({ household: houseAddr[i], meter: meterAddr[i], readings: readings(i), recipient: recipientOf(houseKeys[i]) })),
+    houses: [0, 1, 2].map((i) => ({ household: houseAddr[i], meter: meterAddr[i], readings: readings(i).slice(0, i === 0 ? keep : 4), recipient: recipientOf(houseKeys[i]) })),
     watchtower: recipientOf(towerKeys),
     tamper,
   });
 }
 
-function check(b: ReturnType<typeof build>, blob: Uint8Array | null = b.blob) {
+function check(b: ReturnType<typeof build>, blob: Uint8Array | null = b.blob, over: { totalWh?: bigint } = {}) {
   return checkBatch({
     ctx,
-    batch: { index: 7n, stateRoot: b.header.stateRoot, dataHash: b.header.dataHash, period: PERIOD, leafCount: 3, readingCount: 12, totalWh: b.header.totalWh },
+    batch: { index: 7n, stateRoot: b.header.stateRoot, dataHash: b.header.dataHash, period: PERIOD, leafCount: 3, readingCount: b.header.readingCount, totalWh: b.header.totalWh, ...over },
     blob,
     keys: towerKeys,
     periodSeconds: 3600,
@@ -105,6 +105,13 @@ describe("batch", () => {
     const altered = new Uint8Array(honest.blob);
     altered[altered.length - 3] ^= 1;
     expect((await check(honest, altered)).kind).toBe("alarm");
+  });
+
+  it("withholds its attestation, with the reason, for the two lies contract v2 cannot prove", async () => {
+    expect(await check(honest, honest.blob, { totalWh: honest.header.totalWh + 1n })).toEqual({ kind: "alarm", why: `the header claims ${honest.header.totalWh + 1n} Wh but its leaves add up to ${honest.header.totalWh} Wh` });
+    const short = build(undefined, 3);
+    expect(short.header.readingCount).toBe(11);
+    expect(await check(short)).toEqual({ kind: "alarm", why: "house 1: fewer readings than the hour's 4" });
   });
 
   it("challenges a leaf whose readings do not match it (hide), and one nobody can open (withhold)", async () => {

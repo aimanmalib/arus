@@ -40,8 +40,13 @@ An attacker recovers secp256k1 private keys from public keys.
   reading cannot be passed off as signed, and an honest reading cannot be made to look forged.
 - **Sending EVM transactions at all.** On QoreChain an EVM transaction is admitted only from an account with a
   registered ML-DSA-87 key and a live authorisation window, opened by a hybrid-signed (secp256k1 + ML-DSA-87) message.
-  The sequencer's and watchtower's windows are scoped to the settlement contract. A stolen secp256k1 key alone moves
-  nothing.
+  An EVM transaction itself carries only a secp256k1 signature, so the sequencer and the watchtower open a window only
+  for the transactions they are about to send: that many, to the settlement contract only, with a budget for their gas
+  and value, for 300 blocks (`ensureWindow`). Between actions no window is open and a stolen secp256k1 key alone sends
+  nothing: the page's drill shows five attempts refused (`evidence/classical-drill-*.json`). While a window is open, a
+  thief could race the sequencer for its unused slots, into the settlement contract only and within that budget
+  (paying into the pool or the bond, or calling a function anyone may call); submitting, attesting and proving still
+  need ML-DSA-87.
 - **Sealed data.** Readings are sealed with ML-KEM-1024 (QoreSeal, ML-KEM-only mode) to keys read from the chain's KEM
   registry. Recorded ciphertext stays closed to a quantum attacker.
 
@@ -49,8 +54,8 @@ An attacker recovers secp256k1 private keys from public keys.
 
 | Lie | What catches it |
 |---|---|
-| Adds Wh to a household's leaf | `proveBadTotal`: the revealed readings do not add up to the leaf (batch 1 on diana) |
-| Changes a reading and keeps the meter's old signature | `proveBadSignature`: `pqcVerify` fails on chain for that reading (batch 2 on diana) |
+| Adds Wh to a household's leaf | `proveBadTotal`: the revealed readings do not add up to the leaf (batch 3 on v2) |
+| Changes a reading and keeps the meter's old signature | `proveBadSignature`: `pqcVerify` fails on chain for that reading (batch 4 on v2) |
 | Puts another meter's readings under a household | `proveBadTotal`: the leaf's meter is not the household's enrolled meter |
 | Repeats a slot, or uses a slot outside the hour | `proveBadTotal` |
 | Settles the same hour twice | `periodHolder`: one live batch per period |
@@ -58,6 +63,11 @@ An attacker recovers secp256k1 private keys from public keys.
 | Replays a header or a reading on another chain or contract | Every signed message starts with a domain tag, the chain id and the contract address |
 
 A proven lie rejects the batch, frees its hour for an honest batch, and pays the prover from the sequencer's bond.
+
+Two lies v2 cannot prove on chain: a leaf that leaves out some of its hour's readings (the totals stay consistent, just
+low), and a header total that is not the sum of the leaves (informational: nothing is paid from it). The watchtower
+checks both, withholds its attestation and raises an alarm (`src/core/check.ts`); the contract fix for the first is on
+the v3 branch below.
 
 ### Data that is withheld or does not match
 
@@ -94,8 +104,11 @@ the household committed in the leaf.
   readings each batch has, and the sum of all households' Wh in the header.
 - On chain after a withdrawal: that household's total for that hour (the leaf is calldata).
 - In a fraud proof or an answered challenge: the disputed household's readings for that hour (needed for the contract
-  to judge).
-- To the sequencer and the watchtower: every reading in the clear.
+  to judge). On v2, House 2's readings for one hour are public this way (the answer to the challenge on batch 1).
+- To the sequencer and the watchtower: every reading in the clear (envelopes are sealed to the household and the
+  watchtower).
+- In the demo, the server also holds the three households' ML-KEM keys, so the page can show what one household sees.
+  A real household keeps its own key.
 
 A longer period (a day or a billing month instead of an hour) makes the public totals coarser; it is a constructor
 argument (`periodSeconds`).
@@ -115,8 +128,24 @@ argument (`periodSeconds`).
 - The published data is served by the demo host. It is content-addressed and the watchtower fetches it from the public URL,
   but it is one server.
 - The contract has unit, fuzz and invariant tests and no external audit. It has no owner, pause or upgrade.
-- x/rdk, QoreChain's native rollup module, needs a 10,000 QOR stake on diana; Arus settles in a contract instead. Its
-  header mirrors `MsgSubmitBatch` (state root, link to the previous batch, data hash, counts).
+- The settlement contract holds the household ledger; the native rollup (below) carries commitments to it.
+
+## The native rollup `arus-1` (x/rdk)
+
+The sequencer posts each settled batch's commitment (receipt id, header hash, roots) to the inbox of `arus-1` and
+submits x/rdk batches that consume them, anchored with its ML-DSA-87 signature in x/multilayer.
+
+| Threat | What happens |
+|---|---|
+| The sequencer publishes a native state root its inbox does not produce | Any account may file `MsgChallengeBatch`; the chain re-executes the inbox, rejects the batch, slashes the 1,000 QOR submitter bond (half to the challenger, half burned) and rolls the inbox back. Two drills: one challenged by another account on the network in the next block, one by the Arus watchtower in the next block (`evidence/native/`). |
+| A batch skips or reorders inbox posts | The inbox accumulator and the range data hash bind the batch to the exact posts it consumes. |
+| A forged anchor | The anchor signature is checked against the rollup creator's registered ML-DSA-87 key; `verifySettlementReceipt` checks it again, with the chain binding. |
+| The sequencer loses its bond | No native batch can be submitted until it bonds again; posts wait in the inbox. The page shows the bond. |
+
+Limits of this layer: its fraud proof covers the qledger state, which stays empty because the commitments are not
+ledger transactions; it catches a batch that lies about its inbox, not one that lies about meter data (the contract
+layer does that). A rejected batch's index is given to the next batch, so rejected batches are named by their
+transactions (`fraudHistory` in `src/node/native.ts`). Each drill burns 500 QOR of testnet funds.
 
 ## Found by an independent review (2 December 2026, contract v2)
 

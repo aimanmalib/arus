@@ -6,7 +6,7 @@ ourselves.
 ## Workflow
 
 Aiman works with Claude models through Claude Code. Arus was built in one day, 2 December 2026 (UTC), by one builder
-session, inside a pipeline he set up for hackathons.
+session with two review sessions beside it, inside a pipeline he set up for hackathons.
 
 1. **Coordinator.** A coordinator session read the fest rules, the prize page and the project gallery, and wrote a
    brief for this entry in the Protocol Builders category. It named the idea (a rollup for smart-meter data), its
@@ -16,11 +16,17 @@ session, inside a pipeline he set up for hackathons.
 2. **Builder.** One Claude Code session (Claude Opus 5.5) ran as a self-paced loop. In each pass it checked the time
    against the checkpoints, built the next part, ran the tests, committed and pushed, and wrote progress to a report
    for the coordinator. It found QoreChain's native rollup module in the SDK, read its parameters on diana (a
-   10,000 QOR stake), and kept the contract design from the brief, with a header that mirrors `MsgSubmitBatch`.
+   10,000 QOR stake), and first kept the contract design from the brief, with a header that mirrors `MsgSubmitBatch`.
+   When the fest funded the stake that afternoon, it added the native rollup `arus-1` beside the contract and ran two
+   fraud drills on it.
    Later the same day it found that its own threat model listed withheld data as unpunished, and the pipeline's rule is
    to fix a known weakness while time remains: it added leaf challenges, deployed version 2 of the contract, and kept
    version 1 on chain as history.
-3. **Checks outside the model.** Foundry unit, fuzz and invariant tests; Vitest with real ML-DSA-87 keys and real
+3. **Reviews.** Two separate review sessions read the work with fresh eyes: one reviewed contract v2 (its findings are
+   in the threat model), and one judged the whole entry as a judge would, against the live page and the chain. The
+   builder fixed what the second found that could be fixed before the freeze (the EVM windows, the browser's signature
+   check, overclaims in the text, evidence that had been written by hand); the rest is in the README's limits.
+4. **Checks outside the model.** Foundry unit, fuzz and invariant tests; Vitest with real ML-DSA-87 keys and real
    ML-KEM-1024 sealing; full cycles on the testnet, including lying batches of each kind that the contract rejected;
    `pnpm verify`, which re-checks every batch from public data; Playwright in Chromium and WebKit (iPhone 13);
    gitleaks; a style linter for public text; CI on GitHub.
@@ -48,5 +54,6 @@ session, inside a pipeline he set up for hackathons.
 - Every transaction hash in the README comes from a script run recorded in `evidence/` or from the live page's journal,
   and `pnpm verify` re-derives every receipt from the chain and the published data.
 - The contract verifies every ML-DSA-87 signature itself with `pqcVerify`; the watchtower and the verifier check the
-  same signatures again off chain with `@qorechain/sdk`.
+  same signatures again off chain with `@qorechain/pqc`, and the page checks them in the browser against the keys it
+  reads from the chain.
 - The paper on meter data was confirmed by its DOI record (title, authors, venue, year) before it was cited.

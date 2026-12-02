@@ -10,3 +10,11 @@ Everything here was written by a script run against the QoreChain testnet (`qore
   `cycle-*-hide.json` (a leaf whose readings nobody can show, rejected after an unanswered challenge),
   `journal-v2.json` (every batch the live page settled or rejected, with its transactions, exported from the page's
   public API by `scripts/export-evidence.ts`) and `verify-v2.txt` (`pnpm verify` over every v2 batch, no key).
+- `classical-drill-*.json`: the classical-key drill (`scripts/classical-drill.ts`, `src/node/drill.ts`): the
+  sequencer's secp256k1 key alone against the chain and the contract. The 15:33 run has four attempts; the 16:20 run
+  has five, after EVM windows were sized to each action.
+- `native/chain.json`: every transaction of the native rollup `arus-1` (creation, submitter bonds, inbox posts, batches,
+  upheld challenges, inbox roll-backs), read from the chain's events by `scripts/native-evidence.ts`.
+- `native/create-*.json`: the output of `scripts/rdk-create.ts` (the rollup and the submitter bond, read back).
+- `native/drill-*.json`: the second native fraud drill (`scripts/native-drill.ts`): the lying batch, the Arus
+  watchtower's challenge in the next block, and the `rdk_fraud_upheld` event that credits it.

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0 — 2 December 2026 (UTC)
+
+- Second native fraud drill: the Arus watchtower built its proof before the lying batch was sent and challenged in the
+  next block; the chain upheld it and credited the watchtower (`C8161BAD…`). The first drill was challenged first by
+  another account on the network (`84C7A04F…`).
+- x/rdk gives a rejected batch's index to the next batch: the page, the watchtower and `pnpm verify` name rejected
+  batches by their transactions, read from the chain's events; `pnpm verify` fails when the native layer cannot be read.
+- `evidence/native/chain.json`: every native transaction, written by `scripts/native-evidence.ts` from the chain's events.
+- EVM windows are opened for exactly the transactions about to be sent (count, gas, value; 300 blocks), so between
+  actions none is open; the classical-key drill has a fifth attempt, paying into the settlement contract, and all five
+  are refused.
+- The sequencer waits for a submitter bond instead of paying for a native batch the chain would refuse; the page shows
+  the bond.
+- The browser checks each meter signature against the key it reads from the chain's x/pqc registry, over bytes it
+  rebuilds from the reading shown.
+- The watchtower withholds its attestation and raises an alarm for the two lies contract v2 cannot prove (a header total
+  that is not the sum of the leaves, a leaf with fewer readings than the hour).
+- Vitest 21.
+
 ## 0.3.0 — 2 December 2026 (UTC)
 
 - Native rollup `arus-1` on x/rdk (qledger-v1, inbox-based sequencing): every batch settled in the contract is posted to its

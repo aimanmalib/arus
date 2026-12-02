@@ -26,7 +26,9 @@ export async function classicalDrill(seq: UnifiedAccount): Promise<DrillResult> 
   const tries: { attempt: string; refused: boolean; chainSaid: string }[] = [];
   const said = (e: unknown) => {
     const x = e as { details?: string; cause?: { details?: string }; shortMessage?: string; message?: string };
-    return String(x?.details ?? x?.cause?.details ?? x?.message ?? e).replace(/\s+/g, " ").slice(0, 300);
+    const text = String(x?.details ?? x?.cause?.details ?? x?.message ?? e).replace(/\s+/g, " ");
+    // Cut at a word, not inside one.
+    return text.length <= 300 ? text : `${text.slice(0, 300).replace(/\s+\S*$/, "")} …`;
   };
 
   // 1. Native lane, classical signature only.

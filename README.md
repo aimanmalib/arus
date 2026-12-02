@@ -41,9 +41,9 @@ No wallet. Open **<https://arus.sasateguh.com>**.
 3. Switch the replay day to **House 2 opens its data**. The cells turn into that home's 15-minute readings, opened with
    House 2's ML-KEM key; the other homes stay sealed. Below, the published data for the same batch is ciphertext, and
    each reading's ML-DSA-87 signature is checked again in your browser.
-4. Press **Try it with the stolen key**: the sequencer's secp256k1 key alone is refused by the chain and the contract,
-   in their own words. Further down, **The native rollup (x/rdk)** lists the `arus-1` batches that carry each settled
-   hour.
+4. Press **Try it with the stolen key**: five attempts with the sequencer's secp256k1 key alone, each refused by the
+   chain or the contract in its own words. Further down, **The native rollup (x/rdk)** lists the `arus-1` batches that
+   carry the settled hours, and the two lying batches the chain rejected.
 
 To check both layers without trusting the page: `pnpm install && pnpm verify` (no key needed).
 
@@ -82,59 +82,78 @@ after the challenge window: finalize ──▶ SettlementReceipt ──▶ withd
 
 QoreChain features used: the `pqcVerify` (0x…0a01) and `pqcKeyStatus` (0x…0a02) precompiles; the x/pqc ML-DSA-87 key
 registry with proof of possession; the x/pqc ML-KEM-1024 KEM registry; EVM authorisation windows (`MsgOpenEVMWindow`,
-hybrid-signed, scoped to the settlement contract); hybrid native-lane transactions; the native rollup module x/rdk
-(`MsgCreateRollup`, `MsgPostRollupData`, `MsgSubmitBatch` with an ML-DSA-87 anchor, `MsgChallengeBatch`; see
-[the native rollup](#the-native-rollup-on-xrdk)). Kits in `package.json`, each imported by the code: `@qorechain/sdk`,
-`@qorechain/evm`, `@qorechain/qoreseal`, `@qorechain/rdk`, `@qorechain/pqc` (ML-DSA-87 checks in `pnpm verify` and in the
-browser), `@qorechain/qorescan` ([CBOM](docs/cbom/README.md)).
+hybrid-signed, scoped to the settlement contract and sized to each action; `MsgCloseEVMWindow`); hybrid native-lane
+transactions; the native rollup module x/rdk (`MsgCreateRollup`, `MsgBondRollupSubmitter`, `MsgPostRollupData`,
+`MsgSubmitBatch` with an ML-DSA-87 anchor, `MsgChallengeBatch`; see [the native rollup](#the-native-rollup-on-xrdk)).
+Kits in `package.json`: `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoreseal`, `@qorechain/rdk` and `@qorechain/pqc`
+(ML-DSA-87 checks in `pnpm verify` and in the browser) are imported by the code; `@qorechain/qorescan` runs as the
+command that writes the [CBOM](docs/cbom/README.md) (`scripts/cbom.sh`).
 
 ## The native rollup on x/rdk
 
-Every Arus batch that settles in the contract is also carried by **`arus-1`**, a rollup registered in QoreChain's own
-rollup module ([`src/node/native.ts`](src/node/native.ts), built on `@qorechain/rdk`):
+The sequencer posts the commitment of every Arus batch that settles in the contract to the inbox of **`arus-1`**, a
+rollup registered in QoreChain's own rollup module, and submits x/rdk batches that consume those posts
+([`src/node/native.ts`](src/node/native.ts), built on `@qorechain/rdk`). Every native transaction is listed in
+[`evidence/native/chain.json`](evidence/native/chain.json), which [`scripts/native-evidence.ts`](scripts/native-evidence.ts)
+reads from the chain's events.
 
 - Created with `MsgCreateRollup`
   ([`677A9E99…40D8`](https://explore.qore.network/tx/677A9E995BF17CCC67C07FD20EE2B824E76B05B0D2FC0F1DDAD38C1281DD40D8?network=testnet)):
   optimistic settlement, qledger-v1 execution and inbox-based sequencing (the only optimistic mode a new rollup may use on
   diana), 10,000 QOR stake (9,900 in escrow), plus 1,000 QOR for its x/multilayer layer.
 - After a batch settles in the contract, the sequencer posts its commitment (index, header hash, state root, data hash,
-  receipt id) to the rollup's inbox with `MsgPostRollupData`. The first post:
+  receipt id) with `MsgPostRollupData`. The first post:
   [`A0687040…B20D`](https://explore.qore.network/tx/A0687040BD9B8D38593F69FB20D25AB3A47FD752399A5D0E07D83EA00996B20D?network=testnet).
-- The sequencer then submits x/rdk batches that consume those posts (`planQledgerBatch`), each anchored with its
-  ML-DSA-87 signature (`anchorSignBytesForBatch`), so the chain records the anchor in x/multilayer and a portable
-  settlement receipt can be built and verified (`buildSettlementReceipt`, `verifySettlementReceipt`). Batch 0
+- x/rdk batches consume those posts (`planQledgerBatch`), each anchored with the sequencer's ML-DSA-87 signature
+  (`anchorSignBytesForBatch`), so the chain records the anchor in x/multilayer and a portable settlement receipt can be
+  built and verified (`buildSettlementReceipt`, `verifySettlementReceipt`). Submitting one takes a 1,000 QOR submitter
+  bond; without it the sequencer keeps posting and waits. Batch 0
   ([`D8B161C3…BC05`](https://explore.qore.network/tx/D8B161C37053CB57986F1DC81D834C7C297F7EA8326B2D74F39A7A2AD56ABC05?network=testnet))
   carries Arus batches 2, 1, 6, 8, 9 and 10 (inbox posts 1 to 6); its receipt verifies against chain state on every
-  check (layer binding, state root, anchor on chain, creator authority, ML-DSA-87 signature, chain binding). The
-  sequencer's submitter bond: [`FCB20A85…6316`](https://explore.qore.network/tx/FCB20A851B24E83796719449318642793A41BD33782C30994C12503077DC6316?network=testnet).
+  check (layer binding, state root, anchor on chain, creator authority, ML-DSA-87 signature, chain binding).
 - The watchtower re-executes every native batch from the inbox (`buildQledgerFraudProof`, `checkQledgerFraud`) and
-  files `MsgChallengeBatch` against one whose state root the inbox does not produce; the chain re-executes and decides.
-- Fraud drill: batch 1 published a state root its inbox does not produce
-  ([`429E691D…BCDE`](https://explore.qore.network/tx/429E691D495EA4361E91B3FCD631D916F4AD9A9B14B88D1A457F3316D6B9BCDE?network=testnet)).
-  In the same block another account on the network challenged it, and the chain re-executed the inbox and upheld the
-  fraud: `rdk_fraud_upheld`, the sequencer's 1,000 QOR bond slashed, the inbox rolled back
-  ([`84C7A04F…DEE8`](https://explore.qore.network/tx/84C7A04F6C69F66310F715158B21A4D042BB0FD4E0527152F1669717A9E7DEE8?network=testnet);
-  [`evidence/native/drill-2026-12-02.json`](evidence/native/drill-2026-12-02.json)). The Arus watchtower's own
-  re-execution reached the same verdict seconds later. Any account may challenge, and on diana some do it for the
-  reward: a lie on the native layer does not wait for our watchtower.
+  files `MsgChallengeBatch` against one whose state root the inbox does not produce; the chain re-executes the inbox and
+  decides.
+- Two fraud drills, each a batch whose state root its inbox does not produce. The chain upheld both
+  (`rdk_fraud_upheld`), slashed the sequencer's 1,000 QOR bond (half to the challenger, half burned) and rolled the
+  inbox back:
+
+  | Drill (2 Dec, UTC) | Lying batch | Upheld challenge | Challenger |
+  |---|---|---|---|
+  | 1, 15:47 | [`429E691D…BCDE`](https://explore.qore.network/tx/429E691D495EA4361E91B3FCD631D916F4AD9A9B14B88D1A457F3316D6B9BCDE?network=testnet) | [`84C7A04F…DEE8`](https://explore.qore.network/tx/84C7A04F6C69F66310F715158B21A4D042BB0FD4E0527152F1669717A9E7DEE8?network=testnet), next block | another account on the network, `qor1ratyegj6…u79vw` |
+  | 2, 16:06 | [`88124BC2…AB81`](https://explore.qore.network/tx/88124BC24B86F75F5F2B98E0BB928D99C1B27308340F0086A8FD906C2427AB81?network=testnet) | [`C8161BAD…93DB`](https://explore.qore.network/tx/C8161BAD8E3E89813B210DA49FC9DDAA5198A0B1FDE046DCB32D28CDB3D993DB?network=testnet), next block | the Arus watchtower |
+
+  Any account may challenge, and on diana one does so for the reward within a block. For the second drill
+  ([`scripts/native-drill.ts`](scripts/native-drill.ts),
+  [`evidence/native/drill-2026-12-02T16-06-51-937Z.json`](evidence/native/drill-2026-12-02T16-06-51-937Z.json)) the
+  watchtower built its proof from the same inbox before the batch was sent and broadcast the challenge right behind it.
+  x/rdk gives a rejected batch's index to the next batch, so the page and `pnpm verify` name rejected batches by their
+  transactions. The sequencer bonded again after each drill
+  ([`15928242…5485`](https://explore.qore.network/tx/15928242D6DAD537967D52426C380407B666CBFEA2FF221D9E84BD1BCC095485?network=testnet),
+  [`0FE49087…978B`](https://explore.qore.network/tx/0FE490876BF3BB52F735893C4806E004795878567C5515598D645407F6C3978B?network=testnet)).
 - The commitments are not ledger transactions, so an honest native batch publishes the empty qledger state root:
   household Wh and withdrawals live in the settlement contract, and the native rollup anchors their receipts.
 
 ## Steal the sequencer's classical key
 
 A quantum computer would recover the sequencer's secp256k1 key first. The page's drill hands that key to an attacker and
-tries four things live ([`src/node/drill.ts`](src/node/drill.ts); a run is in
-[`evidence/classical-drill-2026-12-02T15-33-35-664Z.json`](evidence/classical-drill-2026-12-02T15-33-35-664Z.json)):
+tries five things live ([`src/node/drill.ts`](src/node/drill.ts); a run is in
+[`evidence/classical-drill-2026-12-02T16-20-25-742Z.json`](evidence/classical-drill-2026-12-02T16-20-25-742Z.json)):
 
 | Attempt with the secp256k1 key alone | What the chain or the contract said |
 |---|---|
 | Move QOR on the native lane | refused: the account "has a registered PQC key and must include the hybrid signature extension" |
 | Open an unscoped EVM window | refused, same rule |
-| Send QOR on the EVM lane to another address | refused: "the EVM authorisation window … does not list 0xAe72… as an allowed recipient" |
-| Settle a forged batch | the contract reverts `BadSignature`: no ML-DSA-87 signature |
+| Send QOR on the EVM lane to another address | refused: the account "has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key" |
+| Settle a forged batch (simulated as the sequencer) | the contract reverts `BadSignature`: no ML-DSA-87 signature |
+| Pay into ArusSettlement, the one contract its windows allow | refused: no open EVM authorisation window |
 
-The sequencer's balance is the same before and after; nothing is spent, because every attempt is refused before it is
-included.
+The sequencer's balance is the same before and after. An EVM transaction carries only a secp256k1 signature, so the
+sequencer and the watchtower open a window (hybrid-signed `MsgOpenEVMWindow`) only for the transactions they are about
+to send: that many, to the settlement contract only, with a budget for their gas and value, for 300 blocks
+([`config/arus.json`](config/arus.json) `window`; [`src/node/chain.ts`](src/node/chain.ts) `ensureWindow`). Between
+actions none is open. While one is open, a thief holding the key could race the sequencer for its unused slots, into
+the settlement contract and within that budget; submitting, attesting and proving still need ML-DSA-87.
 
 ## On the testnet
 
@@ -196,22 +215,31 @@ sequencer, then `pnpm exec tsx scripts/register.ts`, `pnpm exec tsx scripts/depl
   holds exactly the bond, the pool and the open challenge bonds; paid QOR is credited Wh times the tariff; a rejected
   batch never pays; a leaf nobody can show never settles once challenged. A stand-in for the two precompiles lets the
   tests run off chain; the real ones run on the testnet (`evidence/`).
-- Vitest: 20 tests in `test/`, with real ML-DSA-87 keys and real ML-KEM-1024 sealing: an outsider and the other
-  households cannot open an envelope; the watchtower finds an honest batch sound, catches every kind of lie, and
-  judges readings revealed on chain; every transaction hash in this README is in `evidence/`; the QoreScan CBOM finds
-  ML-DSA-87 at both precompiles and every account's keys.
+- Vitest: 21 tests in `test/`, with real ML-DSA-87 keys and real ML-KEM-1024 sealing: an outsider and the other
+  households cannot open an envelope; the watchtower finds an honest batch sound, proves each lie the contract can judge,
+  raises an alarm for the two it cannot, and judges readings revealed on chain; every transaction hash in this README is
+  in `evidence/`; the QoreScan CBOM finds ML-DSA-87 at both precompiles and every account's keys.
 - `pnpm verify` against the testnet, and Playwright in Chromium and WebKit (iPhone 13) against the live page.
 
 ## Limits
 
-- A challenged leaf's readings become public on chain: that is the price of settling a dispute without trusting
-  anyone. See the [threat model](docs/threat-model.md).
-- Meters and households are simulated, and the demo server plays the households to show what one of them sees.
+- A challenged leaf's readings become public on chain when the sequencer answers: that is the price of settling a
+  dispute without trusting anyone (batch 1 above, House 2). See the [threat model](docs/threat-model.md).
+- Envelopes are sealed to the household and the watchtower: the watchtower reads every reading too.
+- Meters and households are simulated. The demo server holds the three households' ML-KEM keys so the page can show
+  what one of them sees; a real household keeps its own key.
+- Contract v2 proves a wrong leaf total, a reading the meter never signed, and a leaf nobody can show. It cannot prove a
+  leaf that leaves out some of its hour's readings, or a header total that is not the sum of the leaves (nothing is
+  paid from it): the watchtower withholds its attestation and raises an alarm for both, and the v3 branch below adds
+  the missing-reading check to the contract.
 - The challenge window is 120 seconds so the demo moves; a real rollup waits days.
 - Hourly totals become public when a household withdraws; a longer period makes them coarser.
 - No forced inclusion, one sequencer, one watchtower, no external audit.
 - The native rollup carries commitments, not the household ledger: its qledger state stays empty, and household Wh
-  and withdrawals are settled by the contract.
+  and withdrawals are settled by the contract. Its fraud proof checks that state, so it catches a batch that lies about
+  the inbox, not one about meter data (the contract layer does that).
+- Each native fraud drill cost the sequencer its 1,000 QOR submitter bond; the testnet funds behind it come from the
+  fest's QOR.
 - An independent review of contract v2 found five issues, two of them high (a challenger that cannot receive QOR, and
   self-answered challenges). They are listed with their fixes in the [threat model](docs/threat-model.md); the fixes
   are on the branch `v3-review-fixes` and not deployed.
@@ -229,7 +257,8 @@ fest entries and is credited below.
 
 ## Credits
 
-- QoreChain kits: `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoreseal` (Apache-2.0). The
+- QoreChain kits: `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoreseal`, `@qorechain/rdk`, `@qorechain/pqc`,
+  `@qorechain/qorescan` (Apache-2.0). The
   native-lane and EVM window helpers follow `workshop-3/02-cross-vm` in
   [qorechain/build-before-qday](https://github.com/qorechain/build-before-qday) (Apache-2.0).
 - Our earlier fest entries, all Apache-2.0: the precompile key-status decoding and the test stand-in come from
@@ -256,11 +285,15 @@ Meter pintar melapor penggunaan atau eksport elektrik setiap 15 minit, dan data 
 rumah kosong, bila penghuni tidur dan makan. Arus ialah rollup aplikasi untuk data itu di testnet QoreChain: setiap
 bacaan ditandatangani meter dengan ML-DSA-87 dan disegel dengan ML-KEM-1024 kepada isi rumah itu dan watchtower;
 kepala batch sejam ditandatangani sequencer dengan ML-DSA-87 dan disahkan di rantai dengan prakompil `pqcVerify`;
-watchtower bebas memeriksa setiap batch dan membuktikan sebarang penipuan di rantai; selepas tempoh cabaran, kontrak
-mengeluarkan resit penyelesaian dan isi rumah mengeluarkan Wh yang terbukti dengan laluan Merkle.
+watchtower bebas memeriksa setiap batch dan membuktikan batch yang menipu di rantai (atau mencabar daun yang datanya
+tiada); selepas tempoh cabaran, kontrak mengeluarkan resit penyelesaian dan isi rumah mengeluarkan Wh yang terbukti
+dengan laluan Merkle. Komitmen setiap batch yang selesai turut dihantar ke inbox rollup asli `arus-1` dalam modul x/rdk
+QoreChain; dalam latihan penipuan kedua, watchtower Arus mencabar batch yang menipu dalam blok seterusnya dan rantai
+mengesahkan penipuan itu.
 
 **Juri dalam 2 minit:** buka <https://arus.sasateguh.com> tanpa dompet. Tekan **Jalankan jam seterusnya** (atestasi
 watchtower dalam beberapa saat, resit dan pengeluaran selepas 120 saat), kemudian salah satu butang yang menyuruh
-sequencer menipu (batch ditolak di rantai), dan **Curi kunci klasik sequencer** (rantai menolak setiap langkah). Untuk
+sequencer menipu (batch ditolak di rantai), dan **Cuba dengan kunci yang dicuri** (rantai dan kontrak menolak
+kelima-lima percubaan dengan kunci secp256k1 sahaja). Untuk
 menyemak tanpa mempercayai laman: `pnpm install && pnpm verify`. Filem demo 98 saat: <https://arus.sasateguh.com/video/arus.mp4>.
 Laman ini dalam Bahasa Melayu dan Inggeris.

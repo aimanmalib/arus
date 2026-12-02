@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { formatEther, getAddress, type Address } from "viem";
 import { replayPeriod } from "../core/solar.js";
 import { publicClient } from "../../scripts/lib-evm.js";
-import { ARUS, batchOf, CHAIN, FRAUD, PERIOD_SECONDS, read, SETTLEMENT, STATUS, WINDOW_SECONDS } from "./chain.js";
+import { ARUS, batchOf, CHAIN, FRAUD, NET, PERIOD_SECONDS, read, SETTLEMENT, STATUS, WINDOW_SECONDS } from "./chain.js";
 import { journal, nativeJournal } from "./sequencer.js";
 import { nativeState, ROLLUP } from "./native.js";
 
@@ -122,6 +122,7 @@ export async function pageState(run: RunState) {
     native: native.view,
     contract: {
       address: SETTLEMENT,
+      chainId: NET.evmChainId,
       deployTx: CHAIN.settlement.deployTx,
       deployBlock: CHAIN.settlement.deployBlock,
       challengeWindowSeconds: WINDOW_SECONDS,

@@ -61,6 +61,9 @@ export async function checkBatch(o: {
 
   let signaturesChecked = 0;
   let readings = 0;
+  let leavesWh = 0n;
+  const short: number[] = [];
+  const perHour = o.periodSeconds / SLOT_SECONDS;
   for (const [i, l] of data.leaves.entries()) {
     if (l.leafIndex !== i || keccak256(l.envelope) !== l.envelopeHash) {
       return { kind: "alarm", why: `leaf ${i}: envelope hash does not match`, leafIndex: i };
@@ -126,8 +129,15 @@ export async function checkBatch(o: {
       }
     }
     readings += s.readings.length;
+    leavesWh += leaf.wh;
+    if (s.readings.length < perHour) short.push(i + 1);
   }
   if (readings !== batch.readingCount) return { kind: "alarm", why: "reading count differs from the header" };
+  // Two lies contract v2 cannot prove (docs/threat-model.md): a header total that is not the sum of its leaves (nothing
+  // is paid from it), and a leaf that leaves out some of its hour's readings. The watchtower withholds its attestation
+  // and says why.
+  if (leavesWh !== batch.totalWh) return { kind: "alarm", why: `the header claims ${batch.totalWh} Wh but its leaves add up to ${leavesWh} Wh` };
+  if (short.length) return { kind: "alarm", why: `house ${short.join(", ")}: fewer readings than the hour's ${perHour}` };
   return { kind: "sound", leaves: data.leaves.length, readings, signaturesChecked };
 }
 

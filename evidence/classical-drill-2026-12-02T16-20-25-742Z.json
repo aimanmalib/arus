@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-02T16:20:25.742Z",
+  "sequencer": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+  "attacker": "0xAe72A48c1a36bd18Af168541c53037965d26e4A8",
+  "balanceBefore": "1196.992768 QOR",
+  "balanceAfter": "1196.992768 QOR",
+  "tries": [
+    {
+      "attempt": "native-lane transfer signed with secp256k1 only",
+      "refused": true,
+      "chainSaid": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "attempt": "open an unscoped EVM window signed with secp256k1 only",
+      "refused": true,
+      "chainSaid": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+    },
+    {
+      "attempt": "EVM transfer to another address",
+      "refused": true,
+      "chainSaid": "failed to broadcast transaction: account qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window [cosmossdk.io/er"
+    },
+    {
+      "attempt": "settle a forged batch in ArusSettlement",
+      "refused": true,
+      "chainSaid": "BadSignature"
+    },
+    {
+      "attempt": "pay into ArusSettlement (fundPool)",
+      "refused": true,
+      "chainSaid": "failed to broadcast transaction: account qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window [cosmossdk.io/er"
+    }
+  ],
+  "allRefused": true
+}

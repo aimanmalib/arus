@@ -1,6 +1,6 @@
 {
   "rollupId": "arus-1",
-  "readAt": "2026-12-02T16:10:03.397Z",
+  "readAt": "2026-12-02T16:28:28.863Z",
   "source": "https://api-testnet.qore.host/cosmos/tx/v1beta1/txs?query=<event>.rollup_id='arus-1'",
   "transactions": [
     {
@@ -249,6 +249,18 @@
       "event": {
         "rollup_id": "arus-1",
         "consumed_sequence": "6"
+      }
+    },
+    {
+      "kind": "bond",
+      "tx": "0FE490876BF3BB52F735893C4806E004795878567C5515598D645407F6C3978B",
+      "height": 11156037,
+      "time": "2026-12-02T16:21:31Z",
+      "code": 0,
+      "event": {
+        "rollup_id": "arus-1",
+        "submitter": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+        "bond": "1000000000uqor"
       }
     }
   ]

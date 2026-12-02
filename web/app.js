@@ -3,6 +3,23 @@
 const EXPLORER = "https://explore.qore.network";
 // QoreChain's post-quantum library (ML-DSA-87), loaded as a pinned ES module to check signatures in the browser.
 const PQC_URL = "https://cdn.jsdelivr.net/npm/@qorechain/pqc@0.2.3/+esm";
+const CHAIN_REST = "https://api-testnet.qore.host";
+
+const hexBytes = (h) => Uint8Array.from(String(h).replace(/^0x/, "").match(/../g) ?? [], (x) => parseInt(x, 16));
+const uintBytes = (v, n) => {
+  const out = new Uint8Array(n);
+  let x = BigInt(v);
+  for (let i = n - 1; i >= 0; i--, x >>= 8n) out[i] = Number(x & 0xffn);
+  return out;
+};
+/** The bytes a meter signs for one reading: encodePacked(domain, chain id, contract, meter, slot, Wh), as src/core/messages.ts. */
+function readingMessage(chainId, settlement, meter, slot, wh) {
+  const parts = [new TextEncoder().encode("Arus:reading:v1"), uintBytes(chainId, 32), hexBytes(settlement), hexBytes(meter), uintBytes(slot, 8), uintBytes(wh, 4)];
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) out.set(p, (o += p.length) - p.length);
+  return out;
+}
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const short = (h) => (h ? `${h.slice(0, 10)}…${h.slice(-6)}` : "");
@@ -203,13 +220,17 @@ async function renderDa() {
     if (r.ok) opened.set(key, await r.json());
   }
   const v = opened.get(key);
-  // Check every meter signature again here, in this browser, with QoreChain's own ML-DSA library.
-  if (v && v.meterKey && !v.browserChecked) {
+  // Check every meter signature again here, in this browser, with QoreChain's own ML-DSA library: the meter's key is
+  // read from the chain's x/pqc registry (not from this server), and each signed message is rebuilt here from the
+  // reading's own time and Wh, the numbers this list shows.
+  if (v && v.readings && !v.browserChecked) {
     try {
       const { mldsa87 } = await import(PQC_URL);
-      const hex = (h) => Uint8Array.from(h.replace(/^0x/, "").match(/../g).map((x) => parseInt(x, 16)));
-      const pub = hex(v.meterKey);
-      for (const r of v.readings) r.browser = mldsa87.verify(pub, hex(r.message), hex(r.sig));
+      const meter = state.households.find((h) => h.meter.evm.toLowerCase() === String(v.meter).toLowerCase())?.meter;
+      const acct = await fetch(`${CHAIN_REST}/qorechain/pqc/v1/account/${meter.qor}`).then((x) => x.json());
+      const pub = Uint8Array.from(atob(acct.account.public_key), (c) => c.charCodeAt(0));
+      if (pub.length !== 2592) throw new Error("not an ML-DSA-87 key");
+      for (const r of v.readings) r.browser = mldsa87.verify(pub, readingMessage(state.contract.chainId, state.contract.address, v.meter, r.slot, r.wh), hexBytes(r.sig));
       v.browserChecked = true;
     } catch {
       v.browserChecked = false;
@@ -231,6 +252,7 @@ async function renderDa() {
     </div>
     <div class="pane own">
       <h3>${esc(t("da.house", { n: k + 1 }))}</h3>
+      <p class="sub">${esc(t("da.demoKeys"))}</p>
       ${v && v.unreadable ? `<p>${esc(t("da.unreadable", { n: k + 1 }))}</p>` : ""}
       ${v && !v.unreadable ? `<ul class="readings">${v.readings
         .map((r) => {
