@@ -202,6 +202,9 @@ importers:
       cosmjs-types:
         specifier: 0.11.0
         version: 0.11.0
+      tsx:
+        specifier: 4.23.15
+        version: 4.23.15
       viem:
         specifier: 2.57.20
         version: 2.57.20(typescript@7.0.2)
@@ -215,9 +218,6 @@ importers:
       '@types/node':
         specifier: 22.20.5
         version: 22.20.5
-      tsx:
-        specifier: 4.23.15
-        version: 4.23.15
       typescript:
         specifier: 7.0.2
         version: 7.0.2

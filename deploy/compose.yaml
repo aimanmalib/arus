@@ -1,0 +1,54 @@
+# Arus demo: two containers behind the host's reverse proxy, no published port, no keys in the image.
+#   arus        the page, the state API, the published data, the sequencer (and the simulated meters and households)
+#   arus-tower  the watchtower: its own key file, its own data folder, and the published data fetched from the public URL
+# Run through deploy/deploy.sh, which sources deploy/hos.env (host values, not tracked) first.
+name: arus
+services:
+  arus:
+    image: arus:${ARUS_TAG:-latest}
+    container_name: arus
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    environment:
+      TZ: UTC
+      ARUS_ACCOUNTS: /run/arus/accounts.json
+      ARUS_DATA: /data
+      ARUS_TOWER_JOURNAL: /tower/watchtower.json
+    volumes:
+      - ${ARUS_SECRETS_DIR:?set ARUS_SECRETS_DIR in deploy/hos.env}/web:/run/arus:ro
+      - ${ARUS_DATA_DIR:?set ARUS_DATA_DIR in deploy/hos.env}/data:/data
+      - ${ARUS_DATA_DIR}/tower:/tower:ro
+      - ${ARUS_DATA_DIR}/video:/app/web/video:ro
+    cpus: 0.75
+    mem_limit: 512m
+    networks: [proxy]
+  arus-tower:
+    image: arus:${ARUS_TAG:-latest}
+    container_name: arus-tower
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    command: ["node", "--import", "tsx", "src/node/tower-main.ts"]
+    healthcheck:
+      test: ["CMD-SHELL", "test -n \"$$(find /tower -maxdepth 1 -name alive -mmin -2)\""]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    environment:
+      TZ: UTC
+      ARUS_TOWER_ACCOUNTS: /run/arus/accounts.json
+      ARUS_TOWER_DATA: /tower
+      ARUS_DA_BASE: https://${ARUS_DOMAIN:?set ARUS_DOMAIN in deploy/hos.env}
+    volumes:
+      - ${ARUS_SECRETS_DIR}/tower:/run/arus:ro
+      - ${ARUS_DATA_DIR}/tower:/tower
+    cpus: 0.5
+    mem_limit: 384m
+    networks: [proxy]
+
+networks:
+  proxy:
+    name: ${ARUS_NETWORK:?set ARUS_NETWORK in deploy/hos.env}
+    external: true

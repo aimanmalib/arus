@@ -1,0 +1,36 @@
+# Route for the public host name to the arus container. deploy/deploy.sh fills the @…@ values from
+# deploy/hos.env and copies the result into the proxy's dynamic configuration folder.
+# HTML is sent with `Cache-Control: no-transform`, so a CDN in front does not compress it: the `compress`
+# middleware here does .
+# The demo video is never compressed: gzip would drop its length and byte ranges, and players could not seek.
+# Plain http redirects to https.
+http:
+  routers:
+    arus:
+      entryPoints: [https]
+      rule: Host(`@DOMAIN@`)
+      service: arus-svc
+      middlewares: [arus-compress]
+      tls:
+        certResolver: @CERT_RESOLVER@
+      priority: 100
+    arus-http:
+      entryPoints: [http]
+      rule: Host(`@DOMAIN@`)
+      service: arus-svc
+      middlewares: [arus-https]
+      priority: 100
+  middlewares:
+    arus-compress:
+      compress:
+        minResponseBodyBytes: 256
+        excludedContentTypes: [image/png, image/jpeg, image/webp, font/woff2, video/mp4, video/webm]
+    arus-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+  services:
+    arus-svc:
+      loadBalancer:
+        servers:
+          - url: http://arus:8080

@@ -31,6 +31,11 @@ export interface TowerEntry {
   ms: number;
 }
 
+/** Touched after every pass; the container health check reads its age. */
+export function heartbeat() {
+  writeFileSync(join(DATA_DIR, "alive"), new Date().toISOString());
+}
+
 export function towerJournal(): TowerEntry[] {
   return existsSync(JOURNAL) ? JSON.parse(readFileSync(JOURNAL, "utf8")) : [];
 }
@@ -95,6 +100,8 @@ export async function watchOnce(tower: UnifiedAccount, keys: SealKeyPair): Promi
           : (await call(tower, "proveBadSignature", [i, p.leaf, p.path, p.readings, BigInt(p.k!), p.signature!], 3_000_000n)).hash;
     } else {
       entry.detail = verdict.why;
+      entry.code = "alarm";
+      if (j.some((x) => x.index === entry.index && x.verdict === "alarm" && x.detail === entry.detail)) continue;
     }
     entry.ms = Date.now() - t0;
     j.push(entry);

@@ -1,0 +1,9 @@
+node_modules
+state
+.env*
+contracts/out
+contracts/cache
+contracts/lib
+test-results
+video
+evidence
