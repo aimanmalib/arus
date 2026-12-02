@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 — 2 December 2026 (UTC)
+## 0.4.0, 2 December 2026 (UTC)
 
 - Second native fraud drill: the Arus watchtower built its proof before the lying batch was sent and challenged in the
   next block; the chain upheld it and credited the watchtower (`C8161BAD…`). The first drill was challenged first by
@@ -19,7 +19,7 @@
   that is not the sum of the leaves, a leaf with fewer readings than the hour).
 - Vitest 21.
 
-## 0.3.0 — 2 December 2026 (UTC)
+## 0.3.0, 2 December 2026 (UTC)
 
 - Native rollup `arus-1` on x/rdk (qledger-v1, inbox-based sequencing): every batch settled in the contract is posted to its
   inbox (`MsgPostRollupData`) and carried by x/rdk batches anchored with the sequencer's ML-DSA-87 signature; the watchtower
@@ -30,7 +30,7 @@
 - An independent review of contract v2 and its findings in the threat model; fixes on the branch `v3-review-fixes`.
 - Vitest 20.
 
-## 0.2.0 — 2 December 2026 (UTC)
+## 0.2.0, 2 December 2026 (UTC)
 
 - Contract v2 (`0xb3e997ceb3d1317c4d12dbebb1927166b685607e`): leaf challenges. `challengeLeaf` (with a bond) makes the
   sequencer reveal a leaf's readings and signatures on chain through `answerChallenge`, or `rejectUnanswered` rejects
@@ -40,7 +40,7 @@
 - Foundry 31 unit and fuzz tests and 5 invariants; Vitest 16, including a check that every transaction hash in the
   README is in `evidence/`.
 
-## 0.1.0 — 2 December 2026 (UTC)
+## 0.1.0, 2 December 2026 (UTC)
 
 - `ArusSettlement.sol`: ML-DSA-87 signed batch headers checked with `pqcKeyStatus` and `pqcVerify`; watchtower
   attestations; fraud proofs for wrong totals and for readings without the meter's signature; settlement receipts;

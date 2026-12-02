@@ -32,7 +32,8 @@ No wallet. Open **<https://arus.sasateguh.com>**.
 
 1. Press **Run the next hour**. Three simulated meters sign 12 readings, the sequencer seals them and settles the batch.
    Within seconds the batch shows the watchtower's attestation; after the 120-second window it shows the settlement
-   receipt and three withdrawals. Every step links its transaction on the explorer.
+   receipt and a withdrawal for each house that exported power that hour. Every step links its transaction on the
+   explorer.
 2. Press **Add 2,500 Wh to a house** or **Triple one meter reading**. The sequencer signs a lying batch, and the
    watchtower proves the lie on chain: a wrong total, or a meter signature that `pqcVerify` rejects inside the contract.
    The batch is rejected, the watchtower is paid from the sequencer's bond, and the next honest run re-settles the hour.
@@ -171,7 +172,9 @@ Chain `qorechain-diana`, EVM chain id 9800. Explorer links use <https://explore.
 Keys on chain ([`evidence/register-2026-12-02T13-01-47-457Z.json`](evidence/register-2026-12-02T13-01-47-457Z.json)): eight
 ML-DSA-87 keys with proof of possession (sequencer `F22D89BA…C1C7`, watchtower `6240E642…2886`, three meters, three
 households) and four ML-KEM-1024 keys (households `AADEEB5C…9783`, `964B250D…1159`, `1E2BF282…1D30`, watchtower
-`2EF48164…48BA`).
+`2EF48164…48BA`). The chain's key registry names ML-DSA-87 by its earlier name, `dilithium5`. The explorer marks an
+EVM transaction as carrying no post-quantum signature, which is true of the transaction itself: it is admitted only
+inside a window that the account opened with a hybrid ML-DSA-87 signature.
 
 Runs on v2 ([`evidence/journal-v2.json`](evidence/journal-v2.json), [`evidence/verify-v2.txt`](evidence/verify-v2.txt)).
 Batches 2 to 5 were sent from the live page by the film's capture script; 0 and 1 by `scripts/cycle.ts`.
