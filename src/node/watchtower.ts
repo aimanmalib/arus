@@ -25,6 +25,9 @@ export interface TowerEntry {
   tx?: Hex;
   proof?: "BadTotal" | "BadSignature";
   leafIndex?: number;
+  /** The finding as a code and numbers (sound: leaves, readings, sigs), for the page's two languages. */
+  code?: string;
+  vars?: Record<string, string | number>;
   ms: number;
 }
 
@@ -71,6 +74,8 @@ export async function watchOnce(tower: UnifiedAccount, keys: SealKeyPair): Promi
     if (verdict.kind === "sound") {
       entry.detail = `${verdict.leaves} households, ${verdict.readings} readings, ${verdict.signaturesChecked} ML-DSA-87 signatures verified`;
       entry.signaturesChecked = verdict.signaturesChecked;
+      entry.code = "sound";
+      entry.vars = { leaves: verdict.leaves, readings: verdict.readings, sigs: verdict.signaturesChecked };
       if (!b.attested) {
         const sig = bytesToHex(pqcSign(tower.pqc.secretKey, hexToBytes(attestMessage(ctx, i, b.headerHash))));
         await ensureWindow(tower, 4, 1_500_000n);
@@ -79,6 +84,8 @@ export async function watchOnce(tower: UnifiedAccount, keys: SealKeyPair): Promi
     } else if (verdict.kind === "fraud") {
       const p = verdict.proof;
       entry.detail = p.why;
+      entry.code = p.code;
+      entry.vars = p.vars;
       entry.proof = p.kind;
       entry.leafIndex = p.leaf.leafIndex;
       await ensureWindow(tower, 4, 3_000_000n);

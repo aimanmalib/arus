@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Arus: a post-quantum rollup for smart-meter data</title>
+  <meta name="description" content="Smart meters sign every 15-minute reading. Arus seals the readings with ML-KEM-1024, settles signed hourly batches on the QoreChain testnet, and lets a watchtower prove any lie on chain.">
+  <meta property="og:title" content="Arus: a post-quantum rollup for smart-meter data">
+  <meta property="og:description" content="Sealed meter readings, ML-DSA-87 signed batches, an on-chain watchtower and settlement receipts on the QoreChain testnet.">
+  <meta property="og:image" content="/og.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-t="nav.skip">Skip to the demo</a>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="mark" href="/" aria-label="Arus">Arus</a>
+      <nav class="nav" aria-label="Page">
+        <a href="#how" data-t="nav.how">How it works</a>
+        <a href="#chain" data-t="nav.chain">On chain</a>
+        <a href="https://github.com/aimanmalib/arus" data-t="nav.code">Source</a>
+        <button class="lang" id="lang" type="button" data-t="nav.switch" data-t-label="nav.switchLabel">BM</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap">
+      <div class="hero-text">
+        <h1>Arus</h1>
+        <p class="lede" data-t="hero.lede"></p>
+        <p class="source"><a href="https://dl.acm.org/doi/10.1145/1878431.1878446" data-t="hero.source"></a></p>
+        <div class="actions" id="actions">
+          <button class="btn primary" type="button" data-run="none" data-t="act.honest">Run the next hour</button>
+          <div class="lie">
+            <p class="lie-title" data-t="act.badTitle"></p>
+            <div class="lie-btns">
+              <button class="btn ghost" type="button" data-run="inflate" data-t="act.inflate"></button>
+              <button class="btn ghost" type="button" data-run="forge" data-t="act.forge"></button>
+            </div>
+          </div>
+          <p class="note" data-t="act.note"></p>
+          <p class="status" id="run-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <figure class="day" aria-labelledby="day-title">
+        <div class="day-head">
+          <h2 id="day-title" data-t="day.title">The replay day</h2>
+          <div class="views" role="tablist" id="views"></div>
+        </div>
+        <figcaption class="day-cap" id="day-cap"></figcaption>
+        <div class="strip" id="strip" aria-live="polite"></div>
+        <ul class="legend">
+          <li><i class="k settled"></i><span data-t="day.legend.settled"></span></li>
+          <li><i class="k window"></i><span data-t="day.legend.window"></span></li>
+          <li><i class="k rejected"></i><span data-t="day.legend.rejected"></span></li>
+          <li><i class="k open"></i><span data-t="day.legend.open"></span></li>
+        </ul>
+        <p class="day-note" id="day-note"></p>
+      </figure>
+    </section>
+
+    <section class="wrap block" aria-labelledby="batches-title">
+      <h2 id="batches-title" data-t="batches.title">Batches</h2>
+      <ol class="batches" id="batches"></ol>
+    </section>
+
+    <section class="wrap block da" aria-labelledby="da-title" id="da">
+      <h2 id="da-title" data-t="da.title"></h2>
+      <div class="da-grid" id="da-grid"></div>
+    </section>
+
+    <section class="wrap block" id="how" aria-labelledby="how-title">
+      <h2 id="how-title" data-t="how.title">How it works</h2>
+      <ol class="how">
+        <li><h3 data-t="how.1.t"></h3><p data-t="how.1.d"></p></li>
+        <li><h3 data-t="how.2.t"></h3><p data-t="how.2.d"></p></li>
+        <li><h3 data-t="how.3.t"></h3><p data-t="how.3.d"></p></li>
+        <li><h3 data-t="how.4.t"></h3><p data-t="how.4.d"></p></li>
+        <li><h3 data-t="how.5.t"></h3><p data-t="how.5.d"></p></li>
+      </ol>
+      <p><a href="https://github.com/aimanmalib/arus/blob/main/docs/threat-model.md" data-t="how.threat"></a></p>
+    </section>
+
+    <section class="wrap block" id="chain" aria-labelledby="chain-title">
+      <h2 id="chain-title" data-t="chain.title">On chain</h2>
+      <dl class="chain" id="chain-list"></dl>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <p data-t="foot.team"></p>
+    <p><a href="https://github.com/aimanmalib/arus/blob/main/AI_USAGE.md" data-t="foot.ai"></a>. <span data-t="foot.license"></span>. <span data-t="foot.testnet"></span></p>
+  </footer>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

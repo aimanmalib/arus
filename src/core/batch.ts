@@ -50,7 +50,7 @@ export interface DataBlob {
   settlement: Address;
   index: string;
   period: string;
-  leaves: { leafIndex: number; household: Address; leafHash: Hex; envelope: string; envelopeHash: Hex }[];
+  leaves: { leafIndex: number; household: Address; leafHash: Hex; envelope: Hex; envelopeHash: Hex }[];
 }
 
 export type Tamper =

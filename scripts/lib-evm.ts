@@ -95,7 +95,16 @@ export async function send(
     value: o.value,
     gas: o.gas,
   } as never);
-  const hash = await wallet.writeContract({ ...(request as object), gas: o.gas, maxFeePerGas: await feeCap() } as never);
+  // The limit is what the transaction can use at most; the estimate plus a margin keeps the fee close to the work done.
+  let gas = o.gas;
+  try {
+    const est = await publicClient.estimateContractGas({ account: wallet.account, address: o.address, abi: o.abi, functionName: o.functionName, args: o.args, value: o.value } as never);
+    const padded = (est * 13n) / 10n + 20_000n;
+    if (padded < gas) gas = padded;
+  } catch {
+    // keep the given limit
+  }
+  const hash = await wallet.writeContract({ ...(request as object), gas, maxFeePerGas: await feeCap() } as never);
   const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 120_000 });
   if (receipt.status !== "success") throw new Error(`${o.functionName} failed in block ${receipt.blockNumber}: ${hash}`);
   return { hash, receipt };

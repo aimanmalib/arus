@@ -28,6 +28,9 @@ export interface FraudProof {
   k?: number;
   signature?: Hex;
   why: string;
+  /** The reason as a code and numbers, so the page can say it in either language. */
+  code: "meter" | "count" | "slot" | "repeat" | "sum" | "sig";
+  vars: Record<string, string | number>;
 }
 
 export type Verdict =
@@ -82,17 +85,20 @@ export async function checkBatch(o: {
     const start = batch.period * BigInt(o.periodSeconds);
     const end = start + BigInt(o.periodSeconds);
     let sum = 0n;
-    let bad: string | null = null;
-    if (enrolled.toLowerCase() !== leaf.meter.toLowerCase()) bad = "the leaf's meter is not the household's enrolled meter";
-    if (!bad && r.slots.length !== leaf.readingCount) bad = "reading count differs";
+    let bad: { why: string; code: FraudProof["code"]; vars: Record<string, string | number> } | null = null;
+    const house = i + 1;
+    if (enrolled.toLowerCase() !== leaf.meter.toLowerCase()) bad = { why: "the leaf's meter is not the household's enrolled meter", code: "meter", vars: { house } };
+    if (!bad && r.slots.length !== leaf.readingCount) bad = { why: "reading count differs", code: "count", vars: { house } };
     r.slots.forEach((slot, j) => {
       if (bad) return;
-      if (slot < start || slot >= end || slot % BigInt(SLOT_SECONDS) !== 0n) bad = `reading ${j} is outside the period`;
-      else if (j > 0 && slot <= r.slots[j - 1]) bad = `reading ${j} repeats a slot`;
+      if (slot < start || slot >= end || slot % BigInt(SLOT_SECONDS) !== 0n) bad = { why: `reading ${j} is outside the period`, code: "slot", vars: { house, j } };
+      else if (j > 0 && slot <= r.slots[j - 1]) bad = { why: `reading ${j} repeats a slot`, code: "repeat", vars: { house, j } };
       sum += BigInt(r.whs[j]);
     });
-    if (!bad && sum !== leaf.wh) bad = `readings add up to ${sum} Wh but the leaf claims ${leaf.wh} Wh`;
-    if (bad) return { kind: "fraud", proof: { kind: "BadTotal", leaf, path, readings: r, why: bad } };
+    if (!bad && sum !== leaf.wh) {
+      bad = { why: `readings add up to ${sum} Wh but the leaf claims ${leaf.wh} Wh`, code: "sum", vars: { house, sum: Number(sum), claimed: Number(leaf.wh) } };
+    }
+    if (bad) return { kind: "fraud", proof: { kind: "BadTotal", leaf, path, readings: r, ...bad } };
 
     // What the contract checks in proveBadSignature: every reading against the meter's registered ML-DSA-87 key.
     const pub = await o.meterKey(leaf.meter);
@@ -111,6 +117,8 @@ export async function checkBatch(o: {
             k,
             signature: x.sig,
             why: `reading ${k} (${x.wh} Wh) does not carry the meter's ML-DSA-87 signature`,
+            code: "sig",
+            vars: { house: i + 1, k, wh: x.wh },
           },
         };
       }

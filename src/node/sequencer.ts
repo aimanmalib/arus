@@ -52,8 +52,8 @@ export async function loadActors(mnemonics: Record<string, string>): Promise<Act
     houses.push({ acc: await unifiedAccount(mnemonics[h.role]), mnemonic: mnemonics[h.role] });
     meters.push(await unifiedAccount(mnemonics[h.meter]));
   }
-  const tower = await unifiedAccount(mnemonics.watchtower);
-  return { sequencer: await unifiedAccount(mnemonics.sequencer), houses, meters, watchtowerAddress: tower.cosmos };
+  const pub = JSON.parse(readFileSync(new URL("../../config/accounts.public.json", import.meta.url), "utf8"));
+  return { sequencer: await unifiedAccount(mnemonics.sequencer), houses, meters, watchtowerAddress: pub.watchtower.qor };
 }
 
 /** The first replay period no live batch holds (a rejected batch frees its period). */
@@ -96,6 +96,9 @@ export async function runHour(a: Actors, tamper: Tamper = { kind: "none" }): Pro
   writeFileSync(join(DATA_DIR, "da", `${built.header.dataHash}.json`), built.blob);
   const sig = bytesToHex(pqcSign(a.sequencer.pqc.secretKey, hexToBytes(headerMessage(ctx, built.header))));
   await ensureWindow(a.sequencer, 8, 1_500_000n);
+  // Keep at least two slashes in the bond, so a lie is always worth proving.
+  const slash = BigInt(ARUS.contract.slashWei);
+  if ((await read<bigint>("bond")) < 2n * slash) await call(a.sequencer, "postBond", [], 150_000n, BigInt(ARUS.contract.bondWei));
   const { hash } = await call(a.sequencer, "submitBatch", [built.header, sig], 1_500_000n);
   const entry: JournalEntry = {
     index: index.toString(),

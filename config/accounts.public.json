@@ -1,0 +1,39 @@
+{
+  "sequencer": {
+    "qor": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+    "evm": "0xb471C97f52a250b84Cf7ca4662717679F3a31680"
+  },
+  "watchtower": {
+    "qor": "qor1d44vx252d7xavekyk2zlg9yqd6ua5gc3v5x73p",
+    "evm": "0x6D6aC32a8A6F8Dd666C4B285f414806EB9Da2311"
+  },
+  "households": [
+    {
+      "role": "house1",
+      "qor": "qor1wdtajutg58x7cjydpayk6zzmx77ujm3emmsyx7",
+      "evm": "0x7357D97168a1cdEC488D0f496D085b37BdC96e39",
+      "meter": {
+        "qor": "qor1mw5htuthl585ljcvyqeg3sfxy3j8dykwz4z72s",
+        "evm": "0xDBa975F177FD0F4fCb0c203288C12624647692Ce"
+      }
+    },
+    {
+      "role": "house2",
+      "qor": "qor1xp06xy94z89g0eu96llrk8deqsg39meak2q2rc",
+      "evm": "0x305fA310B511Ca87e785D7fE3B1Db9041112eF3d",
+      "meter": {
+        "qor": "qor18qur5ahczwjku024j92gm9zqvrg5gqhfhztgeh",
+        "evm": "0x38383A76F813A56e3D5591548D944060d14402e9"
+      }
+    },
+    {
+      "role": "house3",
+      "qor": "qor10ufk7slede8dya528fsn37rmrjy8ay6mwhmpmp",
+      "evm": "0x7F136f43f96e4eD2768A3a6138f87b1c887e935B",
+      "meter": {
+        "qor": "qor1ftdzgg2pwr5egelucwuv6zs4r5yp0fvk5fd898",
+        "evm": "0x4ADa24214170E99467fCC3B8CD0A151D0817a596"
+      }
+    }
+  ]
+}

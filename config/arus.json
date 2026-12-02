@@ -15,8 +15,43 @@
     "lastHour": 18
   },
   "households": [
-    { "role": "house1", "meter": "meter1", "kWp": 4.2, "baseLoadW": 650, "label": { "en": "Terrace house, 4.2 kWp", "ms": "Rumah teres, 4.2 kWp" } },
-    { "role": "house2", "meter": "meter2", "kWp": 6.1, "baseLoadW": 900, "label": { "en": "Semi-detached, 6.1 kWp", "ms": "Rumah berkembar, 6.1 kWp" } },
-    { "role": "house3", "meter": "meter3", "kWp": 3.0, "baseLoadW": 400, "label": { "en": "Shop-house, 3.0 kWp", "ms": "Rumah kedai, 3.0 kWp" } }
-  ]
+    {
+      "role": "house1",
+      "meter": "meter1",
+      "kWp": 4.2,
+      "baseLoadW": 650,
+      "label": {
+        "en": "Terrace house, 4.2 kWp",
+        "ms": "Rumah teres, 4.2 kWp"
+      }
+    },
+    {
+      "role": "house2",
+      "meter": "meter2",
+      "kWp": 6.1,
+      "baseLoadW": 900,
+      "label": {
+        "en": "Semi-detached, 6.1 kWp",
+        "ms": "Rumah berkembar, 6.1 kWp"
+      }
+    },
+    {
+      "role": "house3",
+      "meter": "meter3",
+      "kWp": 3.0,
+      "baseLoadW": 400,
+      "label": {
+        "en": "Shop-house, 3.0 kWp",
+        "ms": "Rumah kedai, 3.0 kWp"
+      }
+    }
+  ],
+  "demo": {
+    "$comment": "Visitor runs: one at a time, a pause after each, a daily cap, and a floor on the sequencer balance. autoRunMinutes = an honest hour when nobody ran one for that long, until autoRunUntil.",
+    "cooldownSeconds": 45,
+    "autoRunMinutes": 20,
+    "autoRunUntil": "2026-12-03T00:00:00Z",
+    "minSequencerQor": 3,
+    "maxRunsPerDay": 80
+  }
 }
