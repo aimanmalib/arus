@@ -10,7 +10,8 @@
   what it is owed; the sequencer claims answered bonds.
 - Foundry 34 unit and fuzz tests and 5 invariants (the balance now includes what the contract owes).
 - The classical-key drill takes turns with runs and the settlement loop (one gate on the sequencer key) and closes a
-  window an earlier action left open before it measures or tries anything; Vitest 23.
+  window an earlier action left open before it measures or tries anything; the drill and a run wait out a settlement
+  pass instead of answering busy; Vitest 23; an e2e test for the language switch.
 - Film v3, 121 s: the classical-key drill, the native rollup with both fraud drills, contract v3.
 
 ## 0.4.0, 2 December 2026 (UTC)

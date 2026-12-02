@@ -1,0 +1,12 @@
+{
+  "about": "The classical-key drill and the demo run take turns with the sequencer key (src/node/gate.ts), and the drill closes a window an earlier action left open before it measures or tries anything (src/node/drill.ts). Live build 003a9cc.",
+  "drillDuringRun": {
+    "runStartedAt": "2026-12-02T18:05:20.936Z",
+    "drillHttp": 429,
+    "drillAnswer": {
+      "ok": false,
+      "why": "busy"
+    }
+  },
+  "drillWithWindowOpen": "classical-drill-window-2026-12-02T18-03-47-036Z.json"
+}

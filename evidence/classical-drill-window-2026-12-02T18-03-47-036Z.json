@@ -1,0 +1,73 @@
+{
+  "at": "2026-12-02T18:03:47.036Z",
+  "windowOpened": null,
+  "windowBeforeDrill": {
+    "found": true,
+    "live": true,
+    "openedHeight": "11160116",
+    "expiryHeight": "11160416",
+    "maxTxs": "3",
+    "usedTxs": "0",
+    "maxValue": "270000",
+    "usedValue": "0",
+    "remainingBlocks": "205",
+    "remainingTxs": "3",
+    "remainingValue": "270000",
+    "nativeOnly": false,
+    "allowedTargets": [
+      "0x9bf6bc44571a701032e4e1e487510fc63b618a18"
+    ]
+  },
+  "drillHttp": 200,
+  "drill": {
+    "at": "2026-12-02T18:03:46.808Z",
+    "sequencer": "qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x",
+    "attacker": "0xAe72A48c1a36bd18Af168541c53037965d26e4A8",
+    "balanceBefore": "170.860831 QOR",
+    "balanceAfter": "170.860831 QOR",
+    "tries": [
+      {
+        "attempt": "native-lane transfer signed with secp256k1 only",
+        "refused": true,
+        "chainSaid": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attempt": "open an unscoped EVM window signed with secp256k1 only",
+        "refused": true,
+        "chainSaid": "Broadcasting transaction failed with code 20 (codespace: pqc). Log: account qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required"
+      },
+      {
+        "attempt": "EVM transfer to another address",
+        "refused": true,
+        "chainSaid": "failed to broadcast transaction: account qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window …"
+      },
+      {
+        "attempt": "settle a forged batch in ArusSettlement",
+        "refused": true,
+        "chainSaid": "BadSignature"
+      },
+      {
+        "attempt": "pay into ArusSettlement (fundPool)",
+        "refused": true,
+        "chainSaid": "failed to broadcast transaction: account qor1k3cujl6j5fgtsn8hefrxyutk08e6x95q0q4t7x has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window …"
+      }
+    ],
+    "allRefused": true,
+    "closedWindow": "D76B6AFF89B4524FB5225DF17AD3B6D419CA16A2B0061C632AB9C17B5B167FA6"
+  },
+  "windowAfterDrill": {
+    "found": false,
+    "live": false,
+    "openedHeight": "0",
+    "expiryHeight": "0",
+    "maxTxs": "0",
+    "usedTxs": "0",
+    "maxValue": "0",
+    "usedValue": "0",
+    "remainingBlocks": "0",
+    "remainingTxs": "0",
+    "remainingValue": "0",
+    "nativeOnly": false,
+    "allowedTargets": []
+  }
+}

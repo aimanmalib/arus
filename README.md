@@ -153,7 +153,11 @@ tries five things live ([`src/node/drill.ts`](src/node/drill.ts); a run is in
 | Settle a forged batch (simulated as the sequencer) | the contract reverts `BadSignature`: no ML-DSA-87 signature |
 | Pay into ArusSettlement, the one contract its windows allow | refused: no open EVM authorisation window |
 
-The sequencer's balance is the same before and after. An EVM transaction carries only a secp256k1 signature, so the
+The sequencer's balance is the same before and after. The drill never shares a moment with a demo run or the settlement
+loop (one gate on the sequencer key, [`src/node/gate.ts`](src/node/gate.ts)), and it closes a window an earlier action left
+open before it measures or tries anything: with a window opened on purpose, it closed it and all five attempts were still
+refused ([`evidence/classical-drill-window-2026-12-02T18-03-47-036Z.json`](evidence/classical-drill-window-2026-12-02T18-03-47-036Z.json),
+[`evidence/drill-gate-2026-12-02.json`](evidence/drill-gate-2026-12-02.json)). An EVM transaction carries only a secp256k1 signature, so the
 sequencer and the watchtower open a window (hybrid-signed `MsgOpenEVMWindow`) only for the transactions they are about
 to send: that many, to the settlement contract only, with a budget for their gas and value, for 300 blocks
 ([`config/arus.json`](config/arus.json) `window`; [`src/node/chain.ts`](src/node/chain.ts) `ensureWindow`). Between

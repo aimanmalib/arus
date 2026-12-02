@@ -44,6 +44,16 @@ test.describe("the Arus page", () => {
     await expect(page.locator("[data-run=none]")).toHaveText("Run the next hour");
   });
 
+  test("switching to Malay redraws the published-data panel without a reload", async ({ page }) => {
+    await page.goto("/?lang=en");
+    await expect(page.locator(".pane.own")).toContainText("In this demo the server holds", { timeout: 60_000 });
+    await page.locator("#lang").click();
+    await expect(page.locator("[data-run=none]")).toHaveText("Jalankan jam seterusnya");
+    await expect(page.locator(".pane.own")).toContainText("Dalam demo ini pelayan memegang kunci");
+    await expect(page.locator(".pane.own")).not.toContainText("In this demo the server holds");
+    await expect(page.locator("#day-cap")).toContainText("UTC+8");
+  });
+
   test("run the next hour: the watchtower checks it on the testnet", async ({ page }) => {
     test.skip(!process.env.ARUS_E2E_WRITE, "sends testnet transactions; set ARUS_E2E_WRITE=1");
     await page.goto("/?lang=en");

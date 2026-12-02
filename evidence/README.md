@@ -16,6 +16,9 @@ Everything here was written by a script run against the QoreChain testnet (`qore
 - `classical-drill-*.json`: the classical-key drill (`scripts/classical-drill.ts`, `src/node/drill.ts`): the
   sequencer's secp256k1 key alone against the chain and the contract. The 15:33 run has four attempts; the 16:20 run
   has five, after EVM windows were sized to each action.
+- `classical-drill-window-*.json` and `drill-gate-2026-12-02.json`: the drill pressed on the live page with a sequencer
+  window opened on purpose first (`scripts/drill-window-proof.ts`): it closed the window, then all five attempts were
+  refused and the balance did not move; and the drill pressed during a demo run, answered 429 busy.
 - `native/chain.json`: every transaction of the native rollup `arus-1` (creation, submitter bonds, inbox posts, batches,
   upheld challenges, inbox roll-backs), read from the chain's events by `scripts/native-evidence.ts`.
 - `native/create-*.json`: the output of `scripts/rdk-create.ts` (the rollup and the submitter bond, read back).
