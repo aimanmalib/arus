@@ -62,7 +62,8 @@ after the challenge window: finalize ──▶ SettlementReceipt ──▶ withd
   The operator only enrols each household with its meter, and a meter must already hold a registered ML-DSA-87 key with
   a proof of possession.
 - **Sequencer and simulated meters:** [`src/core/batch.ts`](src/core/batch.ts), [`src/node/sequencer.ts`](src/node/sequencer.ts),
-  [`src/core/solar.ts`](src/core/solar.ts). The meters replay 1 December 2026 in Kuala Lumpur, hour by hour.
+  [`src/core/solar.ts`](src/core/solar.ts). The meters replay past days in Kuala Lumpur, hour by hour: 1 December 2026 first, then a day earlier each time a day
+  is full, so every hour they settle is already over.
 - **Watchtower:** [`src/core/check.ts`](src/core/check.ts), [`src/node/watchtower.ts`](src/node/watchtower.ts). It runs as
   its own container with only its own key, and downloads the published data from the public URL.
 - **Signed bytes:** [`src/core/messages.ts`](src/core/messages.ts) mirrors the contract's `headerMessage`,

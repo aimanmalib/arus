@@ -1,0 +1,60 @@
+{
+ "_nota": "Suara video (vp suara): sari = sari kata di skrin, baca = teks dibaca. Setiap dakwaan dijejak ke evidence/ (cycle-*, verify.txt), jurnal laman hidup, contracts/test/ atau docs/threat-model.md.",
+ "baris": [
+  {
+   "id": "buka",
+   "sari": "A smart meter reports every 15 minutes. Detailed meter data shows when a home is empty.",
+   "baca": "A smart meter reports every fifteen minutes. Detailed meter data shows when a home is empty."
+  },
+  {
+   "id": "apa",
+   "sari": "Arus is a rollup for that data on QoreChain. Readings stay sealed, every hour settles on chain, and a watchtower can prove any lie.",
+   "baca": "Arus is a roll-up for that data on Core Chain. Readings stay sealed, every hour settles on chain, and a watchtower can prove any lie."
+  },
+  {
+   "id": "meter",
+   "sari": "Each meter signs every reading with ML-DSA-87. The sequencer seals each home's readings with ML-KEM-1024, to that home and the watchtower.",
+   "baca": "Each meter signs every reading with M L D S A eighty-seven. The sequencer seals each home's readings with M L KEM ten twenty-four, to that home and the watchtower."
+  },
+  {
+   "id": "batch",
+   "sari": "The hourly batch header carries the sequencer's ML-DSA-87 signature, and the settlement contract checks it on chain with pqcVerify.",
+   "baca": "The hourly batch header carries the sequencer's M L D S A eighty-seven signature, and the settlement contract checks it on chain with P Q C verify."
+  },
+  {
+   "id": "jalan",
+   "sari": "Run the next hour. Within seconds the watchtower has opened every envelope, checked all twelve meter signatures, and attested on chain.",
+   "baca": "Run the next hour. Within seconds the watchtower has opened every envelope, checked all twelve meter signatures, and attested on chain."
+  },
+  {
+   "id": "resit",
+   "sari": "After the challenge window, the contract issues a settlement receipt, and each home withdraws its proven watt-hours.",
+   "baca": "After the challenge window, the contract issues a settlement receipt, and each home withdraws its proven watt-hours."
+  },
+  {
+   "id": "tipu1",
+   "sari": "Now make the sequencer lie. Add 2,500 watt-hours to a house: the watchtower proves the wrong total on chain, and the batch is rejected.",
+   "baca": "Now make the sequencer lie. Add two thousand five hundred watt-hours to a house: the watchtower proves the wrong total on chain, and the batch is rejected."
+  },
+  {
+   "id": "tipu2",
+   "sari": "Triple one meter reading under its old signature: the contract re-runs the meter's ML-DSA-87 check itself, and rejects it.",
+   "baca": "Triple one meter reading under its old signature: the contract re-runs the meter's M L D S A eighty-seven check itself, and rejects it."
+  },
+  {
+   "id": "sulit",
+   "sari": "Anyone can download a batch, and it is ciphertext. Only the household opens its own readings.",
+   "baca": "Anyone can download a batch, and it is ciphertext. Only the household opens its own readings."
+  },
+  {
+   "id": "sahkan",
+   "sari": "pnpm verify re-checks every batch from public data, with no key. Foundry fuzz and invariant tests guard the money.",
+   "baca": "P N P M verify re-checks every batch from public data, with no key. Foundry fuzz and invariant tests guard the money."
+  },
+  {
+   "id": "tutup",
+   "sari": "Arus. Try it at arus.sasateguh.com.",
+   "baca": "Arus. Try it at arus dot sasa teguh dot com."
+  }
+ ]
+}

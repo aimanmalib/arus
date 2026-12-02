@@ -47,11 +47,12 @@
     }
   ],
   "demo": {
-    "$comment": "Visitor runs: one at a time, a pause after each, a daily cap, and a floor on the sequencer balance. autoRunMinutes = an honest hour when nobody ran one for that long, until autoRunUntil.",
+    "$comment": "Visitor runs: one at a time, a pause after each, a daily cap, and floors on the sequencer and watchtower balances. autoRunMinutes = an honest hour when nobody ran one for that long, until autoRunUntil.",
     "cooldownSeconds": 45,
-    "autoRunMinutes": 20,
-    "autoRunUntil": "2026-12-03T00:00:00Z",
+    "autoRunMinutes": 45,
+    "autoRunUntil": "2026-12-05T23:59:00Z",
     "minSequencerQor": 3,
-    "maxRunsPerDay": 80
+    "maxRunsPerDay": 80,
+    "minWatchtowerQor": 0.5
   }
 }

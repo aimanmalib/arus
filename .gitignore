@@ -29,6 +29,10 @@ coverage/
 !/video/index.tmpl
 !/video/hyperframes.json
 !/video/README.md
+!/video/tangkap.mjs
+!/video/tangkap-semula.mjs
+!/video/transkrip.txt
+!/video/JANA.json
 deploy/hos.env
 deploy/*_TAG
 .tools/

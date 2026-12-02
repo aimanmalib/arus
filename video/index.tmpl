@@ -1,0 +1,157 @@
+<!doctype html>
+<!-- SOURCE (index.tmpl). index.html is generated: python3 -P -E ~/hackathon/pakej video bina ~/arus.
+     Every screen is a capture of the live site (assets/shots/, video/tangkap.mjs, log.json) or text from evidence/verify.txt. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!--TOKEN-->
+    <style>
+      @font-face { font-family: 'Archivo'; src: url(assets/fonts/archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+      :root { --bg: #edf1e8; --panel: #dde5d4; --ink: #17231c; --muted: #4f5e54; --line: #b7c3ad; --sun: #e9a92a; --cipher: #2f5a8f; --ok: #26703f; --bad: #ad3328; --f: 'Archivo', sans-serif; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--f); }
+      .scene { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
+      .pad { position: absolute; left: 150px; right: 150px; top: 0; bottom: 120px; display: flex; flex-direction: column; justify-content: center; }
+      .big { font: 800 120px/1.0 var(--f); font-stretch: 64%; letter-spacing: -0.01em; }
+      .mid { font: 760 70px/1.06 var(--f); font-stretch: 70%; }
+      .note { font: 500 34px/1.4 var(--f); color: var(--muted); }
+      .frame { position: absolute; background: #fff; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: 0 30px 90px rgba(23,35,28,.16); }
+      .frame img { display: block; width: 100%; }
+      .side { position: absolute; left: 120px; top: 250px; width: 560px; }
+      .side .note { margin-top: 24px; }
+      .tag { display: inline-block; border-radius: 14px; padding: 14px 24px; font: 650 36px/1 var(--f); font-stretch: 85%; margin: 0 16px 16px 0; color: #fff; }
+      .tag.sig { background: var(--ink); } .tag.kem { background: var(--cipher); } .tag.ok { background: var(--ok); } .tag.bad { background: var(--bad); }
+      .flow { display: grid; grid-template-columns: 1fr 90px 1fr 90px 1fr; align-items: center; gap: 0; margin-top: 50px; }
+      .box { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 34px 32px; min-height: 270px; }
+      .box h3 { font: 760 52px/1.05 var(--f); font-stretch: 72%; margin-bottom: 16px; }
+      .box p { font: 500 31px/1.35 var(--f); color: var(--muted); }
+      .arrow { font: 700 70px/1 var(--f); color: var(--muted); text-align: center; }
+      .bars { display: flex; align-items: flex-end; gap: 7px; height: 220px; margin-top: 60px; }
+      .bars i { flex: 1; background: var(--sun); border-radius: 4px 4px 0 0; }
+      .term { position: absolute; left: 150px; width: 1060px; top: 140px; bottom: 200px; background: #16211b; color: #dfe8dc; border-radius: 22px; padding: 38px 46px; font: 500 25px/1.6 ui-monospace, 'DejaVu Sans Mono', monospace; white-space: pre; overflow: hidden; }
+      .term .ok { color: #7fd6a0; } .term .pr { color: var(--sun); }
+      .cap { position: absolute; left: 0; right: 0; top: 968px; text-align: center; z-index: 50; }
+      .cap span { display: inline-block; font: 600 36px/1.3 var(--f); color: #fff; background: rgba(23,35,28,.9); padding: 10px 28px; border-radius: 14px; max-width: 1600px; }
+      .end { position: absolute; inset: 0; background: var(--ink); color: var(--bg); }
+      .end .big { font-size: 220px; font-stretch: 62%; }
+      .end .url { font: 650 64px/1 var(--f); font-stretch: 80%; color: var(--sun); margin-top: 30px; }
+      .end .halus { position: absolute; left: 150px; right: 150px; bottom: 90px; font: 500 28px/1.4 var(--f); color: #b9c6b6; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{{tempoh}}" data-width="1920" data-height="1080">
+      <div id="s1" class="clip scene" data-start="0" data-duration="6.0" data-track-index="1" data-track-kind="graphics">
+        <div class="pad">
+          <div id="s1t" class="big">A meter reading every<br>15 minutes.</div>
+          <div id="s1b" class="bars"></div>
+          <p class="note" style="margin-top:28px">Molina-Markham et al., "Private memoirs of a smart meter", BuildSys 2010.</p>
+        </div>
+      </div>
+      <div id="s2" class="clip scene" data-start="6.0" data-duration="8.1" data-track-index="1" data-track-kind="graphics">
+        <div id="s2f" class="frame" style="left:150px;top:50px;width:1620px"><img src="assets/shots/hero.png" alt=""></div>
+      </div>
+      <div id="s3" class="clip scene" data-start="14.1" data-duration="11.9" data-track-index="1" data-track-kind="graphics">
+        <div class="pad">
+          <div class="mid">Sign, seal, settle</div>
+          <div class="flow">
+            <div id="b1" class="box"><h3>Meter</h3><p>signs every 15-minute reading with its registered ML-DSA-87 key</p></div>
+            <div class="arrow">›</div>
+            <div id="b2" class="box"><h3>Sequencer</h3><p>seals each home's readings with ML-KEM-1024 to that home and the watchtower</p></div>
+            <div class="arrow">›</div>
+            <div id="b3" class="box"><h3>Published data</h3><p>ciphertext and hashes; one Merkle leaf per home</p></div>
+          </div>
+        </div>
+      </div>
+      <div id="s4" class="clip scene" data-start="26.0" data-duration="9.1" data-track-index="1" data-track-kind="graphics">
+        <div class="pad">
+          <div class="mid">submitBatch(header, ML-DSA-87 signature)</div>
+          <p class="note" style="margin:26px 0 34px">The contract reads the sequencer's key from the chain's registry and verifies the signature itself.</p>
+          <div id="s4c"><span class="tag sig">pqcKeyStatus 0x…0a02</span><span class="tag sig">pqcVerify 0x…0a01</span><span class="tag kem">ML-KEM-1024 KEM registry</span><span class="tag ok">scoped EVM window</span></div>
+          <p class="note" style="margin-top:20px">ArusSettlement {{kontrak}}</p>
+        </div>
+      </div>
+      <div id="s5" class="clip scene" data-start="35.1" data-duration="8.3" data-track-index="1" data-track-kind="graphics">
+        <div class="side"><div class="mid">Run the next hour</div><p class="note">12 meter signatures checked by the watchtower, then attested on chain.</p></div>
+        <div id="s5f" class="frame" style="left:740px;top:150px;width:1060px"><img src="assets/shots/batch-attested.png" alt=""></div>
+      </div>
+      <div id="s6" class="clip scene" data-start="43.4" data-duration="7.4" data-track-index="1" data-track-kind="graphics">
+        <div class="side"><div class="mid">Receipt, then withdrawals</div><p class="note">After the challenge window. Every row links its testnet transaction.</p></div>
+        <div id="s6f" class="frame" style="left:740px;top:140px;width:1060px"><img src="assets/shots/batch-settled.png" alt=""></div>
+      </div>
+      <div id="s7" class="clip scene" data-start="50.8" data-duration="9.3" data-track-index="1" data-track-kind="graphics">
+        <div class="side"><div class="mid" style="color:var(--bad)">Lie: +2,500 Wh</div><p class="note">The watchtower sends proveBadTotal. The contract rejects the batch and pays the watchtower from the bond.</p></div>
+        <div id="s7f" class="frame" style="left:740px;top:180px;width:1060px"><img src="assets/shots/lie-inflate.png" alt=""></div>
+      </div>
+      <div id="s8" class="clip scene" data-start="60.1" data-duration="8.6" data-track-index="1" data-track-kind="graphics">
+        <div class="side"><div class="mid" style="color:var(--bad)">Lie: a reading tripled</div><p class="note">proveBadSignature: pqcVerify runs inside the contract against the meter's key.</p></div>
+        <div id="s8f" class="frame" style="left:740px;top:180px;width:1060px"><img src="assets/shots/lie-forge.png" alt=""></div>
+      </div>
+      <div id="s9" class="clip scene" data-start="68.7" data-duration="6.4" data-track-index="1" data-track-kind="graphics">
+        <div id="s9f" class="frame" style="left:110px;top:120px;width:1700px"><img src="assets/shots/da.png" alt=""></div>
+      </div>
+      <div id="s10" class="clip scene" data-start="75.1" data-duration="8.9" data-track-index="1" data-track-kind="graphics">
+        <div id="s10t" class="term"><span class="pr">$ pnpm verify</span>
+batch 0 Finalized, attested by the watchtower
+<span class="ok">  ok</span>   published data hashes to the data hash 0x5dde353fdb…
+<span class="ok">  ok</span>   its leaf hashes make the state root
+<span class="ok">  ok</span>   header hash = hash of the rebuilt header
+<span class="ok">  ok</span>   sequencer's ML-DSA-87 signature in 0x34f291c9a1…
+       verifies against its registered key
+<span class="ok">  ok</span>   receipt id 0xdb55fb2cab… recomputed from its fields
+<span class="ok">  ok</span>   verifyReceipt on chain
+batch 1 Rejected
+  note rejected by a BadTotal proof in 0x81e5ba47…
+batch 2 Rejected
+  note rejected by a BadSignature proof in 0x004aa5dd…
+<span class="ok">every check passed</span></div>
+        <div class="side" style="left:1290px;top:220px;width:520px"><div class="mid">No key needed</div><p class="note">Foundry: 26 unit and fuzz tests, 4 invariants. The contract always holds exactly the bond plus the pool.</p></div>
+      </div>
+      <div id="s11" class="clip scene" data-start="84.0" data-duration="6.0" data-track-index="1" data-track-kind="graphics">
+        <div class="end"><div class="pad">
+          <div id="e1" class="big">Arus</div>
+          <div id="e2" class="url">{{url}}</div>
+          <p class="note" style="color:#c8d4c4;margin-top:34px">{{slogan}}</p>
+        </div><div class="halus">{{label_ai}}</div></div>
+      </div>
+      <div id="captions" data-track-kind="captions">
+        <!--SARI-->
+      </div>
+      <!--SUARA-->
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      // One day of 15-minute export readings for one home (07:00 to 19:00): a fixed sun curve, for the title card only.
+      const bars = document.getElementById("s1b");
+      for (let k = 0; k < 48; k++) {
+        const x = (k + 0.5) / 48, h = Math.max(4, Math.round(100 * Math.sin(Math.PI * x) * (0.72 + 0.28 * Math.abs(Math.sin(k * 1.7)))));
+        const i = document.createElement("i"); i.style.height = h + "%"; bars.appendChild(i);
+      }
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#s1t", { y: 20 }, { y: 0, duration: 0.6, ease: "expo.out" }, 0);
+      tl.fromTo("#s1b i", { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.5, stagger: 0.02, ease: "power2.out" }, 0.4);
+      tl.fromTo("#s2f", { scale: 1.0 }, { scale: 1.04, duration: 8, ease: "none" }, 6.0);
+      tl.fromTo("#b1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 14.4);
+      tl.fromTo("#b2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 18.0);
+      tl.fromTo("#b3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 22.0);
+      tl.fromTo("#s4c .tag", { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.5 }, 27.0);
+      tl.fromTo("#s5f", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 35.1);
+      tl.fromTo("#s6f", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 43.4);
+      tl.fromTo("#s7f", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 50.8);
+      tl.fromTo("#s8f", { y: 30 }, { y: 0, duration: 0.6, ease: "expo.out" }, 60.1);
+      tl.fromTo("#s9f", { scale: 1.0 }, { scale: 1.03, duration: 6.4, ease: "none" }, 68.7);
+      tl.fromTo("#s10t", { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 2.2, ease: "none" }, 75.3);
+      tl.fromTo("#e1", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, 84.1);
+      tl.fromTo("#e2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 84.7);
+      document.querySelectorAll(".cap span").forEach((s) => {
+        const c = s.parentElement, st = +c.dataset.start, du = +c.dataset.duration;
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, st);
+        tl.to(s, { opacity: 0, duration: 0.1, ease: "power2.in" }, st + du - 0.1);
+      });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

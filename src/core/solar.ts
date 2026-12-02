@@ -34,7 +34,10 @@ export function slotsOf(period: bigint, periodSeconds: number): bigint[] {
   return Array.from({ length: n }, (_, j) => period * BigInt(periodSeconds) + BigInt(j * SLOT_SECONDS));
 }
 
-/** Replay calendar: the n-th period settled is hour firstHour + (n mod hours) of day firstDay + floor(n / hours). */
+/**
+ * Replay calendar: the n-th period settled is hour firstHour + (n mod hours) of the day floor(n / hours) days BEFORE
+ * firstDay. It walks back in time, so every period it names is already over (the contract refuses one that is not).
+ */
 export function replayPeriod(
   n: number,
   r: { firstDay: string; utcOffsetMinutes: number; firstHour: number; lastHour: number },
@@ -42,6 +45,6 @@ export function replayPeriod(
 ): bigint {
   const hours = r.lastHour - r.firstHour + 1;
   const dayStartUtc = Date.parse(`${r.firstDay}T00:00:00Z`) / 1000 - r.utcOffsetMinutes * 60;
-  const local = dayStartUtc + Math.floor(n / hours) * 86_400 + (r.firstHour + (n % hours)) * 3600;
+  const local = dayStartUtc - Math.floor(n / hours) * 86_400 + (r.firstHour + (n % hours)) * 3600;
   return BigInt(Math.floor(local / periodSeconds));
 }

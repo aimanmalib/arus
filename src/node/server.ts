@@ -18,7 +18,14 @@ import { invalidate, pageState, PUBLIC, type RunState } from "./state.js";
 
 const PORT = Number(process.env.PORT ?? 8080);
 const WEB = process.env.ARUS_WEB ?? new URL("../../web", import.meta.url).pathname;
-const RUN = ARUS.demo as { cooldownSeconds: number; autoRunMinutes: number; autoRunUntil: string; minSequencerQor: number; maxRunsPerDay: number };
+const RUN = ARUS.demo as {
+  cooldownSeconds: number;
+  autoRunMinutes: number;
+  autoRunUntil: string;
+  minSequencerQor: number;
+  minWatchtowerQor: number;
+  maxRunsPerDay: number;
+};
 
 const { mnemonics } = readAccounts();
 const actors: Actors = await loadActors(mnemonics);
@@ -66,7 +73,8 @@ async function startRun(kind: Tamper["kind"]): Promise<{ ok: boolean; why?: stri
   if (now < (run.cooldownUntil ?? 0) * 1000) return { ok: false, why: "cooldown" };
   if (runsToday.n >= RUN.maxRunsPerDay) return { ok: false, why: "daily-limit" };
   const bal = Number(formatEther(await publicClient.getBalance({ address: getAddress(actors.sequencer.evm) })));
-  if (bal < RUN.minSequencerQor) return { ok: false, why: "budget" };
+  const tower = Number(formatEther(await publicClient.getBalance({ address: getAddress(PUBLIC.watchtower.evm) })));
+  if (bal < RUN.minSequencerQor || tower < RUN.minWatchtowerQor) return { ok: false, why: "budget" };
   runsToday.n++;
   Object.assign(run, { busy: true, kind, startedAt: new Date().toISOString(), error: undefined });
   const tamper: Tamper =

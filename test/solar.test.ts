@@ -5,12 +5,12 @@ const replay = { firstDay: "2026-12-01", utcOffsetMinutes: 480, firstHour: 7, la
 const house = { kWp: 6.1, baseLoadW: 900 };
 
 describe("simulated meters", () => {
-  it("replay starts at 07:00 Kuala Lumpur time on the first day and walks hour by hour", () => {
+  it("replay starts at 07:00 Kuala Lumpur time on the first day, walks hour by hour, then goes back a day", () => {
     const p0 = replayPeriod(0, replay, 3600);
     expect(new Date(Number(p0) * 3600 * 1000).toISOString()).toBe("2026-11-30T23:00:00.000Z");
     expect(replayPeriod(1, replay, 3600)).toBe(p0 + 1n);
-    // after 18:00 the next period is 07:00 the next day
-    expect(replayPeriod(12, replay, 3600)).toBe(p0 + 24n);
+    // after 18:00 the next period is 07:00 the day before, so it is always in the past
+    expect(replayPeriod(12, replay, 3600)).toBe(p0 - 24n);
   });
 
   it("four 15-minute slots per hour", () => {
